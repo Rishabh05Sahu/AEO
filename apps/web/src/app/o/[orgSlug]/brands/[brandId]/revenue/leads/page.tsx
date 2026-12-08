@@ -1,5 +1,5 @@
-import { AI_TOUCHES, listLeads } from "@acknowleg/domain/leads";
-import { can } from "@acknowleg/tenancy";
+import { AI_TOUCHES, listLeads } from "@statwide/domain/leads";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";

@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, registerJob, type JobQueue } from "@acknowleg/jobs";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, registerJob, type JobQueue } from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { MetaError } from "./graph";

@@ -1,5 +1,5 @@
-import { createLogger, isAppError } from "@acknowleg/core";
-import { askAssistant, getAssistantConfig } from "@acknowleg/domain/assistant";
+import { createLogger, isAppError } from "@statwide/core";
+import { askAssistant, getAssistantConfig } from "@statwide/domain/assistant";
 import { createRateLimiter } from "@/server/rate-limit";
 
 const log = createLogger("assistant");

@@ -1,6 +1,6 @@
 "use server";
 
-import { mergeTopics, movePromptToTopic, renameTopic, requestTopicGrouping } from "@acknowleg/domain/prompts";
+import { mergeTopics, movePromptToTopic, renameTopic, requestTopicGrouping } from "@statwide/domain/prompts";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

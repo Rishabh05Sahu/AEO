@@ -1,7 +1,7 @@
-import { createLogger } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { registerJob } from "@acknowleg/jobs";
-import { roleHasPermission } from "@acknowleg/tenancy";
+import { createLogger } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { registerJob } from "@statwide/jobs";
+import { roleHasPermission } from "@statwide/tenancy";
 import { leadAlertEmail, sendEmail } from "../email";
 import { shouldNotify } from "../notifications/alert-preferences";
 import { notifySalesJob } from "./leads.schema";

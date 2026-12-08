@@ -1,4 +1,4 @@
-import { can } from "@acknowleg/tenancy";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 import { createBrandAction } from "@/modules/brands/actions";

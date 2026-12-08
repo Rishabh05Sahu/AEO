@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 /** Questions per conversation; a new conversation starts fresh (and bounds context size). */

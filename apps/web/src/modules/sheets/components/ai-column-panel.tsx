@@ -1,4 +1,4 @@
-import type { estimateColumnRun, getSheet } from "@acknowleg/domain/sheets";
+import type { estimateColumnRun, getSheet } from "@statwide/domain/sheets";
 import { cancelRunAction, runColumnAction } from "@/modules/sheets/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { Badge } from "@/shared/components/ui/badge";

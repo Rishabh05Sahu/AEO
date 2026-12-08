@@ -1,4 +1,4 @@
-import type { JobQueue, JobRegistration, SystemJobRegistration } from "@acknowleg/jobs";
+import type { JobQueue, JobRegistration, SystemJobRegistration } from "@statwide/jobs";
 import { robotsCheckRegistration } from "./crawler-access/robots-check.handler";
 import { checkPageRegistration } from "./competitors/monitoring/check-page.handler";
 import { pageCheckDispatcher } from "./competitors/monitoring/dispatch-page-checks";

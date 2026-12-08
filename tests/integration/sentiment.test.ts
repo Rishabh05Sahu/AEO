@@ -5,21 +5,21 @@ import {
   setSentimentAnalyzerOverride,
   type EntitySentiment,
   type SentimentRequest,
-} from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
-import { createCompetitor } from "@acknowleg/domain/competitors";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { createPrompt } from "@acknowleg/domain/prompts";
+} from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
+import { createCompetitor } from "@statwide/domain/competitors";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { createPrompt } from "@statwide/domain/prompts";
 import {
   getAnswerEvidence,
   getSentimentOverview,
   requestPromptRuns,
   requestSentimentBackfill,
-} from "@acknowleg/domain/visibility";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/visibility";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

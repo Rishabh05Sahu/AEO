@@ -1,4 +1,4 @@
-import { getUsageSummary } from "@acknowleg/domain/usage";
+import { getUsageSummary } from "@statwide/domain/usage";
 import type { Metadata } from "next";
 import { requireTenant } from "@/server/tenant";
 import { PageHeader } from "@/shared/components/page-header";

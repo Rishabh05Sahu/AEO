@@ -1,6 +1,6 @@
-import { isUuid, notFound } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { isUuid, notFound } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { buildResults, RESULTS_VERSION } from "./results";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

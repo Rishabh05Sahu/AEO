@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 import { countrySchema } from "../prompt.schema";
 

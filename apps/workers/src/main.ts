@@ -1,6 +1,6 @@
-import { createLogger } from "@acknowleg/core";
-import { JOB_REGISTRATIONS, setWorkerQueue, systemJobs } from "@acknowleg/domain/jobs";
-import { executeDelivery, PgBossQueue, type JobRegistration } from "@acknowleg/jobs";
+import { createLogger } from "@statwide/core";
+import { JOB_REGISTRATIONS, setWorkerQueue, systemJobs } from "@statwide/domain/jobs";
+import { executeDelivery, PgBossQueue, type JobRegistration } from "@statwide/jobs";
 
 const log = createLogger("workers");
 const ALL_QUEUES = "*";

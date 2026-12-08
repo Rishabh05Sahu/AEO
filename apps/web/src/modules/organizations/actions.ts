@@ -1,6 +1,6 @@
 "use server";
 
-import { createOrganization, deleteOrganization, updateOrganization } from "@acknowleg/domain/organizations";
+import { createOrganization, deleteOrganization, updateOrganization } from "@statwide/domain/organizations";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { runAction } from "@/server/action-state";

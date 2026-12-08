@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { isUuid, notFound, unauthenticated, validationFailed } from "@acknowleg/core";
-import { withApiKeyHash, withTenant } from "@acknowleg/db";
+import { isUuid, notFound, unauthenticated, validationFailed } from "@statwide/core";
+import { withApiKeyHash, withTenant } from "@statwide/db";
 import {
   API_SCOPES,
   assertPermission,
@@ -8,7 +8,7 @@ import {
   resolveTenantById,
   type Permission,
   type TenantContext,
-} from "@acknowleg/tenancy";
+} from "@statwide/tenancy";
 import { z } from "zod";
 import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";

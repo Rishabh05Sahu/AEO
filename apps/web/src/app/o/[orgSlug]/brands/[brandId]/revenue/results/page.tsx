@@ -1,5 +1,5 @@
-import { getChannelResults, RESULT_PERIODS } from "@acknowleg/domain/results";
-import { can } from "@acknowleg/tenancy";
+import { getChannelResults, RESULT_PERIODS } from "@statwide/domain/results";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";

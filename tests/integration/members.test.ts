@@ -1,6 +1,6 @@
-import { changeMemberRole, listMembers, removeMember } from "@acknowleg/domain/members";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+import { changeMemberRole, listMembers, removeMember } from "@statwide/domain/members";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { deleteLead, updateLeadStatus } from "@acknowleg/domain/leads";
+import { deleteLead, updateLeadStatus } from "@statwide/domain/leads";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

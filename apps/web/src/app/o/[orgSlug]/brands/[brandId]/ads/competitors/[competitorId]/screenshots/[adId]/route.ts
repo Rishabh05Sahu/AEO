@@ -1,5 +1,5 @@
-import { isAppError } from "@acknowleg/core";
-import { getCompetitorAdScreenshot } from "@acknowleg/domain/ads";
+import { isAppError } from "@statwide/core";
+import { getCompetitorAdScreenshot } from "@statwide/domain/ads";
 import { requireTenant } from "@/server/tenant";
 
 /** A saved competitor ad's screenshot, for members of the organization only. */

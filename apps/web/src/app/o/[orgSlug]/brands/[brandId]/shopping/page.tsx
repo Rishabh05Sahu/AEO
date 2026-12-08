@@ -1,5 +1,5 @@
-import { getShopping, SHOPPING_PERIODS } from "@acknowleg/domain/shopping";
-import { can } from "@acknowleg/tenancy";
+import { getShopping, SHOPPING_PERIODS } from "@statwide/domain/shopping";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

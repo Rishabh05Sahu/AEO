@@ -1,6 +1,6 @@
-import { isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant, type Tx } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { isUuid, notFound, validationFailed } from "@statwide/core";
+import { withTenant, type Tx } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { requireBrand } from "../brands/brand.service";
 import { notifyMembers } from "../notifications";

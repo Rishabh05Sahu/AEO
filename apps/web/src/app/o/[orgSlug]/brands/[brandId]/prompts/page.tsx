@@ -1,5 +1,5 @@
-import { getPromptDiscovery, getPromptTopics, listPrompts } from "@acknowleg/domain/prompts";
-import { can } from "@acknowleg/tenancy";
+import { getPromptDiscovery, getPromptTopics, listPrompts } from "@statwide/domain/prompts";
+import { can } from "@statwide/tenancy";
 import { MessageSquareTextIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";

@@ -1,5 +1,5 @@
-import type { ContentType } from "@acknowleg/answer-engines";
-import type { Prisma, Tx } from "@acknowleg/db";
+import type { ContentType } from "@statwide/answer-engines";
+import type { Prisma, Tx } from "@statwide/db";
 import { z } from "zod";
 import { storedBriefSchema } from "./content.schema";
 import { scoreContent } from "./score";

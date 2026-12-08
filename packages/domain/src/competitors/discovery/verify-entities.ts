@@ -1,4 +1,4 @@
-import { segmentAnswer, type FoundEntity } from "@acknowleg/answer-engines";
+import { segmentAnswer, type FoundEntity } from "@statwide/answer-engines";
 import { namePattern } from "../../visibility/sentiment/evidence-text";
 
 const MIN_NAME = 2;

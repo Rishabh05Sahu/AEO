@@ -1,4 +1,4 @@
-import { getCompetitorAdsOverview } from "@acknowleg/domain/ads";
+import { getCompetitorAdsOverview } from "@statwide/domain/ads";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

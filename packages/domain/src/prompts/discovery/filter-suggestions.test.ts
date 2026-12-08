@@ -1,4 +1,4 @@
-import type { ProposedPrompt } from "@acknowleg/answer-engines";
+import type { ProposedPrompt } from "@statwide/answer-engines";
 import { describe, expect, it } from "vitest";
 import { filterSuggestions, promptKey } from "./filter-suggestions";
 

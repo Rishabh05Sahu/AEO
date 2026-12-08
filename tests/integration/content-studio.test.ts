@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { setContentWriterOverride, FixtureContentWriter } from "@acknowleg/answer-engines";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
+import { setContentWriterOverride, FixtureContentWriter } from "@statwide/answer-engines";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
 import {
   createConnection,
   createDocument,
@@ -12,12 +12,12 @@ import {
   requestReview,
   saveVersion,
   setCmsHttpOverride,
-} from "@acknowleg/domain/content";
-import { createClaim } from "@acknowleg/domain/factcheck";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { createPrompt } from "@acknowleg/domain/prompts";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/content";
+import { createClaim } from "@statwide/domain/factcheck";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { createPrompt } from "@statwide/domain/prompts";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeWordPress } from "../setup/fake-wordpress";
 import { createTenant, type TenantFixture } from "../setup/fixtures";

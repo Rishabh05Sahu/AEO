@@ -1,6 +1,6 @@
 "use server";
 
-import { createPrompt, deletePrompt, updatePrompt } from "@acknowleg/domain/prompts";
+import { createPrompt, deletePrompt, updatePrompt } from "@statwide/domain/prompts";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

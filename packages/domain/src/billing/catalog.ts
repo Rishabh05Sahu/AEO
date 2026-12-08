@@ -41,7 +41,7 @@ export async function ensurePaddlePrices(http: CmsHttp, config: PaddleConfig) {
       config,
       "POST",
       "/products",
-      { name: `Acknowleg ${plan.name}`, tax_category: "saas", custom_data: { agpPlan: plan.tag } },
+      { name: `Statwide ${plan.name}`, tax_category: "saas", custom_data: { agpPlan: plan.tag } },
       z.object({ id: z.string() }),
     );
     const price = await paddleRequest(

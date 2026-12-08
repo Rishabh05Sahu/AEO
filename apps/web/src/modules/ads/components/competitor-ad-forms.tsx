@@ -1,4 +1,4 @@
-import { COMPETITOR_AD_PLATFORM_LABEL, COMPETITOR_AD_PLATFORMS, EU_UK_COUNTRIES } from "@acknowleg/domain/ads";
+import { COMPETITOR_AD_PLATFORM_LABEL, COMPETITOR_AD_PLATFORMS, EU_UK_COUNTRIES } from "@statwide/domain/ads";
 import { saveAdSourceAction, saveManualAdAction, syncAdsAction } from "@/modules/ads/research-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { ActionForm } from "@/shared/components/action-form";

@@ -1,5 +1,5 @@
-import { CONTENT_TYPES } from "@acknowleg/answer-engines";
-import { defineJob } from "@acknowleg/jobs";
+import { CONTENT_TYPES } from "@statwide/answer-engines";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 export const MAX_BODY_CHARS = 100_000;

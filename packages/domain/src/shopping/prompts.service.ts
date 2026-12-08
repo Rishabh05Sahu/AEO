@@ -1,6 +1,6 @@
-import { isUuid, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { isUuid, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { requireBrand } from "../brands/brand.service";
 import { insertPrompt } from "../prompts/prompt.service";

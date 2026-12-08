@@ -1,5 +1,5 @@
-import { withTenant, type Tx } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant, type Tx } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../brands/brand.service";
 import { CONNECTION_REQUIREMENTS, getAdsWriter } from "./ads-writer";
 import { WINDOW_DAYS } from "./ads.schema";

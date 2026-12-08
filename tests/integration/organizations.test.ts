@@ -1,6 +1,6 @@
-import { createOrganization, listMyOrganizations, updateOrganization } from "@acknowleg/domain/organizations";
-import { getOwnerDb, resetDatabase, seedUser } from "@acknowleg/db/testing";
-import { resolveTenantBySlug } from "@acknowleg/tenancy";
+import { createOrganization, listMyOrganizations, updateOrganization } from "@statwide/domain/organizations";
+import { getOwnerDb, resetDatabase, seedUser } from "@statwide/db/testing";
+import { resolveTenantBySlug } from "@statwide/tenancy";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant } from "../setup/fixtures";
 

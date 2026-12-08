@@ -1,12 +1,12 @@
-import { FixtureAdapter, setAnswerEngineOverride } from "@acknowleg/answer-engines";
-import { withApiKeyHash } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { authenticateApiKey, createApiKey, hashApiKey, listApiKeys, revokeApiKey } from "@acknowleg/domain/api-keys";
-import { createBrand } from "@acknowleg/domain/brands";
-import { handleMcpMessage } from "@acknowleg/domain/mcp";
-import { createPrompt, listPrompts } from "@acknowleg/domain/prompts";
-import { getVisibilityOverview, requestPromptRuns } from "@acknowleg/domain/visibility";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+import { FixtureAdapter, setAnswerEngineOverride } from "@statwide/answer-engines";
+import { withApiKeyHash } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { authenticateApiKey, createApiKey, hashApiKey, listApiKeys, revokeApiKey } from "@statwide/domain/api-keys";
+import { createBrand } from "@statwide/domain/brands";
+import { handleMcpMessage } from "@statwide/domain/mcp";
+import { createPrompt, listPrompts } from "@statwide/domain/prompts";
+import { getVisibilityOverview, requestPromptRuns } from "@statwide/domain/visibility";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";
@@ -117,7 +117,7 @@ describe("MCP server (Phase 14)", () => {
       result: {
         protocolVersion: "2025-06-18",
         capabilities: { tools: {} },
-        serverInfo: { name: "acknowleg" },
+        serverInfo: { name: "statwide" },
       },
     });
     expect(

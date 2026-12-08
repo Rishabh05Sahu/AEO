@@ -1,4 +1,4 @@
-import type { DraftAdVariant } from "@acknowleg/answer-engines";
+import type { DraftAdVariant } from "@statwide/answer-engines";
 import { describe, expect, it } from "vitest";
 import type { CmsRequest } from "../content/cms/cms-http";
 import { classifyMetaError, MetaAdLibrary, normalizeMetaAd, redactTokens } from "./ad-library/meta-ad-library";

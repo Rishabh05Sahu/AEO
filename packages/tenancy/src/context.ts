@@ -1,5 +1,5 @@
-import { forbidden, isUuid, notFound } from "@acknowleg/core";
-import { withUser, type MembershipRole } from "@acknowleg/db";
+import { forbidden, isUuid, notFound } from "@statwide/core";
+import { withUser, type MembershipRole } from "@statwide/db";
 import { roleHasPermission, type Permission } from "./permissions";
 
 /**

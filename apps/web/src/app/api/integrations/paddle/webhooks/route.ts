@@ -1,5 +1,5 @@
-import { createLogger } from "@acknowleg/core";
-import { handlePaddleEvent, paddleConfig, verifyPaddleSignature } from "@acknowleg/domain/billing";
+import { createLogger } from "@statwide/core";
+import { handlePaddleEvent, paddleConfig, verifyPaddleSignature } from "@statwide/domain/billing";
 
 const log = createLogger("paddle-webhook");
 

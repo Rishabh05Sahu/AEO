@@ -36,7 +36,7 @@ export interface SafeFetchResult {
 }
 
 const DEFAULTS = { timeoutMs: 10_000, maxBytes: 1_000_000, maxRedirects: 3 } as const;
-const DEFAULT_USER_AGENT = "AcknowlegBot/0.1 (+site-audit)";
+const DEFAULT_USER_AGENT = "StatwideBot/0.1 (+site-audit)";
 const ALLOWED_PORTS = new Set(["", "80", "443"]);
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 

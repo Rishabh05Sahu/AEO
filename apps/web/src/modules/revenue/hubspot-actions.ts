@@ -1,7 +1,7 @@
 "use server";
 
-import { setLeadPush } from "@acknowleg/domain/leads";
-import { beginHubSpotInstall, disconnectCrm, requestCrmSync } from "@acknowleg/domain/revenue";
+import { setLeadPush } from "@statwide/domain/leads";
+import { beginHubSpotInstall, disconnectCrm, requestCrmSync } from "@statwide/domain/revenue";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";

@@ -1,7 +1,7 @@
-import { getContentWriter } from "@acknowleg/answer-engines";
-import { secretsConfigured } from "@acknowleg/core/secrets";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { getContentWriter } from "@statwide/answer-engines";
+import { secretsConfigured } from "@statwide/core/secrets";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { requireBrand } from "../brands/brand.service";
 import { CONNECTION_FIELDS } from "./cms/connection.service";

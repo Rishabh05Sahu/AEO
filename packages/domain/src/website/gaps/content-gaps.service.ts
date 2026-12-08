@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { getBrand } from "../../brands";
 import { getVisibilityOverview } from "../../visibility";
 import { pageInventoryJob } from "../page-inventory.schema";

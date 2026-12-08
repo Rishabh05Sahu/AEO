@@ -1,6 +1,6 @@
 "use server";
 
-import { createShoppingPrompts, requestRescan } from "@acknowleg/domain/shopping";
+import { createShoppingPrompts, requestRescan } from "@statwide/domain/shopping";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

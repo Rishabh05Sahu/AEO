@@ -1,6 +1,6 @@
 "use server";
 
-import { requestPromptRuns, requestSentimentBackfill, setSchedule } from "@acknowleg/domain/visibility";
+import { requestPromptRuns, requestSentimentBackfill, setSchedule } from "@statwide/domain/visibility";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

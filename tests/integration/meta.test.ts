@@ -1,11 +1,11 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createAdAccount, decideBudgetChange, requestBudgetChange } from "@acknowleg/domain/ads";
-import { createBrand } from "@acknowleg/domain/brands";
-import { setCmsHttpOverride } from "@acknowleg/domain/content";
-import { setEmailTransportOverride } from "@acknowleg/domain/email";
-import { JOB_REGISTRATIONS, setWorkerQueue } from "@acknowleg/domain/jobs";
-import { recordLead, updateLeadStatus } from "@acknowleg/domain/leads";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createAdAccount, decideBudgetChange, requestBudgetChange } from "@statwide/domain/ads";
+import { createBrand } from "@statwide/domain/brands";
+import { setCmsHttpOverride } from "@statwide/domain/content";
+import { setEmailTransportOverride } from "@statwide/domain/email";
+import { JOB_REGISTRATIONS, setWorkerQueue } from "@statwide/domain/jobs";
+import { recordLead, updateLeadStatus } from "@statwide/domain/leads";
 import {
   beginMetaInstall,
   completeMetaInstall,
@@ -16,11 +16,11 @@ import {
   metaSyncJob,
   requestAudienceSync,
   setConversionsApi,
-} from "@acknowleg/domain/meta";
-import { getChannelResults } from "@acknowleg/domain/results";
-import { createTrackingSite, recordTrackingEvent } from "@acknowleg/domain/revenue";
-import { enqueueJob, executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/meta";
+import { getChannelResults } from "@statwide/domain/results";
+import { createTrackingSite, recordTrackingEvent } from "@statwide/domain/revenue";
+import { enqueueJob, executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fakeMeta } from "../setup/fake-meta";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
@@ -61,6 +61,8 @@ beforeAll(() => {
   process.env.SECRETS_ENCRYPTION_KEY = randomBytes(32).toString("base64");
   process.env.META_APP_ID = APP.appId;
   process.env.META_APP_SECRET = APP.appSecret;
+  // Classic Facebook Login (scope list); a developer's .env may set a login configuration instead.
+  delete process.env.META_LOGIN_CONFIG_ID;
 });
 afterAll(() => {
   for (const k of ["SECRETS_ENCRYPTION_KEY", "META_APP_ID", "META_APP_SECRET"]) delete process.env[k];

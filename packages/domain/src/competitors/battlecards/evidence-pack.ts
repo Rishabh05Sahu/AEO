@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { collectAnswerEvidence } from "./evidence-answers";
 import { collectPageEvidence } from "./evidence-pages";
 

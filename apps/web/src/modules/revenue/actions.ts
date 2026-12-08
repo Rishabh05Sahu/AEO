@@ -1,13 +1,13 @@
 "use server";
 
-import { validationFailed } from "@acknowleg/core";
+import { validationFailed } from "@statwide/core";
 import {
   createTrackingSite,
   importContacts,
   importDeals,
   requestAttribution,
   updateTrackingSite,
-} from "@acknowleg/domain/revenue";
+} from "@statwide/domain/revenue";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

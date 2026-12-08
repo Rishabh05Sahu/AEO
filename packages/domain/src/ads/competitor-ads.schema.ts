@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 /** Where Meta's Ad Library API returns commercial ads: the 27 EU member states and the UK. */

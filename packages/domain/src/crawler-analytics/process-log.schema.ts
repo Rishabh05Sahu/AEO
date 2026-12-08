@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 /** Turns an uploaded access log into AI crawler and AI referral aggregates, then deletes the file. */

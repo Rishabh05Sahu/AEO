@@ -1,6 +1,6 @@
-import { conflict, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { recordAudit } from "../audit";
 import type { CmsHttp } from "../content/cms/cms-http";

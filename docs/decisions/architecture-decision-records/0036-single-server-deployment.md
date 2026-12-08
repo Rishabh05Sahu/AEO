@@ -13,7 +13,7 @@
   - The disk is encrypted with daily snapshots kept 7 days (Data Lifecycle Manager).
   - The public IP is fixed (Elastic IP).
   - Inbound access: 80/443 open to all; SSH only from the admin IP with a key.
-- **Database:** a new Neon project, `acknowleg-prod`, on Postgres 18 in Sydney. The runtime role `agp_app` is created with SQL, so it cannot bypass RLS. Development stays on the Singapore project.
+- **Database:** a new Neon project, `statwide-prod`, on Postgres 18 in Sydney. The runtime role `agp_app` is created with SQL, so it cannot bypass RLS. Development stays on the Singapore project.
 - **Deploys:** `infrastructure/single-server/deploy.sh` does the following:
   1. uploads the source;
   2. builds the image on the server;

@@ -3,9 +3,9 @@ import {
   SENTIMENT_CLASSIFIER_VERSION,
   type SentimentAnalyzer,
   type SentimentEntity,
-} from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { tenantKey } from "@acknowleg/storage";
+} from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { tenantKey } from "@statwide/storage";
 import { ANSWER_ENGINE_CALL, recordUsage, remainingAnswerEngineCalls } from "../../usage";
 import { loadRawAnswer, saveRawAnswer } from "../raw-answer-store";
 import { verifySentiment, type SentimentTarget } from "./verify-sentiment";

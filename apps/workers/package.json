@@ -1,5 +1,5 @@
 {
-  "name": "@acknowleg/workers",
+  "name": "@statwide/workers",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
     "paddle:setup": "tsx --env-file-if-exists=../../.env src/scripts/paddle-setup.ts"
   },
   "dependencies": {
-    "@acknowleg/core": "workspace:*",
-    "@acknowleg/domain": "workspace:*",
-    "@acknowleg/jobs": "workspace:*",
+    "@statwide/core": "workspace:*",
+    "@statwide/domain": "workspace:*",
+    "@statwide/jobs": "workspace:*",
     "tsx": "^4.23.15"
   }
 }

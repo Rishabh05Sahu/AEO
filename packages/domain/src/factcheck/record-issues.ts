@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { BrandClaim, Tx } from "@acknowleg/db";
+import type { BrandClaim, Tx } from "@statwide/db";
 import { notifyMembers } from "../notifications";
 import { excerptKey, severityFor } from "./severity";
 

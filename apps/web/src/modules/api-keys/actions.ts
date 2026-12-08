@@ -1,6 +1,6 @@
 "use server";
 
-import { createApiKey, revokeApiKey } from "@acknowleg/domain/api-keys";
+import { createApiKey, revokeApiKey } from "@statwide/domain/api-keys";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

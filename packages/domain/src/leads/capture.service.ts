@@ -1,6 +1,6 @@
-import { forbidden, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant, withTrackingKey, type Tx } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
+import { forbidden, notFound, validationFailed } from "@statwide/core";
+import { withTenant, withTrackingKey, type Tx } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
 import { queueCapiEvent } from "../meta/capi.job";
 import { notifyMembers } from "../notifications/notification.service";
 import { identityHash, normalizeEmail } from "../revenue/identity";

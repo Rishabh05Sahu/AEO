@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 const RETRY_LIMIT = 2;

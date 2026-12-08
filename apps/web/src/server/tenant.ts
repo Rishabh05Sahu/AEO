@@ -1,6 +1,6 @@
 import "server-only";
-import { isAppError } from "@acknowleg/core";
-import { resolveTenantBySlug, type TenantContext } from "@acknowleg/tenancy";
+import { isAppError } from "@statwide/core";
+import { resolveTenantBySlug, type TenantContext } from "@statwide/tenancy";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { requireUser } from "./session";

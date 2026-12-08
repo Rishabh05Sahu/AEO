@@ -1,8 +1,8 @@
 "use server";
 
-import { createLogger } from "@acknowleg/core";
-import { invitationEmail, sendEmail } from "@acknowleg/domain/email";
-import { acceptInvitation, createInvitation, revokeInvitation } from "@acknowleg/domain/invitations";
+import { createLogger } from "@statwide/core";
+import { invitationEmail, sendEmail } from "@statwide/domain/email";
+import { acceptInvitation, createInvitation, revokeInvitation } from "@statwide/domain/invitations";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

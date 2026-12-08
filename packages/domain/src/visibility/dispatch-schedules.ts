@@ -1,6 +1,6 @@
-import { isAppError, type Logger } from "@acknowleg/core";
-import { withScheduler, withTenant } from "@acknowleg/db";
-import { registerSystemJob, type JobQueue, type SystemJobRegistration } from "@acknowleg/jobs";
+import { isAppError, type Logger } from "@statwide/core";
+import { withScheduler, withTenant } from "@statwide/db";
+import { registerSystemJob, type JobQueue, type SystemJobRegistration } from "@statwide/jobs";
 import { queueBrandRuns } from "./queue-runs";
 import { nextRunAfter } from "./schedule.service";
 

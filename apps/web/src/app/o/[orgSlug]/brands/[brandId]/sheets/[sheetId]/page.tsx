@@ -1,5 +1,5 @@
-import { estimateColumnRun, getSheet, PAGE_SIZE, type SheetFilter } from "@acknowleg/domain/sheets";
-import { can } from "@acknowleg/tenancy";
+import { estimateColumnRun, getSheet, PAGE_SIZE, type SheetFilter } from "@statwide/domain/sheets";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

@@ -1,5 +1,5 @@
 {
-  "name": "@acknowleg/db",
+  "name": "@statwide/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@acknowleg/core": "workspace:*",
+    "@statwide/core": "workspace:*",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "pg": "^8.23.1"

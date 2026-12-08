@@ -1,4 +1,4 @@
-import type { CitedPlan } from "@acknowleg/answer-engines";
+import type { CitedPlan } from "@statwide/answer-engines";
 import { parsePrice, type ParsedPrice } from "./parse-price";
 
 const MAX_PLANS = 30;

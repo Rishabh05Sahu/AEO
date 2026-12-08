@@ -1,8 +1,8 @@
-import type { AnswerDiff } from "@acknowleg/domain/visibility";
+import type { AnswerDiff } from "@statwide/domain/visibility";
 import type { Route } from "next";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
-import { describeChange } from "@acknowleg/domain/visibility";
+import { describeChange } from "@statwide/domain/visibility";
 
 interface AnswerChangeNoticeProps {
   change: (AnswerDiff & { previousSnapshotId: string }) | null;

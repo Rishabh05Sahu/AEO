@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { PLANS, type EntitlementKey, type PlanId } from "../billing/plans";
 
 export type { EntitlementKey } from "../billing/plans";

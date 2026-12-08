@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import type { PageType } from "./classify-page";
 
 const CHUNK_SIZE = 500;

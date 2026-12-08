@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 export const AD_PLATFORMS = ["google_ads", "meta", "linkedin"] as const;

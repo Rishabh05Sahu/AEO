@@ -1,4 +1,4 @@
-import { getAnswerEvidence } from "@acknowleg/domain/visibility";
+import { getAnswerEvidence } from "@statwide/domain/visibility";
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

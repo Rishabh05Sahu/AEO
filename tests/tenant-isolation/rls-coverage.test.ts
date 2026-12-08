@@ -2,7 +2,7 @@
  * Guard for new tables: every table carrying organization_id must have row-level security enabled
  * and forced, with at least one policy, so a forgotten migration step fails CI instead of leaking.
  */
-import { getOwnerDb } from "@acknowleg/db/testing";
+import { getOwnerDb } from "@statwide/db/testing";
 import { describe, expect, it } from "vitest";
 
 describe("RLS coverage", () => {

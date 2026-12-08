@@ -46,8 +46,8 @@ Notes:
 
 | Process | Command | Notes |
 | --- | --- | --- |
-| Web app | `pnpm --filter @acknowleg/web dev` | http://localhost:3100 |
-| Workers | `pnpm --filter @acknowleg/workers dev` | Consumes all queues (`WORKER_QUEUES=*`). Needed for the AI crawler access check. |
+| Web app | `pnpm --filter @statwide/web dev` | http://localhost:3100 |
+| Workers | `pnpm --filter @statwide/workers dev` | Consumes all queues (`WORKER_QUEUES=*`). Needed for the AI crawler access check. |
 | Both | `pnpm dev` | Turborepo runs every `dev` task. |
 
 Port 3100 avoids clashes with other local projects on 3000. Change it in `apps/web/package.json` and `APP_URL` together.
@@ -74,7 +74,7 @@ pnpm check              # typecheck + lint + unit + integration + build
 ```
 
 E2E notes:
-- First run: `pnpm --filter @acknowleg/web exec playwright install chromium`.
+- First run: `pnpm --filter @statwide/web exec playwright install chromium`.
 - The suite builds the app and runs `next start` on **3101**, so it never uses hot reload and never clashes with `pnpm dev` on 3100. The dev server's hot reload reacts to unrelated file writes and caused flaky runs; never point e2e at it.
 - `E2E_EXTERNAL=1` enables the crawler-access spec. It needs the workers running and internet access.
 - `E2E_FIXTURE_ENGINE=1` enables the monitoring flow spec. Run the workers with `ANSWER_ENGINE_FIXTURES=1`, and set `ANSWER_ENGINE_FIXTURES=1` for the test command too (the web server inherits it).

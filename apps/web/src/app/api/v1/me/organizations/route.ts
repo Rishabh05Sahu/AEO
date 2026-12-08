@@ -1,4 +1,4 @@
-import { listMyOrganizations } from "@acknowleg/domain/organizations";
+import { listMyOrganizations } from "@statwide/domain/organizations";
 import { handleUserRequest } from "@/server/api/handler";
 import { ok } from "@/server/api/respond";
 

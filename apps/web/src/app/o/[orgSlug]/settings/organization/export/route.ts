@@ -1,5 +1,5 @@
-import { isAppError } from "@acknowleg/core";
-import { exportOrganizationData } from "@acknowleg/domain/organizations";
+import { isAppError } from "@statwide/core";
+import { exportOrganizationData } from "@statwide/domain/organizations";
 import { requireTenant } from "@/server/tenant";
 
 export const dynamic = "force-dynamic";

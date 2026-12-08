@@ -1,4 +1,4 @@
-import { withTenant, type Prisma } from "@acknowleg/db";
+import { withTenant, type Prisma } from "@statwide/db";
 
 export function findJobRun(organizationId: string, jobRunId: string) {
   return withTenant(organizationId, (tx) => tx.jobRun.findFirst({ where: { id: jobRunId, organizationId } }));

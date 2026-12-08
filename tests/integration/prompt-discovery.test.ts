@@ -3,12 +3,12 @@ import {
   FixtureSuggester,
   setPromptSuggesterOverride,
   type PromptSuggester,
-} from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
-import { createCompetitor } from "@acknowleg/domain/competitors";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
+} from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
+import { createCompetitor } from "@statwide/domain/competitors";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
 import {
   acceptPromptSuggestion,
   createPrompt,
@@ -16,9 +16,9 @@ import {
   getPromptDiscovery,
   listPrompts,
   requestPromptSuggestions,
-} from "@acknowleg/domain/prompts";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/prompts";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

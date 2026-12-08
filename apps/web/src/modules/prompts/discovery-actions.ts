@@ -1,6 +1,6 @@
 "use server";
 
-import { acceptPromptSuggestion, dismissPromptSuggestion, requestPromptSuggestions } from "@acknowleg/domain/prompts";
+import { acceptPromptSuggestion, dismissPromptSuggestion, requestPromptSuggestions } from "@statwide/domain/prompts";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

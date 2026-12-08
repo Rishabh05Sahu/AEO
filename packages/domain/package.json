@@ -1,5 +1,5 @@
 {
-  "name": "@acknowleg/domain",
+  "name": "@statwide/domain",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -44,13 +44,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@acknowleg/answer-engines": "workspace:*",
-    "@acknowleg/core": "workspace:*",
-    "@acknowleg/db": "workspace:*",
-    "@acknowleg/http": "workspace:*",
-    "@acknowleg/jobs": "workspace:*",
-    "@acknowleg/storage": "workspace:*",
-    "@acknowleg/tenancy": "workspace:*",
+    "@statwide/answer-engines": "workspace:*",
+    "@statwide/core": "workspace:*",
+    "@statwide/db": "workspace:*",
+    "@statwide/http": "workspace:*",
+    "@statwide/jobs": "workspace:*",
+    "@statwide/storage": "workspace:*",
+    "@statwide/tenancy": "workspace:*",
     "nodemailer": "^7.0.13",
     "zod": "^4.6.7"
   },

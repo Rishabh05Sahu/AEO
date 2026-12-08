@@ -1,7 +1,7 @@
-import { getConfiguredEngines } from "@acknowleg/answer-engines";
-import { conflict, isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
+import { getConfiguredEngines } from "@statwide/answer-engines";
+import { conflict, isUuid, notFound, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
 import { findBrand } from "../brands/brand.repository";
 import { remainingAnswerEngineCalls } from "../usage";
 import { runPromptJob } from "./run-prompt.job";

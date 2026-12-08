@@ -1,6 +1,6 @@
-import { conflict, createLogger, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, createLogger, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { PAID_STATUSES } from "../billing/plans";
 
 const log = createLogger("organization-lifecycle");
@@ -53,7 +53,7 @@ export async function exportOrganizationData(ctx: TenantContext): Promise<string
   log.info({ organizationId: ctx.organizationId, userId: ctx.userId }, "organization data exported");
   return JSON.stringify(
     {
-      format: "acknowleg-organization-export",
+      format: "statwide-organization-export",
       version: 1,
       exportedAt: new Date().toISOString(),
       note: "Credentials (connection secrets, API key and invitation hashes) are never exported.",

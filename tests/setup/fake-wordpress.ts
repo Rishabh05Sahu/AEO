@@ -1,4 +1,4 @@
-import type { CmsHttp } from "@acknowleg/domain/content";
+import type { CmsHttp } from "@statwide/domain/content";
 
 interface Post {
   id: number;

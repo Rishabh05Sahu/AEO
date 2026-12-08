@@ -1,6 +1,6 @@
-import { isUuid, notFound } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { isUuid, notFound } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../../brands/brand.service";
 
 const RECENT_CHANGES_LIMIT = 30;

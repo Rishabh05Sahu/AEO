@@ -1,6 +1,6 @@
 import type { EmailMessage } from "./mailer";
 
-const PRODUCT = () => process.env.APP_NAME?.trim() || "Acknowleg";
+const PRODUCT = () => process.env.APP_NAME?.trim() || "Statwide";
 
 function escapeHtml(value: string): string {
   return value

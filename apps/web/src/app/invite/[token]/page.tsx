@@ -1,5 +1,5 @@
-import { isAppError } from "@acknowleg/core";
-import { previewInvitation, type InvitationPreview } from "@acknowleg/domain/invitations";
+import { isAppError } from "@statwide/core";
+import { previewInvitation, type InvitationPreview } from "@statwide/domain/invitations";
 import type { Metadata, Route } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";

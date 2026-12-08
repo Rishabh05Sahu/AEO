@@ -1,4 +1,4 @@
-import { withTenant } from "@acknowleg/db";
+import { withTenant } from "@statwide/db";
 import { z } from "zod";
 import type { AdsWriter } from "../ads/ads-writer";
 import { cmsHttp } from "../content/cms/default-http";

@@ -1,5 +1,5 @@
-import { listWebhookEndpoints, WEBHOOK_EVENTS } from "@acknowleg/domain/webhooks";
-import { can } from "@acknowleg/tenancy";
+import { listWebhookEndpoints, WEBHOOK_EVENTS } from "@statwide/domain/webhooks";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 import {

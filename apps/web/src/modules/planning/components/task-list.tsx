@@ -1,4 +1,4 @@
-import type { getProject } from "@acknowleg/domain/opportunities";
+import type { getProject } from "@statwide/domain/opportunities";
 import { addTaskAction, setTaskStatusAction } from "@/modules/planning/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { ActionForm } from "@/shared/components/action-form";

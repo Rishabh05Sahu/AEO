@@ -1,6 +1,6 @@
-import { getClaimChecker } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { getClaimChecker } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { checkSnapshotClaims } from "./check-answer";
 import { BACKFILL_BATCH, checkAnswersJob, FACTCHECK_WINDOW_DAYS } from "./factcheck.schema";
 

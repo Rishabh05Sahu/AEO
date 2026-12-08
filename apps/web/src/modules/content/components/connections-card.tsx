@@ -1,4 +1,4 @@
-import type { listContentDocuments } from "@acknowleg/domain/content";
+import type { listContentDocuments } from "@statwide/domain/content";
 import { connectShopifyAction, syncCatalogAction } from "@/modules/content/shopify-actions";
 import {
   createConnectionAction,

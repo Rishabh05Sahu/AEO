@@ -1,4 +1,4 @@
-import { withTenant, type CompetitorPageSnapshot } from "@acknowleg/db";
+import { withTenant, type CompetitorPageSnapshot } from "@statwide/db";
 import { notifyMembers } from "../../notifications";
 import { describePricingChange, diffPricing, type PlanPrice } from "./diff-pricing";
 import type { ParsedPrice } from "./parse-price";

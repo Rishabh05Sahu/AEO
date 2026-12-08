@@ -1,8 +1,8 @@
-import { getPromptSuggester } from "@acknowleg/answer-engines";
-import { conflict, isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant, type PromptSuggestion, type Tx } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { getPromptSuggester } from "@statwide/answer-engines";
+import { conflict, isUuid, notFound, validationFailed } from "@statwide/core";
+import { withTenant, type PromptSuggestion, type Tx } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { recordAudit } from "../../audit";
 import { getBrand } from "../../brands";

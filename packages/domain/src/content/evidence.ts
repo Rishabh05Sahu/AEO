@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { buildEvidencePack, type PackItem } from "../competitors/battlecards/evidence-pack";
 
 /** Claims sent to the writer, at most; the registry allows 50 active claims. */

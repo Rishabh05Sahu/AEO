@@ -1,4 +1,4 @@
-import type { Prisma, Tx } from "@acknowleg/db";
+import type { Prisma, Tx } from "@statwide/db";
 
 export function findBrands(tx: Tx, organizationId: string) {
   return tx.brand.findMany({ where: { organizationId }, orderBy: { name: "asc" } });

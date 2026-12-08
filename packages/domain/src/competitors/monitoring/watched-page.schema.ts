@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 export const WATCHED_PAGE_KINDS = ["pricing", "features", "changelog", "integrations", "landing", "other"] as const;
@@ -13,8 +13,8 @@ export const WATCHED_PAGE_KIND_LABELS: Record<WatchedPageKind, string> = {
   other: "Other",
 };
 
-/** Our crawler's robots.txt product token (the user agent is "AcknowlegBot/<version> …"). */
-export const ROBOTS_TOKEN = "AcknowlegBot";
+/** Our crawler's robots.txt product token (the user agent is "StatwideBot/<version> …"). */
+export const ROBOTS_TOKEN = "StatwideBot";
 /** Pages are re-read once a day. */
 export const CHECK_INTERVAL_MS = 24 * 3_600_000;
 

@@ -1,4 +1,4 @@
-import { getShopping } from "@acknowleg/domain/shopping";
+import { getShopping } from "@statwide/domain/shopping";
 import { handleOrgRequest } from "@/server/api/handler";
 import { ok } from "@/server/api/respond";
 import { daysParam } from "@/server/api/params";

@@ -1,4 +1,4 @@
-import type { VisibilityOverview } from "@acknowleg/domain/visibility";
+import type { VisibilityOverview } from "@statwide/domain/visibility";
 import type { ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { EngineTable } from "./engine-table";

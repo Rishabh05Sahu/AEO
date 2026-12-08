@@ -1,6 +1,6 @@
-import { AD_CREATIVE_PLATFORMS } from "@acknowleg/answer-engines";
-import { CREATIVE_PLATFORM_LABEL, listContextAds, listCreativeSets } from "@acknowleg/domain/ads";
-import { can } from "@acknowleg/tenancy";
+import { AD_CREATIVE_PLATFORMS } from "@statwide/answer-engines";
+import { CREATIVE_PLATFORM_LABEL, listContextAds, listCreativeSets } from "@statwide/domain/ads";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

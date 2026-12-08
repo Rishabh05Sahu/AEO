@@ -1,6 +1,6 @@
-import { AnswerEngineError, getTextEmbedder } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { AnswerEngineError, getTextEmbedder } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { applyGrouping } from "./apply-grouping";
 import { SIMILARITY_THRESHOLD } from "./cluster";
 import { ensureEmbeddings } from "./prompt-embeddings";

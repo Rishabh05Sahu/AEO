@@ -1,6 +1,6 @@
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { getBrand } from "../brands";
 import { z } from "zod";

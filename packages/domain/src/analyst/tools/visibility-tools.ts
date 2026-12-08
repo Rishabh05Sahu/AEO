@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { assertPermission } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { assertPermission } from "@statwide/tenancy";
 import { z } from "zod";
 import { requireBrand } from "../../brands/brand.service";
 import { getVisibilityOverview, listRecentChanges } from "../../visibility";

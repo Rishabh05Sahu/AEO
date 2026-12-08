@@ -1,4 +1,4 @@
-import type { JobEnvelope, JobQueue } from "@acknowleg/jobs";
+import type { JobEnvelope, JobQueue } from "@statwide/jobs";
 
 export type RecordingQueue = JobQueue & { sent: JobEnvelope[] };
 

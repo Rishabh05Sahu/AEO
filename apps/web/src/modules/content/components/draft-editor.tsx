@@ -1,4 +1,4 @@
-import { MAX_BODY_CHARS } from "@acknowleg/domain/content";
+import { MAX_BODY_CHARS } from "@statwide/domain/content";
 import { ActionForm } from "@/shared/components/action-form";
 import { Input } from "@/shared/components/ui/input";
 import type { ActionState } from "@/shared/utilities/action-state";

@@ -1,4 +1,4 @@
-import { createLogger } from "@acknowleg/core";
+import { createLogger } from "@statwide/core";
 import type { z } from "zod";
 import { NonRetryableJobError, type JobRegistration } from "./definition";
 import { findJobRun, serializeError, updateJobRun } from "./job-run.repository";

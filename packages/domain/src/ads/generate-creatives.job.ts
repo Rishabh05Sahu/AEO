@@ -1,7 +1,7 @@
-import { AD_CREATIVE_WRITER_VERSION, getAdCreativeWriter, type EvidenceItem } from "@acknowleg/answer-engines";
-import { withTenant, type Prisma } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
-import { tenantKey } from "@acknowleg/storage";
+import { AD_CREATIVE_WRITER_VERSION, getAdCreativeWriter, type EvidenceItem } from "@statwide/answer-engines";
+import { withTenant, type Prisma } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
+import { tenantKey } from "@statwide/storage";
 import { meteredModelCall } from "../competitors/model-call";
 import { fetchAllowedPage } from "../competitors/monitoring/fetch-page";
 import { htmlToText } from "../competitors/monitoring/page-text";

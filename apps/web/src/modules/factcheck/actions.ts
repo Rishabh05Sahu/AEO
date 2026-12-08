@@ -6,7 +6,7 @@ import {
   requestClaimCheck,
   setClaimActive,
   setIssueStatus,
-} from "@acknowleg/domain/factcheck";
+} from "@statwide/domain/factcheck";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

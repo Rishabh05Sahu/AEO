@@ -12,7 +12,7 @@ import {
   restoreVersion,
   reverifyConnection,
   saveVersion,
-} from "@acknowleg/domain/content";
+} from "@statwide/domain/content";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

@@ -4,7 +4,7 @@
 
 ## Decision
 pnpm workspaces for dependency isolation (strict `node_modules`, no phantom dependencies) and Turborepo for cached `lint / typecheck / test / build` pipelines.
-Internal packages (`@acknowleg/*`) are consumed as TypeScript source (`exports` → `src`). No per-package build step is needed: Next.js transpiles them via `transpilePackages`, workers run via `tsx`.
+Internal packages (`@statwide/*`) are consumed as TypeScript source (`exports` → `src`). No per-package build step is needed: Next.js transpiles them via `transpilePackages`, workers run via `tsx`.
 
 ## Rules
 - Create a package only when it has real functionality and a clear consumer or isolation reason.

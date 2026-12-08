@@ -1,4 +1,4 @@
-import type { CrawlerAccessCheck } from "@acknowleg/domain/crawler-access";
+import type { CrawlerAccessCheck } from "@statwide/domain/crawler-access";
 import { ActionButton } from "@/shared/components/action-button";
 import { AutoRefresh } from "@/shared/components/auto-refresh";
 import { Alert, AlertDescription } from "@/shared/components/ui/alert";

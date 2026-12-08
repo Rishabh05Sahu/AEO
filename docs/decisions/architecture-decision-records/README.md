@@ -41,7 +41,8 @@ Status values: Proposed · Accepted · Superseded (link the replacement).
 | [0034](0034-stripe-billing.md) | Stripe billing: hosted Checkout and portal, plan on the billing account, limits resolved at read | Superseded in part by 0035 |
 | [0035](0035-paddle-billing.md) | Billing through Paddle (merchant of record) instead of Stripe | Accepted |
 | [0036](0036-single-server-deployment.md) | First production on one server in AWS Sydney, Neon in the same region | Accepted |
-| [0037](0037-product-name-acknowleg.md) | Product named Acknowleg; package scope `@acknowleg`; internal `agp_` identifiers kept | Accepted |
+| [0037](0037-product-name-acknowleg.md) | Product named Acknowleg; package scope `@acknowleg`; internal `agp_` identifiers kept | Superseded by 0044 |
+| [0044](0044-product-name-statwide.md) | Product renamed Statwide; package scope `@statwide` | Accepted |
 | [0038](0038-competitor-ad-research-and-ai-ad-copy.md) | Competitor ad research (Meta Ad Library EU/UK + manual capture) and verified AI ad copy, draft-only | Accepted |
 | [0039](0039-lead-capture.md) | Lead capture from the brand's website through the tracking script, labelled by AI involvement | Accepted |
 | [0040](0040-channel-results.md) | Results by source: visits, leads and ad spend in one table, never blended across currencies | Accepted |

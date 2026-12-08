@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { diffAnswers, type AnswerDiff, type AnswerEvidence } from "./change-detection";
 
 const evidenceSelect = {

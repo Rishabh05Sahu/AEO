@@ -1,20 +1,16 @@
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import {
-  FixtureSalesAssistant,
-  setSalesAssistantOverride,
-  type SalesAssistantRequest,
-} from "@acknowleg/answer-engines";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { FixtureSalesAssistant, setSalesAssistantOverride, type SalesAssistantRequest } from "@statwide/answer-engines";
 import {
   askAssistant,
   getAssistantConfig,
   getAssistantOverview,
   updateAssistantSettings,
-} from "@acknowleg/domain/assistant";
-import { createBrand } from "@acknowleg/domain/brands";
-import { setEmailTransportOverride } from "@acknowleg/domain/email";
-import { recordLead } from "@acknowleg/domain/leads";
-import { createTrackingSite } from "@acknowleg/domain/revenue";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/assistant";
+import { createBrand } from "@statwide/domain/brands";
+import { setEmailTransportOverride } from "@statwide/domain/email";
+import { recordLead } from "@statwide/domain/leads";
+import { createTrackingSite } from "@statwide/domain/revenue";
+import { resolveTenantById } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

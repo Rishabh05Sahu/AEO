@@ -1,4 +1,4 @@
-import type { getBattlecard } from "@acknowleg/domain/competitors";
+import type { getBattlecard } from "@statwide/domain/competitors";
 import type { Route } from "next";
 import Link from "next/link";
 import { Badge } from "@/shared/components/ui/badge";

@@ -1,5 +1,5 @@
-import type { InventorySchedule } from "@acknowleg/db";
-import { PAGE_LIST_LIMIT, PAGE_TYPE_LABELS, type PageInventory } from "@acknowleg/domain/website";
+import type { InventorySchedule } from "@statwide/db";
+import { PAGE_LIST_LIMIT, PAGE_TYPE_LABELS, type PageInventory } from "@statwide/domain/website";
 import { ActionButton } from "@/shared/components/action-button";
 import { AutoRefresh } from "@/shared/components/auto-refresh";
 import { ScheduleForm } from "@/shared/components/schedule-form";

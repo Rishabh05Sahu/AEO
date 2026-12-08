@@ -1,5 +1,5 @@
-import { SENTIMENT_LABELS } from "@acknowleg/answer-engines";
-import type { SentimentOverview } from "@acknowleg/domain/visibility";
+import { SENTIMENT_LABELS } from "@statwide/answer-engines";
+import type { SentimentOverview } from "@statwide/domain/visibility";
 import type { Route } from "next";
 import Link from "next/link";
 import { ActionButton } from "@/shared/components/action-button";

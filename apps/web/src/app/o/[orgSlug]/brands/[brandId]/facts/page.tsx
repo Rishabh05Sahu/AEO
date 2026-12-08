@@ -1,5 +1,5 @@
-import { getFactCheck } from "@acknowleg/domain/factcheck";
-import { can } from "@acknowleg/tenancy";
+import { getFactCheck } from "@statwide/domain/factcheck";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { checkAnswersAction, createClaimAction } from "@/modules/factcheck/actions";

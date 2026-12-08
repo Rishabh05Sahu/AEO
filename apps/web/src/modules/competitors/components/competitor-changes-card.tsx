@@ -1,4 +1,4 @@
-import { WATCHED_PAGE_KIND_LABELS, type listCompetitorChanges } from "@acknowleg/domain/competitors";
+import { WATCHED_PAGE_KIND_LABELS, type listCompetitorChanges } from "@statwide/domain/competitors";
 import type { Route } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";

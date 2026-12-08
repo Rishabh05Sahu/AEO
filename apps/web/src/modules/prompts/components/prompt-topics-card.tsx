@@ -1,4 +1,4 @@
-import type { PromptTopics } from "@acknowleg/domain/prompts";
+import type { PromptTopics } from "@statwide/domain/prompts";
 import { groupPromptsAction, mergeTopicAction, renameTopicAction } from "@/modules/prompts/topic-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { AutoRefresh } from "@/shared/components/auto-refresh";

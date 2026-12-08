@@ -1,4 +1,4 @@
-import { listNotifications } from "@acknowleg/domain/notifications";
+import { listNotifications } from "@statwide/domain/notifications";
 import { BellIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

@@ -1,4 +1,4 @@
-import { getVisibilityOverview } from "@acknowleg/domain/visibility";
+import { getVisibilityOverview } from "@statwide/domain/visibility";
 import { handleOrgRequest } from "@/server/api/handler";
 import { ok } from "@/server/api/respond";
 import { daysParam } from "@/server/api/params";

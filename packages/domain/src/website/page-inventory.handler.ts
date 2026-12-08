@@ -1,7 +1,7 @@
-import { withTenant } from "@acknowleg/db";
-import { safeFetch } from "@acknowleg/http";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
-import { getStorage, tenantKey } from "@acknowleg/storage";
+import { withTenant } from "@statwide/db";
+import { safeFetch } from "@statwide/http";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
+import { getStorage, tenantKey } from "@statwide/storage";
 import { classifyPage, type PageType } from "./classify-page";
 import { CRAWL_LIMITS, crawlSitemaps, type FileFetcher } from "./crawl-sitemaps";
 import { getWebsiteFetcherOverride } from "./fetcher-override";

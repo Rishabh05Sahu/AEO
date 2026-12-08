@@ -1,6 +1,6 @@
 "use server";
 
-import { requestPageInventory, setInventorySchedule } from "@acknowleg/domain/website";
+import { requestPageInventory, setInventorySchedule } from "@statwide/domain/website";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

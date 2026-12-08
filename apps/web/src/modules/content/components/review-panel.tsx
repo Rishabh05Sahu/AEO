@@ -1,4 +1,4 @@
-import type { getContentDocument } from "@acknowleg/domain/content";
+import type { getContentDocument } from "@statwide/domain/content";
 import { decideReviewAction, requestReviewAction } from "@/modules/content/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { ActionForm } from "@/shared/components/action-form";

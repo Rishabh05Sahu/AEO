@@ -1,4 +1,4 @@
-import type { getFeatureMatrix } from "@acknowleg/domain/competitors";
+import type { getFeatureMatrix } from "@statwide/domain/competitors";
 import { compareFeaturesAction } from "@/modules/competitors/watch-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { AutoRefresh } from "@/shared/components/auto-refresh";

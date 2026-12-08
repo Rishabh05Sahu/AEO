@@ -1,6 +1,6 @@
 # Feature Inventory — Summary
 
-_Last updated 2026-12-04 (statuses synced with milestones 29–34; product renamed Acknowleg, ADR 0037)._
+_Last updated 2026-12-04 (statuses synced with milestones 29–34; product renamed Statwide, ADR 0037)._
 
 **Single source of truth:** per-feature rows (ID, feature, status, phase, complexity, dependencies, data source) and per-group specifications live in the module files under [`prd/`](prd/). This file only summarizes them. When a status changes, update the module file first, then the counts here.
 

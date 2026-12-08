@@ -1,6 +1,6 @@
 "use server";
 
-import { changeMemberRole, removeMember } from "@acknowleg/domain/members";
+import { changeMemberRole, removeMember } from "@statwide/domain/members";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

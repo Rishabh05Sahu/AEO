@@ -1,4 +1,4 @@
-import type { getContentDocument } from "@acknowleg/domain/content";
+import type { getContentDocument } from "@statwide/domain/content";
 import { restoreVersionAction } from "@/modules/content/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { formatDateTime } from "@/shared/utilities/format";

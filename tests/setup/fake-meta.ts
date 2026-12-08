@@ -1,4 +1,4 @@
-import type { CmsHttp } from "@acknowleg/domain/content";
+import type { CmsHttp } from "@statwide/domain/content";
 
 /**
  * In-memory Meta Graph API (v-any) for the calls the Meta integration makes: OAuth code and

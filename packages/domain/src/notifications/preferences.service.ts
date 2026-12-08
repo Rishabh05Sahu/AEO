@@ -1,6 +1,6 @@
-import { validationFailed } from "@acknowleg/core";
-import { withTenantUser } from "@acknowleg/db";
-import type { TenantContext } from "@acknowleg/tenancy";
+import { validationFailed } from "@statwide/core";
+import { withTenantUser } from "@statwide/db";
+import type { TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { parseInput } from "../shared/parse-input";
 import { ALERT_KINDS, DEFAULT_PREFERENCES, type AlertPreferences } from "./alert-preferences";

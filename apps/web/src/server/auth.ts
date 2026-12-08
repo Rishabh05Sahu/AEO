@@ -1,7 +1,7 @@
 import "server-only";
-import { createLogger } from "@acknowleg/core";
-import { getDb } from "@acknowleg/db";
-import { passwordResetEmail, sendEmail, verifyEmailMessage, type EmailMessage } from "@acknowleg/domain/email";
+import { createLogger } from "@statwide/core";
+import { getDb } from "@statwide/db";
+import { passwordResetEmail, sendEmail, verifyEmailMessage, type EmailMessage } from "@statwide/domain/email";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
@@ -30,7 +30,7 @@ async function deliver(message: EmailMessage): Promise<void> {
 
 function createAuth() {
   return betterAuth({
-    appName: "Acknowleg",
+    appName: "Statwide",
     baseURL: process.env.APP_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     database: prismaAdapter(getDb(), { provider: "postgresql" }),
@@ -67,7 +67,7 @@ function createAuth() {
 let instance: ReturnType<typeof createAuth> | undefined;
 
 /**
- * Identity only (ADR 0006); organizations and memberships live in @acknowleg/tenancy.
+ * Identity only (ADR 0006); organizations and memberships live in @statwide/tenancy.
  * Created on first use so that builds do not need runtime configuration.
  */
 export function getAuth() {

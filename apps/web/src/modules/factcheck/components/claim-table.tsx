@@ -1,4 +1,4 @@
-import type { getFactCheck } from "@acknowleg/domain/factcheck";
+import type { getFactCheck } from "@statwide/domain/factcheck";
 import { deleteClaimAction, setClaimActiveAction } from "@/modules/factcheck/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { ConfirmActionButton } from "@/shared/components/confirm-action-button";

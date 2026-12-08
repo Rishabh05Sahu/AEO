@@ -1,6 +1,6 @@
-import { conflict, forbidden, isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, forbidden, isUuid, notFound, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { notifyMembers } from "../notifications";
 import { parseInput } from "../shared/parse-input";

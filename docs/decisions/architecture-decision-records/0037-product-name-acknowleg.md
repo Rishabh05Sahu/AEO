@@ -1,6 +1,6 @@
 # ADR 0037 — Product named Acknowleg; internal `agp_` identifiers kept
 
-**Status:** Accepted · 2026-12-04
+**Status:** Superseded by [ADR 0044](0044-product-name-statwide.md) (renamed Statwide, 2026-12-08) · 2026-12-04
 
 ## Context
 The product was built under the working name "AI Growth Platform" with the package scope `@agp`. On 2026-12-04 the owner chose the product name **Acknowleg** and registered **acknowleg.com** (GoDaddy, expires 2027-12-04).

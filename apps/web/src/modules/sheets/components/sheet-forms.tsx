@@ -1,4 +1,4 @@
-import type { getSheet } from "@acknowleg/domain/sheets";
+import type { getSheet } from "@statwide/domain/sheets";
 import { addColumnAction, importRowsAction } from "@/modules/sheets/actions";
 import { ActionForm } from "@/shared/components/action-form";
 import { Input } from "@/shared/components/ui/input";

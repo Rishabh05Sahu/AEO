@@ -1,6 +1,6 @@
 "use server";
 
-import { updateMyAlertPreferences } from "@acknowleg/domain/notifications";
+import { updateMyAlertPreferences } from "@statwide/domain/notifications";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

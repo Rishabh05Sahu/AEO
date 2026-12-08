@@ -1,6 +1,6 @@
-import { decryptSecret } from "@acknowleg/core/secrets";
-import { withScheduler, withTenant } from "@acknowleg/db";
-import { defineJob, enqueueJob, registerJob, registerSystemJob, type JobQueue } from "@acknowleg/jobs";
+import { decryptSecret } from "@statwide/core/secrets";
+import { withScheduler, withTenant } from "@statwide/db";
+import { defineJob, enqueueJob, registerJob, registerSystemJob, type JobQueue } from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { SIGNATURE_HEADER, signPayload } from "./events";

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { TextEmbedder } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
+import type { TextEmbedder } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
 import { recordUsage } from "../../usage";
 import { EMBEDDING_TEXTS } from "./topics.schema";
 

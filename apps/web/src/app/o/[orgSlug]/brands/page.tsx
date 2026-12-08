@@ -1,5 +1,5 @@
-import { listBrands } from "@acknowleg/domain/brands";
-import { can } from "@acknowleg/tenancy";
+import { listBrands } from "@statwide/domain/brands";
+import { can } from "@statwide/tenancy";
 import { PlusIcon, TagIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

@@ -1,17 +1,17 @@
-import { FixtureFactExtractor, setFactExtractorOverride } from "@acknowleg/answer-engines";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
+import { FixtureFactExtractor, setFactExtractorOverride } from "@statwide/answer-engines";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
 import {
   addWatchedPage,
   createCompetitor,
   getCompetitorFacts,
   requestFactExtraction,
   requestPageCheck,
-} from "@acknowleg/domain/competitors";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { setWebsiteFetcherOverride } from "@acknowleg/domain/website";
-import { executeDelivery, type JobEnvelope } from "@acknowleg/jobs";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/competitors";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { setWebsiteFetcherOverride } from "@statwide/domain/website";
+import { executeDelivery, type JobEnvelope } from "@statwide/jobs";
+import { resolveTenantById } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

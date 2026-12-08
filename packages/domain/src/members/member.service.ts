@@ -1,6 +1,6 @@
-import { conflict, forbidden, notFound } from "@acknowleg/core";
-import { withTenant, type Membership, type Tx } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, forbidden, notFound } from "@statwide/core";
+import { withTenant, type Membership, type Tx } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";
 import { changeMemberRoleSchema } from "./member.schema";

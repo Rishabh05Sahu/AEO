@@ -1,5 +1,5 @@
-import type { AnalystToolSpec } from "@acknowleg/answer-engines";
-import type { TenantContext } from "@acknowleg/tenancy";
+import type { AnalystToolSpec } from "@statwide/answer-engines";
+import type { TenantContext } from "@statwide/tenancy";
 import type { z } from "zod";
 
 export interface ToolOutput {

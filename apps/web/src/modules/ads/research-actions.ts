@@ -1,6 +1,6 @@
 "use server";
 
-import { validationFailed } from "@acknowleg/core";
+import { validationFailed } from "@statwide/core";
 import {
   decideVariant,
   deleteManualAd,
@@ -9,7 +9,7 @@ import {
   requestCreatives,
   saveAdSource,
   saveManualAd,
-} from "@acknowleg/domain/ads";
+} from "@statwide/domain/ads";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

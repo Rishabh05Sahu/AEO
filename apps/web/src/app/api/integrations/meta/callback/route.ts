@@ -1,7 +1,7 @@
-import { createLogger, isAppError } from "@acknowleg/core";
-import { cmsHttp } from "@acknowleg/domain/content";
-import { completeMetaInstall, type MetaInstallState } from "@acknowleg/domain/meta";
-import { resolveTenantBySlug } from "@acknowleg/tenancy";
+import { createLogger, isAppError } from "@statwide/core";
+import { cmsHttp } from "@statwide/domain/content";
+import { completeMetaInstall, type MetaInstallState } from "@statwide/domain/meta";
+import { resolveTenantBySlug } from "@statwide/tenancy";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { META_COOKIE_PATH, META_STATE_COOKIE } from "@/modules/ads/meta-cookie";

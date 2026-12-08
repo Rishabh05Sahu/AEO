@@ -2,8 +2,8 @@
  * RLS coverage for the visibility tables: with one organization's data present, another
  * organization's transaction must see none of it, and must not be able to write into it.
  */
-import { getDb, withTenant } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedBrand } from "@acknowleg/db/testing";
+import { getDb, withTenant } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedBrand } from "@statwide/db/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

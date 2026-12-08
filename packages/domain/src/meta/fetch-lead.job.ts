@@ -1,6 +1,6 @@
-import { createLogger } from "@acknowleg/core";
-import { withMetaPage, withTenant } from "@acknowleg/db";
-import { enqueueJob, NonRetryableJobError, registerJob, type JobQueue } from "@acknowleg/jobs";
+import { createLogger } from "@statwide/core";
+import { withMetaPage, withTenant } from "@statwide/db";
+import { enqueueJob, NonRetryableJobError, registerJob, type JobQueue } from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { notifySalesJob, pushCrmJob } from "../leads/leads.schema";

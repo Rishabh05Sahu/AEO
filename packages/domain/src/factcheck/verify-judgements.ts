@@ -1,4 +1,4 @@
-import { segmentAnswer, type ClaimJudgement, type ClaimVerdict } from "@acknowleg/answer-engines";
+import { segmentAnswer, type ClaimJudgement, type ClaimVerdict } from "@statwide/answer-engines";
 import { numbersIn } from "../competitors/battlecards/verify-battlecard";
 import { parsePrice } from "../competitors/pricing/parse-price";
 import { isAttributedSegment, type NamedTarget } from "../visibility/sentiment/evidence-text";

@@ -1,5 +1,5 @@
-import { isAppError } from "@acknowleg/core";
-import { exportApprovedCreatives } from "@acknowleg/domain/ads";
+import { isAppError } from "@statwide/core";
+import { exportApprovedCreatives } from "@statwide/domain/ads";
 import { requireTenant } from "@/server/tenant";
 
 /** ADV-07: approved ad copy as CSV (Google Ads Editor columns for responsive search ads). */

@@ -1,4 +1,4 @@
-import type { VisibilityOverview } from "@acknowleg/domain/visibility";
+import type { VisibilityOverview } from "@statwide/domain/visibility";
 import { formatPercent } from "@/shared/utilities/format";
 
 const CHART_HEIGHT_PX = 120;

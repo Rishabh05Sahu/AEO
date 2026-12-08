@@ -1,4 +1,4 @@
-import type { Logger } from "@acknowleg/core";
+import type { Logger } from "@statwide/core";
 
 /**
  * A recurring platform job that belongs to no single tenant (e.g. the monitoring dispatcher).

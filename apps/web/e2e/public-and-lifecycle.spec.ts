@@ -32,7 +32,7 @@ test("an owner exports the organization's data and then deletes it", async ({ pa
     format: string;
     organization: { slug: string };
   };
-  expect(exported).toMatchObject({ format: "acknowleg-organization-export", organization: { slug } });
+  expect(exported).toMatchObject({ format: "statwide-organization-export", organization: { slug } });
 
   await page.getByLabel("Type Lifecycle E2E to confirm").fill("wrong name");
   await page.getByRole("button", { name: "Delete organization permanently" }).click();

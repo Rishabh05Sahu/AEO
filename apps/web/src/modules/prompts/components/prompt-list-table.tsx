@@ -1,5 +1,5 @@
-import type { Prompt } from "@acknowleg/db";
-import type { TopicSummary } from "@acknowleg/domain/prompts";
+import type { Prompt } from "@statwide/db";
+import type { TopicSummary } from "@statwide/domain/prompts";
 import { deletePromptAction, setPromptActiveAction } from "@/modules/prompts/actions";
 import { movePromptAction } from "@/modules/prompts/topic-actions";
 import { ActionButton } from "@/shared/components/action-button";

@@ -1,6 +1,6 @@
-import type { Logger } from "@acknowleg/core";
-import { withScheduler, withTenant } from "@acknowleg/db";
-import { registerSystemJob, type JobQueue } from "@acknowleg/jobs";
+import type { Logger } from "@statwide/core";
+import { withScheduler, withTenant } from "@statwide/db";
+import { registerSystemJob, type JobQueue } from "@statwide/jobs";
 import { nextRunAfter } from "../visibility/schedule.service";
 import { queueAdvance } from "./advance.job";
 import { createRun } from "./run.service";

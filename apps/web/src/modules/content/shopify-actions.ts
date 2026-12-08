@@ -1,6 +1,6 @@
 "use server";
 
-import { beginShopifyInstall, requestCatalogSync } from "@acknowleg/domain/content";
+import { beginShopifyInstall, requestCatalogSync } from "@statwide/domain/content";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";

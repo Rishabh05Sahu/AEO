@@ -1,10 +1,10 @@
-import type { listRecentChanges } from "@acknowleg/domain/visibility";
+import type { listRecentChanges } from "@statwide/domain/visibility";
 import { ArrowDownRightIcon, ArrowUpRightIcon, ShuffleIcon, type LucideIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { cn } from "@/shared/utilities/cn";
 import { formatDateTime } from "@/shared/utilities/format";
-import { describeChange, type ChangeTone } from "@acknowleg/domain/visibility";
+import { describeChange, type ChangeTone } from "@statwide/domain/visibility";
 
 type Change = Awaited<ReturnType<typeof listRecentChanges>>[number];
 

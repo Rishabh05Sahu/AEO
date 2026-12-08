@@ -1,4 +1,4 @@
-import type { ContentBlock } from "@acknowleg/answer-engines";
+import type { ContentBlock } from "@statwide/answer-engines";
 
 /**
  * The small Markdown subset Content Studio writes and accepts: headings, paragraphs, bullet and

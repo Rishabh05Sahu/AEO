@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { AnswerEngineError, getTextEmbedder } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { defineJob, NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { AnswerEngineError, getTextEmbedder } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { defineJob, NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { z } from "zod";
 import { collectFeatures, featureVectors } from "./collect-features";
 import { FEATURE_SIMILARITY_THRESHOLD, groupFeatures } from "./group-features";

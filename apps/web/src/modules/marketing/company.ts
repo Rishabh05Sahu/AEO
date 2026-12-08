@@ -5,7 +5,7 @@
 export function companyDetails() {
   const value = (name: string) => process.env[name]?.trim() || null;
   const details = {
-    product: value("APP_NAME") ?? "Acknowleg",
+    product: value("APP_NAME") ?? "Statwide",
     legalName: value("COMPANY_LEGAL_NAME"),
     address: value("COMPANY_ADDRESS"),
     contactEmail: value("CONTACT_EMAIL"),

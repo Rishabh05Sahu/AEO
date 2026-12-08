@@ -1,5 +1,5 @@
-import type { Logger } from "@acknowleg/core";
-import type { Prisma } from "@acknowleg/db";
+import type { Logger } from "@statwide/core";
+import type { Prisma } from "@statwide/db";
 import type { z } from "zod";
 
 /**

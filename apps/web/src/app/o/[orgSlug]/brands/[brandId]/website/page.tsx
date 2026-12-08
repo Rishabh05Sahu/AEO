@@ -1,7 +1,7 @@
-import { getCrawlerAnalytics } from "@acknowleg/domain/crawler-analytics";
-import { getLatestCrawlerAccessCheck } from "@acknowleg/domain/crawler-access";
-import { getContentGaps, getInventorySchedule, getPageInventory } from "@acknowleg/domain/website";
-import { can } from "@acknowleg/tenancy";
+import { getCrawlerAnalytics } from "@statwide/domain/crawler-analytics";
+import { getLatestCrawlerAccessCheck } from "@statwide/domain/crawler-access";
+import { getContentGaps, getInventorySchedule, getPageInventory } from "@statwide/domain/website";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { runCrawlerAccessCheckAction } from "@/modules/crawler-access/actions";

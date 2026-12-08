@@ -57,7 +57,7 @@ jobs:
       - run: pnpm build
 
       - name: Install Playwright browser
-        run: pnpm --filter @acknowleg/web exec playwright install --with-deps chromium
+        run: pnpm --filter @statwide/web exec playwright install --with-deps chromium
       - name: End-to-end tests
         run: pnpm test:e2e
         env:

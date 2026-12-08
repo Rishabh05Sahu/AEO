@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Prisma, type Tx } from "@acknowleg/db";
+import { Prisma, type Tx } from "@statwide/db";
 
 /** Bulk writers shared by CSV imports and live CRM syncs (SQL unnest; per-row upserts are too slow). */
 const CHUNK = 5000;

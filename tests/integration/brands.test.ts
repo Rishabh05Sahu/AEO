@@ -1,5 +1,5 @@
-import { createBrand, deleteBrand, getBrand, listBrands, updateBrand } from "@acknowleg/domain/brands";
-import { resetDatabase } from "@acknowleg/db/testing";
+import { createBrand, deleteBrand, getBrand, listBrands, updateBrand } from "@statwide/domain/brands";
+import { resetDatabase } from "@statwide/db/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

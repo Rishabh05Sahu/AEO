@@ -1,4 +1,4 @@
-import type { BattlecardSection, DraftBullet, EvidenceItem } from "@acknowleg/answer-engines";
+import type { BattlecardSection, DraftBullet, EvidenceItem } from "@statwide/answer-engines";
 
 const MAX_BULLET_CHARS = 300;
 const MAX_PER_SECTION = 5;

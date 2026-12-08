@@ -1,6 +1,6 @@
-import { getPricingExtractor } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { defineJob, NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { getPricingExtractor } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { defineJob, NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { z } from "zod";
 import { extractSnapshotPricing } from "./extract-pricing";
 

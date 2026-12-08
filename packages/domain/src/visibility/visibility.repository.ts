@@ -1,5 +1,5 @@
-import type { CollectionMethod } from "@acknowleg/answer-engines";
-import { withTenant, type Tx } from "@acknowleg/db";
+import type { CollectionMethod } from "@statwide/answer-engines";
+import { withTenant, type Tx } from "@statwide/db";
 import type { ClassifiedCitation, ExtractedMention } from "./extraction";
 
 /** Loads everything a prompt run needs: the prompt, the brand and its competitors. */

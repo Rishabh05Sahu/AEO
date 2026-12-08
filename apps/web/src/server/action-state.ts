@@ -1,5 +1,5 @@
 import "server-only";
-import { createLogger, isAppError } from "@acknowleg/core";
+import { createLogger, isAppError } from "@statwide/core";
 import { unstable_rethrow } from "next/navigation";
 import type { ActionState } from "@/shared/utilities/action-state";
 

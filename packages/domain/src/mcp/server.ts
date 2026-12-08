@@ -1,5 +1,5 @@
-import { isAppError } from "@acknowleg/core";
-import type { TenantContext } from "@acknowleg/tenancy";
+import { isAppError } from "@statwide/core";
+import type { TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { MCP_TOOLS, type McpDeps } from "./tools";
 
@@ -8,7 +8,7 @@ import { MCP_TOOLS, type McpDeps } from "./tools";
  * Supports initialize, ping, tools/list and tools/call. No sessions or server-sent streams.
  */
 export const MCP_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
-const SERVER_INFO = { name: "acknowleg", title: "Acknowleg", version: "0.1.0" };
+const SERVER_INFO = { name: "statwide", title: "Statwide", version: "0.1.0" };
 
 const message = z.object({
   jsonrpc: z.literal("2.0"),

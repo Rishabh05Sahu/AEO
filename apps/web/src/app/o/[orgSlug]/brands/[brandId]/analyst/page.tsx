@@ -1,6 +1,6 @@
-import { getAnalyst } from "@acknowleg/answer-engines";
-import { listConversations } from "@acknowleg/domain/analyst";
-import { can } from "@acknowleg/tenancy";
+import { getAnalyst } from "@statwide/answer-engines";
+import { listConversations } from "@statwide/domain/analyst";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

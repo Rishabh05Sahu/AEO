@@ -1,4 +1,4 @@
-import { validationFailed } from "@acknowleg/core";
+import { validationFailed } from "@statwide/core";
 import type { z } from "zod";
 
 /** Validates untrusted input, converting Zod issues into a VALIDATION_FAILED AppError. */

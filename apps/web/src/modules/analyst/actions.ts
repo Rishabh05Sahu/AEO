@@ -1,7 +1,7 @@
 "use server";
 
-import { askFollowUp, startConversation } from "@acknowleg/domain/analyst";
-import { createProject } from "@acknowleg/domain/opportunities";
+import { askFollowUp, startConversation } from "@statwide/domain/analyst";
+import { createProject } from "@statwide/domain/opportunities";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

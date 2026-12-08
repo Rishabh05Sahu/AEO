@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../brands/brand.service";
 import { ATTRIBUTION_MODEL } from "./attribution";
 import { CHANNEL_RULES_VERSION } from "./channel";

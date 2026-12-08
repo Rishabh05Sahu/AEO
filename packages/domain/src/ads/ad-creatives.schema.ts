@@ -1,5 +1,5 @@
-import { AD_CREATIVE_PLATFORMS, type AdCreativePlatform } from "@acknowleg/answer-engines";
-import { defineJob } from "@acknowleg/jobs";
+import { AD_CREATIVE_PLATFORMS, type AdCreativePlatform } from "@statwide/answer-engines";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 export const CREATIVE_PLATFORM_LABEL: Record<AdCreativePlatform, string> = {

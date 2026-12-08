@@ -1,6 +1,6 @@
-import { isUuid, notFound } from "@acknowleg/core";
-import { withTenantUser, type Tx } from "@acknowleg/db";
-import type { TenantContext } from "@acknowleg/tenancy";
+import { isUuid, notFound } from "@statwide/core";
+import { withTenantUser, type Tx } from "@statwide/db";
+import type { TenantContext } from "@statwide/tenancy";
 import { recordWebhookEvent } from "../webhooks/outbox";
 import { shouldNotify } from "./alert-preferences";
 

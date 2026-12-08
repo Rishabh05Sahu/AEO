@@ -1,4 +1,4 @@
-import type { getContentDocument } from "@acknowleg/domain/content";
+import type { getContentDocument } from "@statwide/domain/content";
 import { publishAction } from "@/modules/content/actions";
 import { ActionForm } from "@/shared/components/action-form";
 import { Badge } from "@/shared/components/ui/badge";

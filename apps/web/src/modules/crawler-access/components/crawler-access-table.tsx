@@ -1,4 +1,4 @@
-import type { CrawlerAccessResult } from "@acknowleg/domain/crawler-access";
+import type { CrawlerAccessResult } from "@statwide/domain/crawler-access";
 import { Badge } from "@/shared/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 

@@ -1,5 +1,5 @@
-import { CREATIVE_LIMITS, CREATIVE_PLATFORM_LABEL, getCreativeSet } from "@acknowleg/domain/ads";
-import { can } from "@acknowleg/tenancy";
+import { CREATIVE_LIMITS, CREATIVE_PLATFORM_LABEL, getCreativeSet } from "@statwide/domain/ads";
+import { can } from "@statwide/tenancy";
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

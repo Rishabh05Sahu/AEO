@@ -1,4 +1,4 @@
-import type { listOpportunities } from "@acknowleg/domain/opportunities";
+import type { listOpportunities } from "@statwide/domain/opportunities";
 import type { Route } from "next";
 import Link from "next/link";
 import { convertOpportunityAction, decideOpportunityAction } from "@/modules/planning/actions";

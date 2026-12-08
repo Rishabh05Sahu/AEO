@@ -1,5 +1,5 @@
-import { listBrands } from "@acknowleg/domain/brands";
-import { ALERT_KINDS, getMyAlertPreferences } from "@acknowleg/domain/notifications";
+import { listBrands } from "@statwide/domain/brands";
+import { ALERT_KINDS, getMyAlertPreferences } from "@statwide/domain/notifications";
 import type { Metadata } from "next";
 import { AlertPreferencesForm } from "@/modules/notifications/components/alert-preferences-form";
 import { updateAlertPreferencesAction } from "@/modules/notifications/preferences-actions";

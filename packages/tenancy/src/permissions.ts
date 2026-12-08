@@ -1,4 +1,4 @@
-import type { MembershipRole } from "@acknowleg/db";
+import type { MembershipRole } from "@statwide/db";
 
 /**
  * Permission catalogue. Services check permissions, never role names (ADR 0007).

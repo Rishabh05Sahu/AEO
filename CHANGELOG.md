@@ -2,6 +2,14 @@
 
 All notable changes are recorded here. Format based on Keep a Changelog.
 
+## [Unreleased] — Renamed to Statwide (2026-12-08)
+
+### Changed
+
+- **The product is now called Statwide** (ADR 0044, replacing Acknowleg from ADR 0037). This covers every user-visible name, the `@statwide/*` package scope, the `StatwideBot` crawler identity, the organization export format, the MCP server name and the Meta event source. Internal `agp_` identifiers are unchanged.
+- **Deploy script fix:** `deploy.sh` runs the migrate container with `-T </dev/null`. Before, `docker compose run` read the rest of the remote script from standard input, so web, worker and Caddy were never started after migrating.
+- **Production server setup:** the backup tag is now `backup=agp-daily`, so the daily snapshot rule never matches another product's disks in a shared AWS account.
+
 ## [Unreleased] — Launch readiness (2026-12-04)
 
 ### Added

@@ -1,6 +1,6 @@
 import { createHash, randomInt } from "node:crypto";
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { MetaError } from "./graph";
@@ -43,9 +43,9 @@ export const metaAudienceRegistration = registerJob(metaAudienceJob, async ({ or
       const created = await graph.post(
         `/${account.externalId}/customaudiences`,
         {
-          name: `Acknowleg: AI-sourced leads (${connection.brand.name})`.slice(0, 200),
+          name: `Statwide: AI-sourced leads (${connection.brand.name})`.slice(0, 200),
           subtype: "CUSTOM",
-          description: "Website leads whose visit came from, or was preceded by, an AI assistant. Synced by Acknowleg.",
+          description: "Website leads whose visit came from, or was preceded by, an AI assistant. Synced by Statwide.",
           customer_file_source: "USER_PROVIDED_ONLY",
         },
         z.object({ id: z.string() }),

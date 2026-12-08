@@ -1,6 +1,6 @@
-import { conflict, validationFailed } from "@acknowleg/core";
-import { getDb, isUniqueViolation, withTenant, withUser } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, validationFailed } from "@statwide/core";
+import { getDb, isUniqueViolation, withTenant, withUser } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";
 import {

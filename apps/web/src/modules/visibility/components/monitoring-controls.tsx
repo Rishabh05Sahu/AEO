@@ -1,4 +1,4 @@
-import type { MonitoringSchedule } from "@acknowleg/db";
+import type { MonitoringSchedule } from "@statwide/db";
 import { ActionButton } from "@/shared/components/action-button";
 import { AutoRefresh } from "@/shared/components/auto-refresh";
 import { ScheduleForm } from "@/shared/components/schedule-form";

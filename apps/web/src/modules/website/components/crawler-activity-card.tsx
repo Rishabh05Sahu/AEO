@@ -1,4 +1,4 @@
-import type { getCrawlerAnalytics } from "@acknowleg/domain/crawler-analytics";
+import type { getCrawlerAnalytics } from "@statwide/domain/crawler-analytics";
 import { deleteLogAction, uploadLogAction } from "@/modules/website/log-actions";
 import { AutoRefresh } from "@/shared/components/auto-refresh";
 import { ConfirmActionButton } from "@/shared/components/confirm-action-button";

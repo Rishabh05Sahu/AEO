@@ -1,7 +1,7 @@
-import { conflict, createLogger, forbidden, isUuid, notFound } from "@acknowleg/core";
-import { getSalesAssistant, type AssistantTurn } from "@acknowleg/answer-engines";
-import { withTenant, withTrackingKey, type Prisma } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, createLogger, forbidden, isUuid, notFound } from "@statwide/core";
+import { getSalesAssistant, type AssistantTurn } from "@statwide/answer-engines";
+import { withTenant, withTrackingKey, type Prisma } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { recordAudit } from "../audit";
 import { buildContentEvidence } from "../content/evidence";

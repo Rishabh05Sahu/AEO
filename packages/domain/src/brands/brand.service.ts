@@ -1,6 +1,6 @@
-import { conflict, isUuid, notFound } from "@acknowleg/core";
-import { isUniqueViolation, withTenant, type Brand, type Tx } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, isUuid, notFound } from "@statwide/core";
+import { isUniqueViolation, withTenant, type Brand, type Tx } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";
 import { createBrandSchema, updateBrandSchema } from "./brand.schema";

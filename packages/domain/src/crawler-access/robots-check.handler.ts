@@ -1,7 +1,7 @@
-import { withTenant } from "@acknowleg/db";
-import { BlockedDestinationError, ResponseTooLargeError, safeFetch } from "@acknowleg/http";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
-import { getStorage, tenantKey } from "@acknowleg/storage";
+import { withTenant } from "@statwide/db";
+import { BlockedDestinationError, ResponseTooLargeError, safeFetch } from "@statwide/http";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
+import { getStorage, tenantKey } from "@statwide/storage";
 import { AI_CRAWLERS, AI_CRAWLERS_REVIEWED_ON } from "./ai-crawlers";
 import { robotsCheckJob, type CrawlerAccessResult } from "./crawler-access.schema";
 import { evaluateRobots, parseRobots } from "./robots";

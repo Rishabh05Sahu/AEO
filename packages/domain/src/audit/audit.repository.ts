@@ -1,5 +1,5 @@
-import type { Prisma, Tx } from "@acknowleg/db";
-import type { TenantContext } from "@acknowleg/tenancy";
+import type { Prisma, Tx } from "@statwide/db";
+import type { TenantContext } from "@statwide/tenancy";
 
 export interface AuditEntry {
   action: string;

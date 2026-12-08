@@ -1,4 +1,4 @@
-import { SENTIMENT_LABELS, type SentimentLabel } from "@acknowleg/answer-engines";
+import { SENTIMENT_LABELS, type SentimentLabel } from "@statwide/answer-engines";
 
 export interface SentimentRow {
   snapshotId: string;

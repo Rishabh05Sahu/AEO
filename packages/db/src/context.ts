@@ -1,4 +1,4 @@
-import { isUuid, validationFailed } from "@acknowleg/core";
+import { isUuid, validationFailed } from "@statwide/core";
 import { getDb } from "./client";
 import type { Prisma } from "./generated/prisma/client";
 

@@ -1,6 +1,6 @@
-import type { Logger } from "@acknowleg/core";
-import { withScheduler } from "@acknowleg/db";
-import { enqueueJob, NonRetryableJobError, registerJob, registerSystemJob, type JobQueue } from "@acknowleg/jobs";
+import type { Logger } from "@statwide/core";
+import { withScheduler } from "@statwide/db";
+import { enqueueJob, NonRetryableJobError, registerJob, registerSystemJob, type JobQueue } from "@statwide/jobs";
 import { runDetectors } from "./detect/run-detectors";
 import { detectOpportunitiesJob } from "./opportunities.schema";
 import { recordOpportunities } from "./record-opportunities";

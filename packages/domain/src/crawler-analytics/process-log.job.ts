@@ -1,6 +1,6 @@
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
-import { getStorage } from "@acknowleg/storage";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
+import { getStorage } from "@statwide/storage";
 import { createAggregator } from "./aggregate";
 import { processLogJob } from "./process-log.schema";
 import { RANGE_SOURCES } from "./ip-ranges";

@@ -1,5 +1,5 @@
 {
-  "name": "@acknowleg/tests",
+  "name": "@statwide/tests",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,13 +9,13 @@
     "test:integration": "vitest run"
   },
   "devDependencies": {
-    "@acknowleg/answer-engines": "workspace:*",
-    "@acknowleg/core": "workspace:*",
-    "@acknowleg/db": "workspace:*",
-    "@acknowleg/domain": "workspace:*",
-    "@acknowleg/jobs": "workspace:*",
-    "@acknowleg/storage": "workspace:*",
-    "@acknowleg/tenancy": "workspace:*",
+    "@statwide/answer-engines": "workspace:*",
+    "@statwide/core": "workspace:*",
+    "@statwide/db": "workspace:*",
+    "@statwide/domain": "workspace:*",
+    "@statwide/jobs": "workspace:*",
+    "@statwide/storage": "workspace:*",
+    "@statwide/tenancy": "workspace:*",
     "zod": "^4.6.7"
   }
 }

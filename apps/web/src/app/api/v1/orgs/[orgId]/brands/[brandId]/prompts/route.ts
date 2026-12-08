@@ -1,4 +1,4 @@
-import { createPrompt, listPrompts } from "@acknowleg/domain/prompts";
+import { createPrompt, listPrompts } from "@statwide/domain/prompts";
 import { handleOrgRequest, readJson } from "@/server/api/handler";
 import { ok } from "@/server/api/respond";
 

@@ -1,5 +1,5 @@
-import { getRevenue, PERIODS } from "@acknowleg/domain/revenue";
-import { can } from "@acknowleg/tenancy";
+import { getRevenue, PERIODS } from "@statwide/domain/revenue";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";

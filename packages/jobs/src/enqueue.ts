@@ -1,5 +1,5 @@
-import { validationFailed } from "@acknowleg/core";
-import { isUniqueViolation, withTenant, type JobRun, type Prisma } from "@acknowleg/db";
+import { validationFailed } from "@statwide/core";
+import { isUniqueViolation, withTenant, type JobRun, type Prisma } from "@statwide/db";
 import type { z } from "zod";
 import type { JobDefinition } from "./definition";
 import { serializeError, updateJobRun } from "./job-run.repository";

@@ -33,7 +33,7 @@ services:
 
   worker:
     <<: *app
-    command: ["pnpm", "--filter", "@acknowleg/workers", "start"]
+    command: ["pnpm", "--filter", "@statwide/workers", "start"]
     environment:
       SERVICE_NAME: workers
       STORAGE_DRIVER: local

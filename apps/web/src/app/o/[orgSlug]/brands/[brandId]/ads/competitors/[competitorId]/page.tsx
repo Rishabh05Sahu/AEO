@@ -1,5 +1,5 @@
-import { AD_SOURCE_LABEL, COMPETITOR_AD_PLATFORM_LABEL, getCompetitorAds } from "@acknowleg/domain/ads";
-import { can } from "@acknowleg/tenancy";
+import { AD_SOURCE_LABEL, COMPETITOR_AD_PLATFORM_LABEL, getCompetitorAds } from "@statwide/domain/ads";
+import { can } from "@statwide/tenancy";
 import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
@@ -52,7 +52,7 @@ export default async function CompetitorAdsPage({
         <CardHeader>
           <CardTitle className="text-base">Find their ads</CardTitle>
           <CardDescription>
-            Public ad libraries, opened in your browser. Acknowleg does not read these pages; save the ads you want to
+            Public ad libraries, opened in your browser. Statwide does not read these pages; save the ads you want to
             track below.
           </CardDescription>
         </CardHeader>

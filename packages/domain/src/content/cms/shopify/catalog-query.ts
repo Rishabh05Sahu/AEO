@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../../../brands/brand.service";
 
 /** The brand's imported products (first 50 by title) and totals per store. */

@@ -1,5 +1,5 @@
-import { withScheduler, withTenant } from "@acknowleg/db";
-import { enqueueJob, NonRetryableJobError, registerJob, registerSystemJob, type JobQueue } from "@acknowleg/jobs";
+import { withScheduler, withTenant } from "@statwide/db";
+import { enqueueJob, NonRetryableJobError, registerJob, registerSystemJob, type JobQueue } from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { MetaError } from "./graph";

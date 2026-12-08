@@ -1,4 +1,4 @@
-import type { CrawlerSummary } from "@acknowleg/domain/crawler-analytics";
+import type { CrawlerSummary } from "@statwide/domain/crawler-analytics";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 
 const PURPOSE: Record<string, string> = {

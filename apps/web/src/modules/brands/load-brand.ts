@@ -1,6 +1,6 @@
 import "server-only";
-import { isAppError } from "@acknowleg/core";
-import { getBrand } from "@acknowleg/domain/brands";
+import { isAppError } from "@statwide/core";
+import { getBrand } from "@statwide/domain/brands";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { requireTenant } from "@/server/tenant";

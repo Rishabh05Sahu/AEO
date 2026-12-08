@@ -8,7 +8,7 @@ import {
   requestAudienceSync,
   requestMetaSync,
   setConversionsApi,
-} from "@acknowleg/domain/meta";
+} from "@statwide/domain/meta";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";

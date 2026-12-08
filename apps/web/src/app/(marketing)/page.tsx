@@ -1,11 +1,11 @@
-import { listMyOrganizations } from "@acknowleg/domain/organizations";
+import { listMyOrganizations } from "@statwide/domain/organizations";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/server/session";
 
 export const metadata: Metadata = {
-  title: { absolute: "Acknowleg: see and grow how AI assistants recommend your brand" },
+  title: { absolute: "Statwide: see and grow how AI assistants recommend your brand" },
   description:
     "Track how ChatGPT, Gemini and other AI assistants answer your buyers' questions, find why competitors are recommended instead of you, fix it, and measure the revenue.",
 };
@@ -43,7 +43,7 @@ export default async function HomePage() {
           Get recommended by AI assistants, and turn it into customers
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          Acknowleg shows how ChatGPT, Gemini and other AI answer engines respond when buyers ask about your category,
+          Statwide shows how ChatGPT, Gemini and other AI answer engines respond when buyers ask about your category,
           explains why competitors are chosen, and helps you fix it.
         </p>
         <div className="mt-8 flex justify-center gap-3">

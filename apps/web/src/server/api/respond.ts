@@ -1,5 +1,5 @@
 import "server-only";
-import { AppError, createLogger, isAppError } from "@acknowleg/core";
+import { AppError, createLogger, isAppError } from "@statwide/core";
 
 const log = createLogger("api");
 

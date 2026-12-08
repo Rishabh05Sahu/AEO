@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
-import { setCmsHttpOverride } from "@acknowleg/domain/content";
-import { JOB_REGISTRATIONS, setWorkerQueue } from "@acknowleg/domain/jobs";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
+import { setCmsHttpOverride } from "@statwide/domain/content";
+import { JOB_REGISTRATIONS, setWorkerQueue } from "@statwide/domain/jobs";
 import {
   beginHubSpotInstall,
   completeHubSpotInstall,
@@ -11,9 +11,9 @@ import {
   type HubSpotInstallState,
   recordTrackingEvent,
   requestCrmSync,
-} from "@acknowleg/domain/revenue";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/revenue";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeHubSpot } from "../setup/fake-hubspot";
 import { createTenant, type TenantFixture } from "../setup/fixtures";

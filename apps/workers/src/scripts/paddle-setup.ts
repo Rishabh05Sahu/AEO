@@ -1,10 +1,10 @@
-import { ensurePaddlePrices, paddleConfig } from "@acknowleg/domain/billing";
-import { cmsHttp } from "@acknowleg/domain/content";
+import { ensurePaddlePrices, paddleConfig } from "@statwide/domain/billing";
+import { cmsHttp } from "@statwide/domain/content";
 
 /**
  * One-time setup: creates the paid plans' products and monthly USD prices in the Paddle account
  * from PADDLE_API_KEY (sandbox or live). Plans that already have a price are left alone.
- * Run: pnpm --filter @acknowleg/workers paddle:setup
+ * Run: pnpm --filter @statwide/workers paddle:setup
  */
 const config = paddleConfig();
 if (!config) {

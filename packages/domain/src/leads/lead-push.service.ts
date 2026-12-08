@@ -1,6 +1,6 @@
-import { notFound, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { notFound, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { CONTACTS_WRITE_SCOPE } from "../revenue/hubspot/oauth";
 

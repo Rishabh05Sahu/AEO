@@ -1,4 +1,4 @@
-import type { listContentDocuments } from "@acknowleg/domain/content";
+import type { listContentDocuments } from "@statwide/domain/content";
 import type { Route } from "next";
 import Link from "next/link";
 import { Badge } from "@/shared/components/ui/badge";

@@ -1,6 +1,6 @@
 "use server";
 
-import { markAllNotificationsRead, markNotificationRead } from "@acknowleg/domain/notifications";
+import { markAllNotificationsRead, markNotificationRead } from "@statwide/domain/notifications";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

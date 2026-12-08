@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createLogger } from "@acknowleg/core";
+import { createLogger } from "@statwide/core";
 import nodemailer, { type Transporter } from "nodemailer";
 
 export interface EmailMessage {
@@ -34,7 +34,7 @@ export function emailConfig(): { configured: boolean; from: string } {
   const from = process.env.EMAIL_FROM?.trim();
   return {
     configured: Boolean(override) || Boolean(url && from),
-    from: from || "Acknowleg <no-reply@localhost>",
+    from: from || "Statwide <no-reply@localhost>",
   };
 }
 

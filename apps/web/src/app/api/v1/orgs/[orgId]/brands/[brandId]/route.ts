@@ -1,4 +1,4 @@
-import { deleteBrand, getBrand, updateBrand } from "@acknowleg/domain/brands";
+import { deleteBrand, getBrand, updateBrand } from "@statwide/domain/brands";
 import { handleOrgRequest, readJson } from "@/server/api/handler";
 import { ok } from "@/server/api/respond";
 

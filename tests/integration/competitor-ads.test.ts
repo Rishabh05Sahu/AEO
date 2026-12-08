@@ -1,7 +1,7 @@
-import { FixtureAdCreativeWriter, setAdCreativeWriterOverride } from "@acknowleg/answer-engines";
-import { createLogger } from "@acknowleg/core";
-import { withScheduler } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
+import { FixtureAdCreativeWriter, setAdCreativeWriterOverride } from "@statwide/answer-engines";
+import { createLogger } from "@statwide/core";
+import { withScheduler } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
 import {
   AdLibraryError,
   decideVariant,
@@ -17,14 +17,14 @@ import {
   saveManualAd,
   setAdLibraryOverride,
   type LibraryAd,
-} from "@acknowleg/domain/ads";
-import { createBrand } from "@acknowleg/domain/brands";
-import { createCompetitor } from "@acknowleg/domain/competitors";
-import { createClaim } from "@acknowleg/domain/factcheck";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { setWebsiteFetcherOverride } from "@acknowleg/domain/website";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/ads";
+import { createBrand } from "@statwide/domain/brands";
+import { createCompetitor } from "@statwide/domain/competitors";
+import { createClaim } from "@statwide/domain/factcheck";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { setWebsiteFetcherOverride } from "@statwide/domain/website";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue, type RecordingQueue } from "../setup/recording-queue";

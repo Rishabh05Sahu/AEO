@@ -1,5 +1,5 @@
-import { getAssistantOverview } from "@acknowleg/domain/assistant";
-import { can } from "@acknowleg/tenancy";
+import { getAssistantOverview } from "@statwide/domain/assistant";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";

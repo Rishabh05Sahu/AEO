@@ -1,4 +1,4 @@
-import { trackerScript } from "@acknowleg/domain/revenue";
+import { trackerScript } from "@statwide/domain/revenue";
 
 /** The first-party tracking script customers add to their pages (see trackerScript). */
 export function GET(request: Request) {

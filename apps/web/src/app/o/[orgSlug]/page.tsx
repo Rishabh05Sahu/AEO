@@ -1,5 +1,5 @@
-import { listBrands } from "@acknowleg/domain/brands";
-import { listMembers } from "@acknowleg/domain/members";
+import { listBrands } from "@statwide/domain/brands";
+import { listMembers } from "@statwide/domain/members";
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

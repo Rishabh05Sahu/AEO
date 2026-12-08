@@ -1,4 +1,4 @@
-import { segmentAnswer } from "@acknowleg/answer-engines";
+import { segmentAnswer } from "@statwide/answer-engines";
 import { numbersIn } from "../competitors/battlecards/verify-battlecard";
 import { plainText } from "./markdown";
 

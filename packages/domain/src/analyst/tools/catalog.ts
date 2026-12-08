@@ -1,6 +1,6 @@
-import type { PlannedCall, ToolResult } from "@acknowleg/answer-engines";
-import { isAppError } from "@acknowleg/core";
-import type { TenantContext } from "@acknowleg/tenancy";
+import type { PlannedCall, ToolResult } from "@statwide/answer-engines";
+import { isAppError } from "@statwide/core";
+import type { TenantContext } from "@statwide/tenancy";
 import type { AnalystTool } from "./types";
 import { promptVisibilityTool, recentChangesTool, searchAnswersTool, visibilityOverviewTool } from "./visibility-tools";
 import { competitorPricingTool, contentGapsTool, factIssuesTool, opportunitiesTool, projectsTool } from "./work-tools";

@@ -1,5 +1,5 @@
-import { getContentDocument, markdownToHtml } from "@acknowleg/domain/content";
-import { can } from "@acknowleg/tenancy";
+import { getContentDocument, markdownToHtml } from "@statwide/domain/content";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

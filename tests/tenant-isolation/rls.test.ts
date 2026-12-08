@@ -2,8 +2,8 @@
  * Database-level isolation: these tests bypass the domain layer and talk to PostgreSQL as the
  * runtime role, proving RLS holds even if application code forgets a filter.
  */
-import { getDb, withTenant, withUser } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedBrand } from "@acknowleg/db/testing";
+import { getDb, withTenant, withUser } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedBrand } from "@statwide/db/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

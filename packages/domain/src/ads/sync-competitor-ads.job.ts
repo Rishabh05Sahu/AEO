@@ -1,5 +1,5 @@
-import type { Logger } from "@acknowleg/core";
-import { withScheduler, withTenant } from "@acknowleg/db";
+import type { Logger } from "@statwide/core";
+import { withScheduler, withTenant } from "@statwide/db";
 import {
   enqueueJob,
   NonRetryableJobError,
@@ -7,8 +7,8 @@ import {
   registerSystemJob,
   type JobQueue,
   type SystemJobRegistration,
-} from "@acknowleg/jobs";
-import { getStorage, tenantKey } from "@acknowleg/storage";
+} from "@statwide/jobs";
+import { getStorage, tenantKey } from "@statwide/storage";
 import { notifyMembers } from "../notifications";
 import { recordUsage } from "../usage";
 import { getAdLibrary } from "./ad-library/registry";

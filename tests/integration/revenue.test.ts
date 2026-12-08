@@ -1,7 +1,7 @@
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { withTrackingKey } from "@acknowleg/db";
-import { createBrand } from "@acknowleg/domain/brands";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { withTrackingKey } from "@statwide/db";
+import { createBrand } from "@statwide/domain/brands";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
 import {
   createTrackingSite,
   getRevenue,
@@ -10,9 +10,9 @@ import {
   recordTrackingEvent,
   requestAttribution,
   updateTrackingSite,
-} from "@acknowleg/domain/revenue";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/revenue";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue, type RecordingQueue } from "../setup/recording-queue";

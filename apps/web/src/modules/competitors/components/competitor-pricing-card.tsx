@@ -1,4 +1,4 @@
-import { describePricingChange, type getCompetitorPricing, type PriceKind } from "@acknowleg/domain/competitors";
+import { describePricingChange, type getCompetitorPricing, type PriceKind } from "@statwide/domain/competitors";
 import { requestPricingAction } from "@/modules/competitors/watch-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { Badge } from "@/shared/components/ui/badge";

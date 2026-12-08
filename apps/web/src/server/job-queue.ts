@@ -1,5 +1,5 @@
 import "server-only";
-import { PgBossQueue, type JobQueue } from "@acknowleg/jobs";
+import { PgBossQueue, type JobQueue } from "@statwide/jobs";
 
 let queue: JobQueue | undefined;
 

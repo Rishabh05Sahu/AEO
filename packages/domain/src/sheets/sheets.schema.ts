@@ -1,4 +1,4 @@
-import { defineJob } from "@acknowleg/jobs";
+import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
 export const SHEET_LIMITS = { rows: 2000, columns: 20, batch: 25, concurrency: 5 } as const;

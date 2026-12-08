@@ -1,8 +1,8 @@
-import { getEngineCapabilities } from "@acknowleg/answer-engines";
-import { isUuid, notFound } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import type { JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { getEngineCapabilities } from "@statwide/answer-engines";
+import { isUuid, notFound } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import type { JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../brands/brand.service";
 import { computeEngineVisibility, type EngineVisibility } from "./engine-metrics";
 import { computeVisibility, type VisibilityMetrics } from "./metrics";

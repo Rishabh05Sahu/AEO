@@ -32,12 +32,12 @@ flowchart TD
   workers[apps/workers] --> domain
   workers --> jobs
   web --> tenancy
-  domain[@acknowleg/domain] --> tenancy[@acknowleg/tenancy]
-  domain --> jobs[@acknowleg/jobs]
-  domain --> storage[@acknowleg/storage]
-  tenancy --> db[@acknowleg/db]
+  domain[@statwide/domain] --> tenancy[@statwide/tenancy]
+  domain --> jobs[@statwide/jobs]
+  domain --> storage[@statwide/storage]
+  tenancy --> db[@statwide/db]
   jobs --> db
-  db --> core[@acknowleg/core]
+  db --> core[@statwide/core]
   tenancy --> core
   jobs --> core
   storage --> core
@@ -50,12 +50,12 @@ Planned packages slot in below `domain`: `answer-engines`, `ai`, `integrations` 
 
 | From | May import | Must not import |
 | --- | --- | --- |
-| `apps/*` | any `@acknowleg/*` package | another app |
-| `@acknowleg/domain` | `tenancy`, `jobs`, `storage`, `db`, `core` | `next`, React, anything in `apps/*` |
-| `@acknowleg/tenancy` | `db`, `core` | `domain`, `jobs` |
-| `@acknowleg/jobs` | `db`, `core`, `zod`, `pg-boss` | `domain` (handlers are registered by the workers app) |
-| `@acknowleg/db` | `core`, Prisma | everything else |
-| `@acknowleg/core` | `zod`, `pino` | any `@acknowleg/*` package |
+| `apps/*` | any `@statwide/*` package | another app |
+| `@statwide/domain` | `tenancy`, `jobs`, `storage`, `db`, `core` | `next`, React, anything in `apps/*` |
+| `@statwide/tenancy` | `db`, `core` | `domain`, `jobs` |
+| `@statwide/jobs` | `db`, `core`, `zod`, `pg-boss` | `domain` (handlers are registered by the workers app) |
+| `@statwide/db` | `core`, Prisma | everything else |
+| `@statwide/core` | `zod`, `pino` | any `@statwide/*` package |
 
 Enforcement: package `dependencies` (pnpm strictness), `exports` maps that expose only intended entry points, and an ESLint `no-restricted-imports` rule for `next/*` inside `packages/`.
 
@@ -96,7 +96,7 @@ app/
   api/v1/orgs/[orgId]/...          versioned REST API
 modules/<module>/
   components/                      module UI (≤ ~150 lines each)
-  actions/                         server actions — thin, call @acknowleg/domain
+  actions/                         server actions — thin, call @statwide/domain
   queries/                         server-side data loaders for pages
 shared/
   components/ui/                   shadcn/ui primitives
@@ -110,7 +110,7 @@ server/
 
 Rules:
 - Pages are Server Components that call `queries/*` → domain services. They contain no Prisma calls.
-- Client components receive DTOs and call server actions or API routes. They never import `@acknowleg/db`.
+- Client components receive DTOs and call server actions or API routes. They never import `@statwide/db`.
 - Hiding a button is UX, not authorization. Every action re-checks permissions in the service.
 
 ## 6. Workers layout (`apps/workers/src`)
@@ -121,4 +121,4 @@ handlers/<queue>.ts   one handler per job definition: validate → withTenant �
 schedules.ts          cron registrations
 ```
 
-Handlers are adapters. Business logic stays in `@acknowleg/domain` so the web app and workers share it.
+Handlers are adapters. Business logic stays in `@statwide/domain` so the web app and workers share it.

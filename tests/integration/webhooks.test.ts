@@ -1,11 +1,11 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { withScheduler, withTenant } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { requestHash, withIdempotency } from "@acknowleg/domain/api-keys";
-import { createBrand } from "@acknowleg/domain/brands";
-import { setCmsHttpOverride, type CmsHttp } from "@acknowleg/domain/content";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { notifyMembers, updateMyAlertPreferences } from "@acknowleg/domain/notifications";
+import { withScheduler, withTenant } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { requestHash, withIdempotency } from "@statwide/domain/api-keys";
+import { createBrand } from "@statwide/domain/brands";
+import { setCmsHttpOverride, type CmsHttp } from "@statwide/domain/content";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { notifyMembers, updateMyAlertPreferences } from "@statwide/domain/notifications";
 import {
   createWebhookEndpoint,
   dispatchDueDeliveries,
@@ -13,9 +13,9 @@ import {
   sendTestWebhook,
   setWebhookActive,
   verifySignature,
-} from "@acknowleg/domain/webhooks";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/webhooks";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue, type RecordingQueue } from "../setup/recording-queue";

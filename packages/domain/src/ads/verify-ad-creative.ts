@@ -1,4 +1,4 @@
-import type { AdCreativePlatform, DraftAdVariant, EvidenceItem } from "@acknowleg/answer-engines";
+import type { AdCreativePlatform, DraftAdVariant, EvidenceItem } from "@statwide/answer-engines";
 import { numbersIn } from "../competitors/battlecards/verify-battlecard";
 
 /** Hard limits drop text; soft limits only warn (the platform truncates in some placements). */

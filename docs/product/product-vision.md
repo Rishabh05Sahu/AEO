@@ -1,6 +1,6 @@
-# Product Vision — Acknowleg
+# Product Vision — Statwide
 
-_Product name: **Acknowleg** (acknowleg.com, chosen 2026-12-04; formerly the working name "AI Growth Platform"). Package scope `@acknowleg`. Last updated 2026-12-04._
+_Product name: **Statwide** (chosen 2026-12-08, ADR 0044; before that "Acknowleg" and the working name "AI Growth Platform"). Package scope `@statwide`. Last updated 2026-12-08._
 
 ## Vision
 Be the system of record and the system of action for how companies are discovered, described and recommended by AI answer engines — and for turning that visibility into pipeline and revenue.

@@ -1,4 +1,4 @@
-import { withTenant, type Prisma } from "@acknowleg/db";
+import { withTenant, type Prisma } from "@statwide/db";
 import { notifyMembers } from "../notifications";
 import { DETECTOR_VERSION, type Candidate, type OpportunityType } from "./detect/types";
 

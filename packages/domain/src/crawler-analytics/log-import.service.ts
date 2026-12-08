@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { conflict, isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
-import { getStorage, tenantKey } from "@acknowleg/storage";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, isUuid, notFound, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
+import { getStorage, tenantKey } from "@statwide/storage";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { requireBrand } from "../brands/brand.service";
 import { processLogJob } from "./process-log.schema";

@@ -7,7 +7,7 @@ Phase 4 requires "competitor changes detected with before/after evidence". This 
 
 ## Decision
 - **What is watched:** URLs a person adds, on the competitor's own domain or its subdomains. A competitor needs a domain first. Fragments are removed. There is a limit of 30 watched pages per organization.
-- **Fetching:** robots.txt is checked first for the product token `AcknowlegBot` (named `AIGrowthPlatformBot` before the rename, ADR 0037), following RFC 9309:
+- **Fetching:** robots.txt is checked first for the product token `StatwideBot` (named `AIGrowthPlatformBot` before the rename, ADR 0037), following RFC 9309:
   - a 4xx (missing) robots.txt allows everything;
   - a 5xx or unreachable robots.txt means the page is not fetched;
   - a disallowing rule is recorded as "Blocked by robots.txt (rule)".

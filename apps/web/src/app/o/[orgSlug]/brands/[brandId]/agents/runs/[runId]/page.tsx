@@ -1,5 +1,5 @@
-import { getRun } from "@acknowleg/domain/workflows";
-import { can } from "@acknowleg/tenancy";
+import { getRun } from "@statwide/domain/workflows";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

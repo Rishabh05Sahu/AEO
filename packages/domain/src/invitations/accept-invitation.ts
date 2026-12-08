@@ -1,5 +1,5 @@
-import { conflict, forbidden, notFound } from "@acknowleg/core";
-import { withInviteToken, withTenant, type Invitation } from "@acknowleg/db";
+import { conflict, forbidden, notFound } from "@statwide/core";
+import { withInviteToken, withTenant, type Invitation } from "@statwide/db";
 import { invitationStatus, type InvitationStatus } from "./invitation.schema";
 import { hashInviteToken, isWellFormedInviteToken } from "./invitation-token";
 

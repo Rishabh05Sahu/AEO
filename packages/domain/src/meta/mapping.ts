@@ -89,7 +89,7 @@ export function capiEvent(
     action_source: website ? "website" : "system_generated",
     ...(website ? { event_source_url: lead.pageUrl } : {}),
     user_data: hashedUserData(lead),
-    custom_data: { event_source: website ? "website" : "crm", lead_event_source: "Acknowleg" },
+    custom_data: { event_source: website ? "website" : "crm", lead_event_source: "Statwide" },
   };
 }
 

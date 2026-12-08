@@ -4,7 +4,7 @@ import {
   squashText,
   type EntitySentiment,
   type SentimentLabel,
-} from "@acknowleg/answer-engines";
+} from "@statwide/answer-engines";
 import { isAttributedSegment, wordCount, type NamedTarget } from "./evidence-text";
 
 const MAX_DESCRIPTORS = 5;

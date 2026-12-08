@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import type { PackContext } from "./evidence-pack";
 
 export const EVIDENCE_WINDOW_DAYS = 30;

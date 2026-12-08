@@ -1,7 +1,7 @@
 "use server";
 
-import { validationFailed } from "@acknowleg/core";
-import { createAdAccount, decideBudgetChange, importAdReport, requestBudgetChange } from "@acknowleg/domain/ads";
+import { validationFailed } from "@statwide/core";
+import { createAdAccount, decideBudgetChange, importAdReport, requestBudgetChange } from "@statwide/domain/ads";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

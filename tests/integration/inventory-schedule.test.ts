@@ -1,15 +1,15 @@
-import { createLogger } from "@acknowleg/core";
-import { withScheduler } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedBrand } from "@acknowleg/db/testing";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
+import { createLogger } from "@statwide/core";
+import { withScheduler } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedBrand } from "@statwide/db/testing";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
 import {
   dispatchDueInventories,
   getInventorySchedule,
   getPageInventory,
   setInventorySchedule,
   setWebsiteFetcherOverride,
-} from "@acknowleg/domain/website";
-import { executeDelivery } from "@acknowleg/jobs";
+} from "@statwide/domain/website";
+import { executeDelivery } from "@statwide/jobs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

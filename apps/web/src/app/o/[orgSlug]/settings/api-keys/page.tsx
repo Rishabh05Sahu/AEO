@@ -1,5 +1,5 @@
-import { listApiKeys } from "@acknowleg/domain/api-keys";
-import { API_SCOPES, can } from "@acknowleg/tenancy";
+import { listApiKeys } from "@statwide/domain/api-keys";
+import { API_SCOPES, can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 import { createApiKeyAction, revokeApiKeyAction } from "@/modules/api-keys/actions";

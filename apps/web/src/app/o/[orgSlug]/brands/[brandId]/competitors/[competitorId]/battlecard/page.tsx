@@ -1,5 +1,5 @@
-import { getBattlecard } from "@acknowleg/domain/competitors";
-import { can } from "@acknowleg/tenancy";
+import { getBattlecard } from "@statwide/domain/competitors";
+import { can } from "@statwide/tenancy";
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { encryptSecret } from "@acknowleg/core/secrets";
-import { withTenant, type Tx } from "@acknowleg/db";
-import type { JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { isUuid, notFound, validationFailed } from "@statwide/core";
+import { encryptSecret } from "@statwide/core/secrets";
+import { withTenant, type Tx } from "@statwide/db";
+import type { JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";

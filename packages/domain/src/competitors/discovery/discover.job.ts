@@ -1,5 +1,5 @@
-import { getEntityExtractor } from "@acknowleg/answer-engines";
-import { defineJob, NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { getEntityExtractor } from "@statwide/answer-engines";
+import { defineJob, NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { z } from "zod";
 import { brandContext, SCAN_BATCH, scanAnswer, unscannedSnapshots } from "./scan-answers";
 

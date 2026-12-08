@@ -1,4 +1,4 @@
-import type { CitedFact, FactKind } from "@acknowleg/answer-engines";
+import type { CitedFact, FactKind } from "@statwide/answer-engines";
 import { namePattern } from "../../visibility/sentiment/evidence-text";
 
 /** Per kind: name length bounds and how many are kept (integration directories are long). */

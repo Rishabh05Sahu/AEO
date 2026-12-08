@@ -1,4 +1,4 @@
-import type { ContentScore } from "@acknowleg/domain/content";
+import type { ContentScore } from "@statwide/domain/content";
 import { CheckIcon, XIcon } from "lucide-react";
 
 interface ScorePanelProps {

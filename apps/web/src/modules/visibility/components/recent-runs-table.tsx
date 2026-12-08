@@ -1,4 +1,4 @@
-import type { listRecentRuns } from "@acknowleg/domain/visibility";
+import type { listRecentRuns } from "@statwide/domain/visibility";
 import type { Route } from "next";
 import Link from "next/link";
 import { Badge } from "@/shared/components/ui/badge";

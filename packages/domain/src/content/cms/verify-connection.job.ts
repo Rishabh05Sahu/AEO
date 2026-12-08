@@ -1,6 +1,6 @@
-import { decryptSecret } from "@acknowleg/core/secrets";
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { decryptSecret } from "@statwide/core/secrets";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { verifyConnectionJob } from "../content.schema";
 import { secretContext } from "./connection.service";
 import { cmsHttp } from "./default-http";

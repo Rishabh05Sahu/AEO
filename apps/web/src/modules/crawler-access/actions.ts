@@ -1,6 +1,6 @@
 "use server";
 
-import { requestCrawlerAccessCheck } from "@acknowleg/domain/crawler-access";
+import { requestCrawlerAccessCheck } from "@statwide/domain/crawler-access";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

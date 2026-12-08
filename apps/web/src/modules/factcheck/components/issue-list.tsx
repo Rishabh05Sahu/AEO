@@ -1,4 +1,4 @@
-import type { getFactCheck } from "@acknowleg/domain/factcheck";
+import type { getFactCheck } from "@statwide/domain/factcheck";
 import type { Route } from "next";
 import Link from "next/link";
 import { setIssueStatusAction } from "@/modules/factcheck/actions";

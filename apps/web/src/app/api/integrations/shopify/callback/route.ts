@@ -1,6 +1,6 @@
-import { createLogger, isAppError } from "@acknowleg/core";
-import { cmsHttp, completeShopifyInstall, type InstallState } from "@acknowleg/domain/content";
-import { resolveTenantBySlug } from "@acknowleg/tenancy";
+import { createLogger, isAppError } from "@statwide/core";
+import { cmsHttp, completeShopifyInstall, type InstallState } from "@statwide/domain/content";
+import { resolveTenantBySlug } from "@statwide/tenancy";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SHOPIFY_COOKIE_PATH, SHOPIFY_STATE_COOKIE } from "@/modules/content/shopify-cookie";

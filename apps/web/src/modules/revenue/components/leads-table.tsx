@@ -1,4 +1,4 @@
-import { LEAD_STATUSES } from "@acknowleg/domain/leads";
+import { LEAD_STATUSES } from "@statwide/domain/leads";
 import { ConfirmActionButton } from "@/shared/components/confirm-action-button";
 import { SelectForm } from "@/shared/components/select-form";
 import { Badge } from "@/shared/components/ui/badge";

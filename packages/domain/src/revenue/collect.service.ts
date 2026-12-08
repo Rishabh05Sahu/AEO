@@ -1,6 +1,6 @@
-import { forbidden, notFound } from "@acknowleg/core";
-import { withTenant, withTrackingKey } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
+import { forbidden, notFound } from "@statwide/core";
+import { withTenant, withTrackingKey } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
 import { parseInput } from "../shared/parse-input";
 import { CHANNEL_RULES_VERSION, classifyVisit, namesSource, type Classified } from "./channel";
 import { identityHash } from "./identity";

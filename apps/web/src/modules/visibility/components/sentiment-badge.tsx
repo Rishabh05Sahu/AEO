@@ -1,4 +1,4 @@
-import type { SentimentLabel } from "@acknowleg/answer-engines";
+import type { SentimentLabel } from "@statwide/answer-engines";
 import { Badge } from "@/shared/components/ui/badge";
 
 export const SENTIMENT_TEXT: Record<SentimentLabel, string> = {

@@ -1,5 +1,5 @@
-import { listSkills, MAX_SKILL_CHARS, SKILL_KINDS } from "@acknowleg/domain/skills";
-import { can } from "@acknowleg/tenancy";
+import { listSkills, MAX_SKILL_CHARS, SKILL_KINDS } from "@statwide/domain/skills";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import {
   archiveSkillAction,

@@ -1,4 +1,4 @@
-import { listBrands } from "@acknowleg/domain/brands";
+import { listBrands } from "@statwide/domain/brands";
 import { BarChart3Icon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

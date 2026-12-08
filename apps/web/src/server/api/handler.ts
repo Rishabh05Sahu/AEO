@@ -1,7 +1,7 @@
 import "server-only";
-import { forbidden, isAppError, notFound, unauthenticated, validationFailed } from "@acknowleg/core";
-import { authenticateApiKey, hashApiKey, requestHash, withIdempotency } from "@acknowleg/domain/api-keys";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+import { forbidden, isAppError, notFound, unauthenticated, validationFailed } from "@statwide/core";
+import { authenticateApiKey, hashApiKey, requestHash, withIdempotency } from "@statwide/domain/api-keys";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { getAuth } from "../auth";
 import { consume, rateHeaders, type RateState, type RouteClass } from "./rate-limits";
 import { fail, REQUEST_ID_HEADER } from "./respond";

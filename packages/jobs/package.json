@@ -1,5 +1,5 @@
 {
-  "name": "@acknowleg/jobs",
+  "name": "@statwide/jobs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@acknowleg/core": "workspace:*",
-    "@acknowleg/db": "workspace:*",
+    "@statwide/core": "workspace:*",
+    "@statwide/db": "workspace:*",
     "pg-boss": "^12.40.0",
     "zod": "^4.6.7"
   }

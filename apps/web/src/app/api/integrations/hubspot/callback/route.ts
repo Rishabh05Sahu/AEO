@@ -1,7 +1,7 @@
-import { createLogger, isAppError } from "@acknowleg/core";
-import { cmsHttp } from "@acknowleg/domain/content";
-import { completeHubSpotInstall, type HubSpotInstallState } from "@acknowleg/domain/revenue";
-import { resolveTenantBySlug } from "@acknowleg/tenancy";
+import { createLogger, isAppError } from "@statwide/core";
+import { cmsHttp } from "@statwide/domain/content";
+import { completeHubSpotInstall, type HubSpotInstallState } from "@statwide/domain/revenue";
+import { resolveTenantBySlug } from "@statwide/tenancy";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { HUBSPOT_COOKIE_PATH, HUBSPOT_STATE_COOKIE } from "@/modules/revenue/hubspot-cookie";

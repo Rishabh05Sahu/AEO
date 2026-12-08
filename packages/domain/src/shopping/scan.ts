@@ -1,6 +1,6 @@
-import { withTenant } from "@acknowleg/db";
-import { defineJob, enqueueJob, registerJob, type JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { defineJob, enqueueJob, registerJob, type JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { requireBrand } from "../brands/brand.service";
 import { matchProducts, PRODUCT_RULES_VERSION } from "./match";

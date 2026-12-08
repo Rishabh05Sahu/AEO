@@ -1,4 +1,4 @@
-import { exportSheet, type SheetFilter } from "@acknowleg/domain/sheets";
+import { exportSheet, type SheetFilter } from "@statwide/domain/sheets";
 import { requireTenant } from "@/server/tenant";
 
 const STATUSES = ["done", "failed", "skipped", "pending"] as const;

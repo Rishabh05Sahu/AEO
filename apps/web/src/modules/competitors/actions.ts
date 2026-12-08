@@ -1,6 +1,6 @@
 "use server";
 
-import { createCompetitor, deleteCompetitor } from "@acknowleg/domain/competitors";
+import { createCompetitor, deleteCompetitor } from "@statwide/domain/competitors";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

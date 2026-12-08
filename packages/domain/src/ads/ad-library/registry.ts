@@ -1,4 +1,4 @@
-import { safeFetch } from "@acknowleg/http";
+import { safeFetch } from "@statwide/http";
 import type { CmsHttp } from "../../content/cms/cms-http";
 import { DEFAULT_META_GRAPH_VERSION, MetaAdLibrary } from "./meta-ad-library";
 import type { AdLibrary, AdLibraryResult, AdLibrarySearch, LibraryAd } from "./types";
@@ -10,7 +10,7 @@ const transport: CmsHttp = async (request) => {
     timeoutMs: 20_000,
     maxBytes: 5_000_000,
     maxRedirects: 0,
-    userAgent: "Acknowleg/0.1 (+competitor-ad-research)",
+    userAgent: "Statwide/0.1 (+competitor-ad-research)",
   });
   return { status: result.status, body: Buffer.from(result.body).toString("utf8") };
 };

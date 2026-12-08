@@ -15,7 +15,7 @@ This file lets a new session continue without repeating analysis. Read it first,
 ### Phase 2 delivered
 - **Competitors** (name, domain, aliases; per-brand limit) and **prompts** (text, country, pause/resume; active-prompt limit). Deletion is refused when answer history exists.
 - **Brand aliases** for mention detection.
-- **`@acknowleg/answer-engines`:** adapter contract with explicit collection method and capabilities, plus error classification (quota/auth are never retried).
+- **`@statwide/answer-engines`:** adapter contract with explicit collection method and capabilities, plus error classification (quota/auth are never retried).
   - **OpenAI adapter:** Responses API with `web_search`, user location and `web_search_call.action.sources`; `store: false`.
   - **Fixture adapter:** synthetic, labelled.
   - **Registry:** an engine without credentials is absent, never simulated.
@@ -139,7 +139,7 @@ This file lets a new session continue without repeating analysis. Read it first,
 
 ### Phase 4 start, milestone 14: competitor page monitoring (2026-12-01)
 - **Watched pages** (CMP-007, CMP-018; CMP-011 and CMP-017 partial; ADR 0015). On the Competitors tab you add a competitor URL, which must be on that competitor's domain or a subdomain (limit 30 per organization), and mark it as pricing, features, changelog, integrations, landing or other. A worker re-reads it daily; "Check now" runs it immediately.
-- **Lawful fetching:** robots.txt is checked first for `AcknowlegBot`, per RFC 9309; a disallowed or unknown status means the page is not fetched, and the reason is shown. Fetches use the SSRF-safe fetcher (20 s, 10 MB).
+- **Lawful fetching:** robots.txt is checked first for `StatwideBot`, per RFC 9309; a disallowed or unknown status means the page is not fetched, and the reason is shown. Fetches use the SSRF-safe fetcher (20 s, 10 MB).
 - **Evidence:** readable HTML text is extracted (without scripts, styles, nav and footer). A snapshot is stored only when the text changes. An order-insensitive line diff records added and removed lines with before and after snapshots. The change page shows both sides, and members get a "competitor page changed" alert they can opt out of.
 - **Protection:** snapshots and changes are insert-only. A page with recorded changes can be paused, not removed. The dispatcher uses the read-only scheduler context and per-tenant claims.
 - **Live check:** PostHog, Amplitude and Mixpanel pricing pages give 271, 764 and 2,142 lines of real text. Two loads three seconds apart were identical on all three, so there were no false changes. Mixpanel's page exceeded the first 3 MB limit, so the limit was raised to 10 MB.
@@ -323,7 +323,7 @@ This file lets a new session continue without repeating analysis. Read it first,
 - **Verified live on 2026-12-05.**
   - Set up in Chrome:
     - Meta developer account registered;
-    - app "Acknowleg" (1522017933132197) created with the Marketing API use cases;
+    - app "Statwide" (1522017933132197) created with the Marketing API use cases;
     - Facebook Login for Business configuration 1657496116180180 created with 7 permissions.
   - Connected from a production build on `localhost:3101`; the connection is stored encrypted.
   - Ad account `act_431690248918400` (INR) linked. `meta.sync-insights` succeeded against the real Insights API: 0 days, because the account has no campaigns in the last 28 days.
@@ -332,9 +332,9 @@ This file lets a new session continue without repeating analysis. Read it first,
   - Meta discards `http://localhost` redirect URIs, but allows them automatically in development mode.
   - `pages_manage_metadata` is only offered through the "Capture & manage ad leads" use case (Permissions › Add).
 - **Set up and verified live on 2026-12-06:**
-  - Business portfolio "Acknowleg" (1666500468274792); its email confirmation is pending.
-  - Facebook Page "Acknowleg" (1491866927343934).
-  - Web pixel/dataset "Acknowleg website" (1677196507273952) on `act_431690248918400`.
+  - Business portfolio "Statwide" (1666500468274792); its email confirmation is pending.
+  - Facebook Page "Statwide" (1491866927343934).
+  - Web pixel/dataset "Statwide website" (1677196507273952) on `act_431690248918400`.
   - **Conversions API verified:** a labelled test lead on the Snitch site ran `meta.capi-event`, Meta returned `events_received: 1`, and Events Manager › Test events showed "Lead · Processed · Server" (test code TEST97903).
   - `pages_manage_metadata` was added through the "Capture & manage ad leads" use case and to login configuration 1657496116180180, which now has 8 permissions. Reconnected with only that page and business.
   - **Lead Ads:** page subscribed and saved; all 8 permissions granted.
@@ -438,7 +438,7 @@ This file lets a new session continue without repeating analysis. Read it first,
   - Runbook: `docs/operations/deployment.md`.
 - **Infrastructure created:**
   - AWS account with $100 Free plan credits;
-  - Neon project `acknowleg-prod` (Sydney, Postgres 18), still empty;
+  - Neon project `statwide-prod` (Sydney, Postgres 18), still empty;
   - SSH deploy key on the developer machine.
   
   The server waits on AWS account verification (up to 2 days).
@@ -456,7 +456,7 @@ This file lets a new session continue without repeating analysis. Read it first,
   - Business details come from `COMPANY_*` and `CONTACT_EMAIL`, and the pages show which ones are missing.
   - The legal texts are drafts based on what the app actually does, and **need legal review**.
 - **Data rights:** owner-only organization **export** (JSON; secret and hash columns excluded; tables discovered from the schema) and **deletion** (type the name to confirm; blocked while a paid plan is active; every tenant table cascades).
-- **Product renamed to Acknowleg** (ADR 0037, done by another session); package scope `@acknowleg`.
+- **Product renamed to Acknowleg** (ADR 0037, done by another session); package scope `@acknowleg`. Renamed again to Statwide on 2026-12-08 (ADR 0044).
 - **Tests:**
   - unit: email 3 and the `org:export` permission;
   - integration: organization lifecycle 4;
@@ -622,6 +622,9 @@ Database: `.env` points at Neon (project "ai aeo", Singapore, Postgres 18.7). Al
 ## 5. Operational notes
 - Run locally: `pnpm dev` (web on **3100** plus workers). The workers must run for monitoring and crawler checks.
 - Full e2e: start the workers with `ANSWER_ENGINE_FIXTURES=1`, then run `ANSWER_ENGINE_FIXTURES=1 E2E_FIXTURE_ENGINE=1 E2E_EXTERNAL=1 pnpm test:e2e`. Fixture answers are badged "Synthetic test data".
+  - Blank `OPENAI_API_KEY` and `GOOGLE_API_KEY` for both the workers and the test command. Otherwise real engines run next to the fixture engine, and the visibility spec fails (seen 2026-12-08, when the OpenAI key had no credits).
+  - Point `DATABASE_URL`/`DATABASE_APP_URL` (and the workers) at the local `agp_test` database. Otherwise e2e accounts land in the dev database, and remote round trips slow everything.
+- Integration tests against a remote Neon `TEST_DATABASE_URL` take about 18 s per test, because every reset goes over the network, and many tests time out at 20 s. Use the local Docker `agp_test` (about 5 minutes for the whole suite).
 - Fast integration tests: point the `TEST_*` variables at Docker (values in `.env.local-docker`).
 - New tenant table → follow the checklist in [tenant-isolation.md](database/tenant-isolation.md#6-adding-a-tenant-owned-table-checklist).
 - The memory on this machine is limited: avoid running build, dev server and Playwright at the same time.
@@ -634,4 +637,4 @@ Database: `.env` points at Neon (project "ai aeo", Singapore, Postgres 18.7). Al
 | Neon owner password | Rotation recommended (was visible during setup) |
 | Invitations / password reset | Transactional email provider (SMTP), e.g. Resend or Brevo |
 | CI | A GitHub repository |
-| AWS deployment | AWS account verification (pending), Neon `acknowleg-prod` owner connection string, GoDaddy access for DNS, business details for the legal pages |
+| AWS deployment | AWS account verification (pending), Neon `statwide-prod` owner connection string, GoDaddy access for DNS, business details for the legal pages |

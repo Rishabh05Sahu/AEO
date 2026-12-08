@@ -1,4 +1,4 @@
-import { safeFetch } from "@acknowleg/http";
+import { safeFetch } from "@statwide/http";
 import { getCmsHttpOverride, type CmsHttp } from "./cms-http";
 
 /**
@@ -22,7 +22,7 @@ const transport: CmsHttp = async (request) => {
     timeoutMs: 20_000,
     maxBytes: 2_000_000,
     maxRedirects: 2,
-    userAgent: "Acknowleg/0.1 (+content-publishing)",
+    userAgent: "Statwide/0.1 (+content-publishing)",
     allowPrivateOrigins: devAllowedOrigins(),
   });
   return { status: result.status, body: Buffer.from(result.body).toString("utf8") };

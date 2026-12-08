@@ -1,5 +1,5 @@
-import { listCompetitors } from "@acknowleg/domain/competitors";
-import { listPrompts } from "@acknowleg/domain/prompts";
+import { listCompetitors } from "@statwide/domain/competitors";
+import { listPrompts } from "@statwide/domain/prompts";
 import {
   getSchedule,
   getSentimentOverview,
@@ -7,8 +7,8 @@ import {
   listAvailableEngines,
   listRecentChanges,
   listRecentRuns,
-} from "@acknowleg/domain/visibility";
-import { can } from "@acknowleg/tenancy";
+} from "@statwide/domain/visibility";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { analyzeSentimentAction, runMonitoringAction, setScheduleAction } from "@/modules/visibility/actions";

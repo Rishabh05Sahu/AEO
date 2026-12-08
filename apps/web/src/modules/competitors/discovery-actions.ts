@@ -4,7 +4,7 @@ import {
   dismissSuggestedCompetitor,
   requestCompetitorDiscovery,
   trackSuggestedCompetitor,
-} from "@acknowleg/domain/competitors";
+} from "@statwide/domain/competitors";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

@@ -1,4 +1,4 @@
-import { getDb } from "@acknowleg/db";
+import { getDb } from "@statwide/db";
 
 export const dynamic = "force-dynamic";
 

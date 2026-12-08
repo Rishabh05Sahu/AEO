@@ -6,7 +6,7 @@ Related: [ADR 0008](../decisions/architecture-decision-records/0008-pg-boss-job-
 
 ```mermaid
 flowchart LR
-  P[Producer<br/>web / worker / cron] -->|enqueue| JQ[JobQueue interface<br/>@acknowleg/jobs]
+  P[Producer<br/>web / worker / cron] -->|enqueue| JQ[JobQueue interface<br/>@statwide/jobs]
   JQ --> PGB[PgBossQueue<br/>Phase 1]
   JQ -.-> SQSQ[SqsQueue<br/>later]
   JQ --> JR[(job_runs<br/>tenant-visible status)]

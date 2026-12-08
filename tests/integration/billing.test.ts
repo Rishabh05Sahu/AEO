@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
+import { withTenant } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
 import {
   ensurePaddlePrices,
   getBilling,
@@ -7,10 +7,10 @@ import {
   openBillingPortal,
   startCheckout,
   syncBilling,
-} from "@acknowleg/domain/billing";
-import { setCmsHttpOverride } from "@acknowleg/domain/content";
-import { getLimit } from "@acknowleg/domain/usage";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/billing";
+import { setCmsHttpOverride } from "@statwide/domain/content";
+import { getLimit } from "@statwide/domain/usage";
+import { resolveTenantById } from "@statwide/tenancy";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fakePaddle } from "../setup/fake-paddle";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
@@ -177,9 +177,9 @@ describe("billing with Paddle (Phase 14)", () => {
       ["growth", true],
     ]);
     expect(paddle.created).toEqual([
-      "product:Acknowleg Starter:saas",
+      "product:Statwide Starter:saas",
       "price:starter:9900:USD",
-      "product:Acknowleg Growth:saas",
+      "product:Statwide Growth:saas",
       "price:growth:39900:USD",
     ]);
     expect((await ensurePaddlePrices(paddle.http, config)).every((r) => !r.created)).toBe(true);

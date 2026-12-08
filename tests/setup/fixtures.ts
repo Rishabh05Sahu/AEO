@@ -1,5 +1,5 @@
-import { seedOrganization, seedUser } from "@acknowleg/db/testing";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+import { seedOrganization, seedUser } from "@statwide/db/testing";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 
 export interface TenantFixture {
   ctx: TenantContext;

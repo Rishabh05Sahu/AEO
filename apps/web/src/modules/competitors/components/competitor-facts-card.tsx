@@ -1,4 +1,4 @@
-import type { getCompetitorFacts } from "@acknowleg/domain/competitors";
+import type { getCompetitorFacts } from "@statwide/domain/competitors";
 import { requestFactsAction } from "@/modules/competitors/watch-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { Badge } from "@/shared/components/ui/badge";

@@ -1,4 +1,4 @@
-import { can } from "@acknowleg/tenancy";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { deleteOrganizationAction, updateOrganizationAction } from "@/modules/organizations/actions";
 import { DataAndDeletion } from "@/modules/organizations/components/data-and-deletion";

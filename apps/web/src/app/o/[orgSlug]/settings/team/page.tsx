@@ -1,6 +1,6 @@
-import { listPendingInvitations } from "@acknowleg/domain/invitations";
-import { listMembers } from "@acknowleg/domain/members";
-import { can } from "@acknowleg/tenancy";
+import { listPendingInvitations } from "@statwide/domain/invitations";
+import { listMembers } from "@statwide/domain/members";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { changeMemberRoleAction, removeMemberAction } from "@/modules/members/actions";
 import { InviteForm } from "@/modules/members/components/invite-form";

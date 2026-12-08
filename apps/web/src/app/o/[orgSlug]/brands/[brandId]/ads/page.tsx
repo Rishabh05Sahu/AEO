@@ -1,5 +1,5 @@
-import { AD_PLATFORMS, getAds, PLATFORM_LABEL } from "@acknowleg/domain/ads";
-import { can } from "@acknowleg/tenancy";
+import { AD_PLATFORMS, getAds, PLATFORM_LABEL } from "@statwide/domain/ads";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

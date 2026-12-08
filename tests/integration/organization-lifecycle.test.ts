@@ -1,6 +1,6 @@
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { deleteOrganization, exportOrganizationData } from "@acknowleg/domain/organizations";
-import { resolveTenantById } from "@acknowleg/tenancy";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { deleteOrganization, exportOrganizationData } from "@statwide/domain/organizations";
+import { resolveTenantById } from "@statwide/tenancy";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

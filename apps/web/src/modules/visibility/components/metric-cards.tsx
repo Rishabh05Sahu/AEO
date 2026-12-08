@@ -1,4 +1,4 @@
-import type { VisibilityOverview } from "@acknowleg/domain/visibility";
+import type { VisibilityOverview } from "@statwide/domain/visibility";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { formatPercent } from "@/shared/utilities/format";
 

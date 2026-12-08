@@ -1,4 +1,4 @@
-import { createBrand, listBrands } from "@acknowleg/domain/brands";
+import { createBrand, listBrands } from "@statwide/domain/brands";
 import { handleOrgRequest, readJson } from "@/server/api/handler";
 import { ok } from "@/server/api/respond";
 

@@ -1,4 +1,4 @@
-import type { CmsHttp } from "@acknowleg/domain/content";
+import type { CmsHttp } from "@statwide/domain/content";
 
 /**
  * In-memory Paddle Billing (sandbox host) for the calls billing makes: customers (unique email,

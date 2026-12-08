@@ -1,4 +1,4 @@
-import { safeFetch } from "@acknowleg/http";
+import { safeFetch } from "@statwide/http";
 import { evaluateRobots, parseRobots } from "../../crawler-access/robots";
 import type { FetchedFile, FileFetcher } from "../../website/crawl-sitemaps";
 import { getWebsiteFetcherOverride } from "../../website/fetcher-override";

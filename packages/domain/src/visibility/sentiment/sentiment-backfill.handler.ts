@@ -1,7 +1,7 @@
-import { getSentimentAnalyzer } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
-import { getStorage, tenantKey } from "@acknowleg/storage";
+import { getSentimentAnalyzer } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
+import { getStorage, tenantKey } from "@statwide/storage";
 import { analyzeSnapshotSentiment } from "./analyze-sentiment";
 import { BACKFILL_BATCH, BACKFILL_SCAN, sentimentBackfillJob, type SentimentBackfillOutput } from "./sentiment.schema";
 

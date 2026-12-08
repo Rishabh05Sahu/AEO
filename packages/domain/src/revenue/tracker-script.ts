@@ -132,7 +132,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
   }
   function chat(cfg) {
     var host = document.createElement("div");
-    host.setAttribute("data-acknowleg-assistant", "");
+    host.setAttribute("data-statwide-assistant", "");
     document.body.appendChild(host);
     var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
     root.innerHTML =

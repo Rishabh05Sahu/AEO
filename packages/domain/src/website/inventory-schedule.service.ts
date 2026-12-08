@@ -1,5 +1,5 @@
-import { withTenant, type InventorySchedule } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant, type InventorySchedule } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { recordAudit } from "../audit";
 import { requireBrand } from "../brands/brand.service";

@@ -1,4 +1,4 @@
-import type { getConversation } from "@acknowleg/domain/analyst";
+import type { getConversation } from "@statwide/domain/analyst";
 import { projectFromActionAction } from "@/modules/analyst/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { Badge } from "@/shared/components/ui/badge";

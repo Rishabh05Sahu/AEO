@@ -1,4 +1,4 @@
-import type { ContentGapReport, GapPriority } from "@acknowleg/domain/website";
+import type { ContentGapReport, GapPriority } from "@statwide/domain/website";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 

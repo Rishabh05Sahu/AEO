@@ -1,5 +1,5 @@
-import { listRecentAuditLogs } from "@acknowleg/domain/audit";
-import { can } from "@acknowleg/tenancy";
+import { listRecentAuditLogs } from "@statwide/domain/audit";
+import { can } from "@statwide/tenancy";
 import { ScrollTextIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";

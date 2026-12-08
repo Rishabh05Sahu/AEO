@@ -1,7 +1,7 @@
-import { FixtureCellWriter, setCellWriterOverride } from "@acknowleg/answer-engines";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
-import { JOB_REGISTRATIONS, setWorkerQueue } from "@acknowleg/domain/jobs";
+import { FixtureCellWriter, setCellWriterOverride } from "@statwide/answer-engines";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
+import { JOB_REGISTRATIONS, setWorkerQueue } from "@statwide/domain/jobs";
 import {
   addColumn,
   createSheet,
@@ -10,10 +10,10 @@ import {
   getSheet,
   importRows,
   startColumnRun,
-} from "@acknowleg/domain/sheets";
-import { createSkill, saveSkillVersion } from "@acknowleg/domain/skills";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/sheets";
+import { createSkill, saveSkillVersion } from "@statwide/domain/skills";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

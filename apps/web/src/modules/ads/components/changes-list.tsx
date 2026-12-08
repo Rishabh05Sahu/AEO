@@ -1,4 +1,4 @@
-import type { getAds } from "@acknowleg/domain/ads";
+import type { getAds } from "@statwide/domain/ads";
 import { decideChangeAction } from "@/modules/ads/actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { Badge } from "@/shared/components/ui/badge";

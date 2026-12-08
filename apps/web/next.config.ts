@@ -36,12 +36,12 @@ const nextConfig: NextConfig = {
   },
   // Internal workspace packages ship TypeScript source (ADR 0002).
   transpilePackages: [
-    "@acknowleg/core",
-    "@acknowleg/db",
-    "@acknowleg/tenancy",
-    "@acknowleg/domain",
-    "@acknowleg/jobs",
-    "@acknowleg/answer-engines",
+    "@statwide/core",
+    "@statwide/db",
+    "@statwide/tenancy",
+    "@statwide/domain",
+    "@statwide/jobs",
+    "@statwide/answer-engines",
   ],
   serverExternalPackages: ["pg", "@prisma/adapter-pg", "pino", "pg-boss"],
   typedRoutes: true,
@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
   // Enables forbidden() for permission-gated pages.
   experimental: {
     authInterrupts: true,
-    // Access-log uploads (up to 10 MB, @acknowleg/domain MAX_LOG_BYTES) plus form overhead. The proxy's
+    // Access-log uploads (up to 10 MB, @statwide/domain MAX_LOG_BYTES) plus form overhead. The proxy's
     // own request buffer (proxyClientMaxBodySize) stays at its 10 MB default.
     serverActions: { bodySizeLimit: "11mb" },
   },

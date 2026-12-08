@@ -1,7 +1,7 @@
 "use server";
 
-import { validationFailed } from "@acknowleg/core";
-import { createLogImport, deleteLogImport, MAX_LOG_BYTES } from "@acknowleg/domain/crawler-analytics";
+import { validationFailed } from "@statwide/core";
+import { createLogImport, deleteLogImport, MAX_LOG_BYTES } from "@statwide/domain/crawler-analytics";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

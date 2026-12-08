@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 
 export function findMembers(tx: Tx, organizationId: string) {
   return tx.membership.findMany({

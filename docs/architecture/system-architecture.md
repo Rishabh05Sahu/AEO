@@ -14,7 +14,7 @@ Status: Phase 1 (foundation). Authoritative decisions live in [ADRs](../decision
 
 ```mermaid
 flowchart LR
-  user[Marketing / growth team] -->|browser| platform[Acknowleg]
+  user[Marketing / growth team] -->|browser| platform[Statwide]
   agency[Agency operator] -->|browser| platform
   apiClient[Customer systems<br/>REST API / MCP - later] --> platform
   platform -->|prompts| engines[AI answer engines<br/>OpenAI, Perplexity, Gemini, Anthropic, ...]
@@ -48,11 +48,11 @@ flowchart TB
   end
 
   subgraph Shared["packages/* (shared domain)"]
-    DOM[@acknowleg/domain]
-    TEN[@acknowleg/tenancy]
-    JOBS[@acknowleg/jobs]
-    STO[@acknowleg/storage]
-    DB[@acknowleg/db]
+    DOM[@statwide/domain]
+    TEN[@statwide/tenancy]
+    JOBS[@statwide/jobs]
+    STO[@statwide/storage]
+    DB[@statwide/db]
   end
 
   PG[(PostgreSQL 18<br/>OLTP + pg-boss queues)]
@@ -96,8 +96,8 @@ The scheduler runs inside the workers process as pg-boss cron jobs. A separate `
 sequenceDiagram
   participant B as Browser
   participant W as Next.js (server)
-  participant T as @acknowleg/tenancy
-  participant D as @acknowleg/domain service
+  participant T as @statwide/tenancy
+  participant D as @statwide/domain service
   participant P as PostgreSQL (agp_app)
 
   B->>W: GET /o/acme/brands (session cookie)
@@ -123,7 +123,7 @@ Rules:
 ```mermaid
 sequenceDiagram
   participant W as Web / cron
-  participant J as @acknowleg/jobs
+  participant J as @statwide/jobs
   participant Q as pg-boss (Postgres)
   participant K as Worker
   participant X as External provider
@@ -175,7 +175,7 @@ Design rules:
 | Concern | Approach |
 | --- | --- |
 | Validation | Zod at every boundary (HTTP, job payload, provider response, model output) |
-| Errors | `AppError` hierarchy in `@acknowleg/core`, mapped centrally to HTTP / job status |
+| Errors | `AppError` hierarchy in `@statwide/core`, mapped centrally to HTTP / job status |
 | Logging | pino JSON logs with `requestId`, `orgId`, `userId`, `jobId` bindings; no secrets or payload bodies |
 | Usage & cost | Every costly operation writes a `usage_events` row attributed to an organization |
 | Entitlements | Configurable plan limits read from the DB, never hard-coded |

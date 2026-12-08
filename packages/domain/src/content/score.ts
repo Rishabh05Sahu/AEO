@@ -1,4 +1,4 @@
-import type { ContentType } from "@acknowleg/answer-engines";
+import type { ContentType } from "@statwide/answer-engines";
 import { parseMarkdown, plainText } from "./markdown";
 
 /** Bump when a check or weight changes; stored with every score. */

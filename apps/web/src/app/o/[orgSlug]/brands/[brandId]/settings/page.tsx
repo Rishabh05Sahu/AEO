@@ -1,4 +1,4 @@
-import { can } from "@acknowleg/tenancy";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { deleteBrandAction, updateBrandAction } from "@/modules/brands/actions";
 import { BrandForm } from "@/modules/brands/components/brand-form";

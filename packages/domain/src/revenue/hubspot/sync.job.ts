@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { z } from "zod";
 import { getWorkerQueue } from "../../shared/worker-queue";
 import { contactStage } from "../crm-parser";

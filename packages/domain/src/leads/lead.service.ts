@@ -1,8 +1,8 @@
-import { isUuid, notFound } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { isUuid, notFound } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
-import type { JobQueue } from "@acknowleg/jobs";
+import type { JobQueue } from "@statwide/jobs";
 import { recordAudit } from "../audit";
 import { queueCapiEvent } from "../meta/capi.job";
 import { parseInput } from "../shared/parse-input";

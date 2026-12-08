@@ -1,4 +1,4 @@
-import type { ResultRow } from "@acknowleg/domain/results";
+import type { ResultRow } from "@statwide/domain/results";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 
 /** Exact micros to a display amount, e.g. 4_500_000_000n INR → "INR 4,500.00". */

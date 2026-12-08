@@ -1,4 +1,4 @@
-import type { ProposedPrompt } from "@acknowleg/answer-engines";
+import type { ProposedPrompt } from "@statwide/answer-engines";
 import { extractMentions, type TrackedEntity } from "../../visibility/extraction";
 
 const MIN_LENGTH = 5;

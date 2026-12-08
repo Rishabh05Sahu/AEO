@@ -1,5 +1,5 @@
-import type { getProject } from "@acknowleg/domain/opportunities";
-import { MIN_MEASURED_ANSWERS } from "@acknowleg/domain/opportunities";
+import type { getProject } from "@statwide/domain/opportunities";
+import { MIN_MEASURED_ANSWERS } from "@statwide/domain/opportunities";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { formatDateTime } from "@/shared/utilities/format";
 

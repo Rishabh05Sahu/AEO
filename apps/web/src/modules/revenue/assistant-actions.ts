@@ -1,6 +1,6 @@
 "use server";
 
-import { updateAssistantSettings } from "@acknowleg/domain/assistant";
+import { updateAssistantSettings } from "@statwide/domain/assistant";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

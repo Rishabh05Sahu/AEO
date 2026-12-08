@@ -1,5 +1,5 @@
 import "server-only";
-import { validationFailed } from "@acknowleg/core";
+import { validationFailed } from "@statwide/core";
 
 /** `?days=` restricted to the values a resource supports. */
 export function daysParam(request: Request, allowed: readonly number[], fallback: number): number {

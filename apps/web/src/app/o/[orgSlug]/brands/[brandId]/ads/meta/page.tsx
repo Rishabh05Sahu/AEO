@@ -1,5 +1,5 @@
-import { getMetaOverview } from "@acknowleg/domain/meta";
-import { can } from "@acknowleg/tenancy";
+import { getMetaOverview } from "@statwide/domain/meta";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";

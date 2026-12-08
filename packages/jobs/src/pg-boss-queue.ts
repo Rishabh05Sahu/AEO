@@ -1,4 +1,4 @@
-import { createLogger } from "@acknowleg/core";
+import { createLogger } from "@statwide/core";
 import { PgBoss, type JobWithMetadata } from "pg-boss";
 import type { JobDefinition } from "./definition";
 import type { DeliveryHandler, JobEnvelope, JobQueue } from "./queue";

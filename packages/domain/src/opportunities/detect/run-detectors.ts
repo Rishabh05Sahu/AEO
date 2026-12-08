@@ -1,4 +1,4 @@
-import { withTenant } from "@acknowleg/db";
+import { withTenant } from "@statwide/db";
 import { crawlerAccessResultSchema, robotsCheckJob } from "../../crawler-access/crawler-access.schema";
 import { pageInventoryJob } from "../../website/page-inventory.schema";
 import { findContentGaps } from "../../website/gaps/find-content-gaps";

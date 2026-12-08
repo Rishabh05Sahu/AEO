@@ -1,4 +1,4 @@
-import { PLANS } from "@acknowleg/domain/billing";
+import { PLANS } from "@statwide/domain/billing";
 import type { Metadata } from "next";
 import Link from "next/link";
 

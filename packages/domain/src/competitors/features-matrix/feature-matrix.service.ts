@@ -1,8 +1,8 @@
-import { getTextEmbedder } from "@acknowleg/answer-engines";
-import { validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { getTextEmbedder } from "@statwide/answer-engines";
+import { validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../../audit";
 import { requireBrand } from "../../brands/brand.service";
 import { groupFeaturesJob, groupFeaturesOutputSchema } from "./group-features.job";

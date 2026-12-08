@@ -1,6 +1,6 @@
-import { countUnreadNotifications } from "@acknowleg/domain/notifications";
-import { listMyOrganizations } from "@acknowleg/domain/organizations";
-import { can } from "@acknowleg/tenancy";
+import { countUnreadNotifications } from "@statwide/domain/notifications";
+import { listMyOrganizations } from "@statwide/domain/organizations";
+import { can } from "@statwide/tenancy";
 import { UserMenu } from "@/modules/auth/components/user-menu";
 import { NotificationBell } from "@/modules/notifications/components/notification-bell";
 import { OrgSwitcher } from "@/modules/organizations/components/org-switcher";

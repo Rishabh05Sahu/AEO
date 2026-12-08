@@ -53,7 +53,7 @@ if [ "$INSTANCE" = "None" ]; then
     --security-group-ids "$SG" --user-data file://bootstrap.sh \
     --metadata-options HttpTokens=required,HttpEndpoint=enabled \
     --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=30,VolumeType=gp3,Encrypted=true,DeleteOnTermination=false}' \
-    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$NAME}]" "ResourceType=volume,Tags=[{Key=Name,Value=$NAME},{Key=backup,Value=daily}]" \
+    --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$NAME}]" "ResourceType=volume,Tags=[{Key=Name,Value=$NAME},{Key=backup,Value=agp-daily}]" \
     --query 'Instances[0].InstanceId' --output text)"
   aws ec2 wait instance-running --instance-ids "$INSTANCE"
 fi
@@ -71,7 +71,7 @@ if [ "$(aws dlm get-lifecycle-policies --query 'length(Policies[?Description==`a
   sleep 10
   aws dlm create-lifecycle-policy --description agp-daily --state ENABLED \
     --execution-role-arn "arn:aws:iam::$ACCOUNT:role/AWSDataLifecycleManagerDefaultRole" \
-    --policy-details '{"ResourceTypes":["VOLUME"],"TargetTags":[{"Key":"backup","Value":"daily"}],"Schedules":[{"Name":"daily","CreateRule":{"Interval":24,"IntervalUnit":"HOURS","Times":["16:00"]},"RetainRule":{"Count":7},"CopyTags":true}]}' >/dev/null
+    --policy-details '{"ResourceTypes":["VOLUME"],"TargetTags":[{"Key":"backup","Value":"agp-daily"}],"Schedules":[{"Name":"daily","CreateRule":{"Interval":24,"IntervalUnit":"HOURS","Times":["16:00"]},"RetainRule":{"Count":7},"CopyTags":true}]}' >/dev/null
 fi
 
 IP="$(aws ec2 describe-addresses --allocation-ids "$EIP" --query 'Addresses[0].PublicIp' --output text)"

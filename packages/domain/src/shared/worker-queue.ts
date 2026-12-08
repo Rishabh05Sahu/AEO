@@ -1,4 +1,4 @@
-import type { JobQueue } from "@acknowleg/jobs";
+import type { JobQueue } from "@statwide/jobs";
 
 let workerQueue: JobQueue | undefined;
 

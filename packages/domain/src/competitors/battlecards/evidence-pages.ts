@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { describePricingChange } from "../pricing/diff-pricing";
 import type { PackContext } from "./evidence-pack";
 

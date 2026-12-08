@@ -1,5 +1,5 @@
-import { isAppError } from "@acknowleg/core";
-import { AI_TOUCHES, leadsCsv } from "@acknowleg/domain/leads";
+import { isAppError } from "@statwide/core";
+import { AI_TOUCHES, leadsCsv } from "@statwide/domain/leads";
 import { loadBrand } from "@/modules/brands/load-brand";
 
 export const dynamic = "force-dynamic";

@@ -6,7 +6,7 @@ import {
   rotateWebhookSecret,
   sendTestWebhook,
   setWebhookActive,
-} from "@acknowleg/domain/webhooks";
+} from "@statwide/domain/webhooks";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";

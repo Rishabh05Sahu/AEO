@@ -1,4 +1,4 @@
-import { PAGE_TYPE_LABELS, type PageType } from "@acknowleg/domain/website";
+import { PAGE_TYPE_LABELS, type PageType } from "@statwide/domain/website";
 import type { Route } from "next";
 import Link from "next/link";
 import { cn } from "@/shared/utilities/cn";

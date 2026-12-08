@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 
 export function insertOrganizationWithOwner(
   tx: Tx,

@@ -1,6 +1,6 @@
-import type { Logger } from "@acknowleg/core";
-import { withScheduler, withTenant } from "@acknowleg/db";
-import { enqueueJob, registerSystemJob, type JobQueue, type SystemJobRegistration } from "@acknowleg/jobs";
+import type { Logger } from "@statwide/core";
+import { withScheduler, withTenant } from "@statwide/db";
+import { enqueueJob, registerSystemJob, type JobQueue, type SystemJobRegistration } from "@statwide/jobs";
 import { CHECK_INTERVAL_MS, checkPageJob } from "./watched-page.schema";
 
 const MAX_PAGES_PER_TICK = 100;

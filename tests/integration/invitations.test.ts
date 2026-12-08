@@ -1,13 +1,13 @@
-import { withInviteToken } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
+import { withInviteToken } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
 import {
   acceptInvitation,
   createInvitation,
   listPendingInvitations,
   previewInvitation,
   revokeInvitation,
-} from "@acknowleg/domain/invitations";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/invitations";
+import { resolveTenantById } from "@statwide/tenancy";
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";

@@ -1,4 +1,4 @@
-import { decryptSecret } from "@acknowleg/core/secrets";
+import { decryptSecret } from "@statwide/core/secrets";
 import { z } from "zod";
 import { secretContext } from "./connection.service";
 import { cmsHttp } from "./default-http";

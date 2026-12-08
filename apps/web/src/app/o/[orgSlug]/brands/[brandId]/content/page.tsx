@@ -1,5 +1,5 @@
-import { listContentDocuments } from "@acknowleg/domain/content";
-import { can } from "@acknowleg/tenancy";
+import { listContentDocuments } from "@statwide/domain/content";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { BriefForm } from "@/modules/content/components/brief-form";

@@ -1,6 +1,6 @@
-import { getOwnerDb, resetDatabase, seedBrand } from "@acknowleg/db/testing";
-import { createCompetitor, deleteCompetitor, listCompetitors, updateCompetitor } from "@acknowleg/domain/competitors";
-import { createPrompt, listPrompts, updatePrompt } from "@acknowleg/domain/prompts";
+import { getOwnerDb, resetDatabase, seedBrand } from "@statwide/db/testing";
+import { createCompetitor, deleteCompetitor, listCompetitors, updateCompetitor } from "@statwide/domain/competitors";
+import { createPrompt, listPrompts, updatePrompt } from "@statwide/domain/prompts";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 

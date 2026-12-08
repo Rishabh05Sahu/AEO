@@ -1,5 +1,5 @@
-import { listOpportunities } from "@acknowleg/domain/opportunities";
-import { can } from "@acknowleg/tenancy";
+import { listOpportunities } from "@statwide/domain/opportunities";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { detectAction } from "@/modules/planning/actions";

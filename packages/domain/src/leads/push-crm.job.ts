@@ -1,6 +1,6 @@
-import { createLogger } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { registerJob } from "@acknowleg/jobs";
+import { createLogger } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { registerJob } from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { HubSpotError } from "../revenue/hubspot/client";

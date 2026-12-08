@@ -6,8 +6,8 @@ import {
   listCompetitorChanges,
   listCompetitors,
   listWatchedPages,
-} from "@acknowleg/domain/competitors";
-import { can } from "@acknowleg/tenancy";
+} from "@statwide/domain/competitors";
+import { can } from "@statwide/tenancy";
 import { SwordsIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

@@ -1,5 +1,5 @@
-import { withTenant, type Tx } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant, type Tx } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { getLimit, startOfMonthUtc } from "./entitlements";
 
 export const ANSWER_ENGINE_CALL = "answer_engine.call";

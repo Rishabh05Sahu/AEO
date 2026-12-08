@@ -4,14 +4,14 @@
   "tasks": {
     "generate": { "cache": false },
     "build": {
-      "dependsOn": ["^build", "@acknowleg/db#generate"],
+      "dependsOn": ["^build", "@statwide/db#generate"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
       "env": ["BETTER_AUTH_*", "APP_URL", "STORAGE_*", "LOG_LEVEL"]
     },
-    "typecheck": { "dependsOn": ["@acknowleg/db#generate"] },
-    "lint": { "dependsOn": ["@acknowleg/db#generate"] },
-    "test": { "dependsOn": ["@acknowleg/db#generate"] },
-    "test:integration": { "dependsOn": ["@acknowleg/db#generate"], "cache": false },
-    "dev": { "cache": false, "persistent": true, "dependsOn": ["@acknowleg/db#generate"] }
+    "typecheck": { "dependsOn": ["@statwide/db#generate"] },
+    "lint": { "dependsOn": ["@statwide/db#generate"] },
+    "test": { "dependsOn": ["@statwide/db#generate"] },
+    "test:integration": { "dependsOn": ["@statwide/db#generate"], "cache": false },
+    "dev": { "cache": false, "persistent": true, "dependsOn": ["@statwide/db#generate"] }
   }
 }

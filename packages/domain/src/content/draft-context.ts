@@ -1,5 +1,5 @@
-import type { ContentRequest } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
+import type { ContentRequest } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
 import type { PackItem } from "../competitors/battlecards/evidence-pack";
 import { buildContentEvidence } from "./evidence";
 import { briefQuestions, parseBrief } from "./versions";

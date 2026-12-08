@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import type { AnswerFacts, MetricDefinition } from "./detect/types";
 
 /** Results compare a metric over this window at baseline time and now. */

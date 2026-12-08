@@ -1,5 +1,5 @@
-import { createLogger, isUuid } from "@acknowleg/core";
-import { isUniqueViolation, withTenant } from "@acknowleg/db";
+import { createLogger, isUuid } from "@statwide/core";
+import { isUniqueViolation, withTenant } from "@statwide/db";
 import { z } from "zod";
 import { applySubscription, subscriptionSchema } from "./subscription";
 

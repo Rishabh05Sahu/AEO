@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { z } from "zod";
 import { PAID_STATUSES, planForTag, type PlanId } from "./plans";
 

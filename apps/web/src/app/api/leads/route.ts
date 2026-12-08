@@ -1,5 +1,5 @@
-import { createLogger, isAppError } from "@acknowleg/core";
-import { recordLead } from "@acknowleg/domain/leads";
+import { createLogger, isAppError } from "@statwide/core";
+import { recordLead } from "@statwide/domain/leads";
 import { getJobQueue } from "@/server/job-queue";
 import { createRateLimiter } from "@/server/rate-limit";
 

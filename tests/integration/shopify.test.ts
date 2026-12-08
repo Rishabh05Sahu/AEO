@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { FixtureContentWriter, setContentWriterOverride } from "@acknowleg/answer-engines";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
+import { FixtureContentWriter, setContentWriterOverride } from "@statwide/answer-engines";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
 import {
   beginShopifyInstall,
   completeShopifyInstall,
@@ -16,10 +16,10 @@ import {
   setCmsHttpOverride,
   shopifyClientFor,
   type CmsHttp,
-} from "@acknowleg/domain/content";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/content";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeShopify } from "../setup/fake-shopify";
 import { createTenant, type TenantFixture } from "../setup/fixtures";

@@ -1,4 +1,4 @@
-# Acknowleg
+# Statwide
 
 Multi-tenant SaaS for AI search intelligence and AI marketing execution: how brands appear in AI answer engines, why competitors are recommended, which sources and crawlers matter, and which actions grow pipeline. Initial market: B2B SaaS companies.
 

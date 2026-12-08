@@ -7,7 +7,7 @@ import "./globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 export const metadata: Metadata = {
-  title: { default: "Acknowleg", template: "%s · Acknowleg" },
+  title: { default: "Statwide", template: "%s · Statwide" },
   description: "AI search visibility and growth intelligence for B2B SaaS teams.",
 };
 

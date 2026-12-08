@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { withTenant } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../brands/brand.service";
 import { AI_CRAWLERS } from "../crawler-access/ai-crawlers";
 import { RANGE_SOURCES } from "./ip-ranges";

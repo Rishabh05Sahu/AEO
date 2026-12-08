@@ -212,22 +212,22 @@ importers:
 
   apps/web:
     dependencies:
-      '@acknowleg/answer-engines':
+      '@statwide/answer-engines':
         specifier: workspace:*
         version: link:../../packages/answer-engines
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@acknowleg/db':
+      '@statwide/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@acknowleg/domain':
+      '@statwide/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@acknowleg/jobs':
+      '@statwide/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
-      '@acknowleg/tenancy':
+      '@statwide/tenancy':
         specifier: workspace:*
         version: link:../../packages/tenancy
       better-auth:
@@ -285,13 +285,13 @@ importers:
 
   apps/workers:
     dependencies:
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@acknowleg/domain':
+      '@statwide/domain':
         specifier: workspace:*
         version: link:../../packages/domain
-      '@acknowleg/jobs':
+      '@statwide/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
       tsx:
@@ -312,7 +312,7 @@ importers:
 
   packages/db:
     dependencies:
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../core
       '@prisma/adapter-pg':
@@ -334,25 +334,25 @@ importers:
 
   packages/domain:
     dependencies:
-      '@acknowleg/answer-engines':
+      '@statwide/answer-engines':
         specifier: workspace:*
         version: link:../answer-engines
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../core
-      '@acknowleg/db':
+      '@statwide/db':
         specifier: workspace:*
         version: link:../db
-      '@acknowleg/http':
+      '@statwide/http':
         specifier: workspace:*
         version: link:../http
-      '@acknowleg/jobs':
+      '@statwide/jobs':
         specifier: workspace:*
         version: link:../jobs
-      '@acknowleg/storage':
+      '@statwide/storage':
         specifier: workspace:*
         version: link:../storage
-      '@acknowleg/tenancy':
+      '@statwide/tenancy':
         specifier: workspace:*
         version: link:../tenancy
       nodemailer:
@@ -374,10 +374,10 @@ importers:
 
   packages/jobs:
     dependencies:
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../core
-      '@acknowleg/db':
+      '@statwide/db':
         specifier: workspace:*
         version: link:../db
       pg-boss:
@@ -389,40 +389,40 @@ importers:
 
   packages/storage:
     dependencies:
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../core
 
   packages/tenancy:
     dependencies:
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../core
-      '@acknowleg/db':
+      '@statwide/db':
         specifier: workspace:*
         version: link:../db
 
   tests:
     devDependencies:
-      '@acknowleg/answer-engines':
+      '@statwide/answer-engines':
         specifier: workspace:*
         version: link:../packages/answer-engines
-      '@acknowleg/core':
+      '@statwide/core':
         specifier: workspace:*
         version: link:../packages/core
-      '@acknowleg/db':
+      '@statwide/db':
         specifier: workspace:*
         version: link:../packages/db
-      '@acknowleg/domain':
+      '@statwide/domain':
         specifier: workspace:*
         version: link:../packages/domain
-      '@acknowleg/jobs':
+      '@statwide/jobs':
         specifier: workspace:*
         version: link:../packages/jobs
-      '@acknowleg/storage':
+      '@statwide/storage':
         specifier: workspace:*
         version: link:../packages/storage
-      '@acknowleg/tenancy':
+      '@statwide/tenancy':
         specifier: workspace:*
         version: link:../packages/tenancy
       zod:

@@ -1,6 +1,6 @@
 # API Conventions
 
-These rules apply to every route under `/api/v1`. The UI's server actions follow the same validation, authorization and error rules: both call the same `@acknowleg/domain` services.
+These rules apply to every route under `/api/v1`. The UI's server actions follow the same validation, authorization and error rules: both call the same `@statwide/domain` services.
 
 ## 1. Versioning and resources
 

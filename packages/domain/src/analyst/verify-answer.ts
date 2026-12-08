@@ -1,4 +1,4 @@
-import type { Composition, ToolResult } from "@acknowleg/answer-engines";
+import type { Composition, ToolResult } from "@statwide/answer-engines";
 import { numbersIn } from "../competitors/battlecards/verify-battlecard";
 
 const URL_PATTERN = /\b(?:https?:\/\/|www\.)\S+/gi;

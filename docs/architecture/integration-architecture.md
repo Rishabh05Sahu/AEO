@@ -62,7 +62,7 @@ flowchart LR
 | Category | Providers (initial targets) | Notes |
 | --- | --- | --- |
 | Answer engines | OpenAI, Perplexity, Google Gemini, Anthropic, Microsoft Copilot, DeepSeek, xAI Grok, Google AI Overviews / AI Mode | Collection method is mandatory per snapshot. No CAPTCHA bypass or access-control circumvention. Consumer-UI capture only where terms allow |
-| AI models (internal use) | Anthropic, OpenAI, others via `@acknowleg/ai` | Used for analysis and generation. Structured outputs and Zod parsing; token and cost metering per org |
+| AI models (internal use) | Anthropic, OpenAI, others via `@statwide/ai` | Used for analysis and generation. Structured outputs and Zod parsing; token and cost metering per org |
 | CMS | WordPress, Webflow, Shopify, Contentful | Draft-first publishing; record external id and revision; rollback where revisions exist |
 | Analytics | GA4, Google Search Console | Read-only scopes; daily sync; sampling flags preserved |
 | CRM | HubSpot, Salesforce, Pipedrive | Read leads, opportunities and revenue. Writes (if ever) are gated by approval |

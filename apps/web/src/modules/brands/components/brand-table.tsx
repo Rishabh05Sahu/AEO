@@ -1,4 +1,4 @@
-import type { Brand } from "@acknowleg/db";
+import type { Brand } from "@statwide/db";
 import type { Route } from "next";
 import Link from "next/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";

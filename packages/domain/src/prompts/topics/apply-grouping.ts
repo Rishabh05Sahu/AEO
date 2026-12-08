@@ -1,4 +1,4 @@
-import type { Tx } from "@acknowleg/db";
+import type { Tx } from "@statwide/db";
 import { clusterPrompts, type Anchor } from "./cluster";
 import { matchExistingTopics, nameTopic } from "./topic-names";
 

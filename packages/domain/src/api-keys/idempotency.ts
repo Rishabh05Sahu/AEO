@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { conflict, validationFailed } from "@acknowleg/core";
-import { isUniqueViolation, withTenant } from "@acknowleg/db";
-import type { TenantContext } from "@acknowleg/tenancy";
+import { conflict, validationFailed } from "@statwide/core";
+import { isUniqueViolation, withTenant } from "@statwide/db";
+import type { TenantContext } from "@statwide/tenancy";
 
 /** API-05: a key is remembered for 24 hours per organization. */
 export const IDEMPOTENCY_TTL_MS = 24 * 3_600_000;

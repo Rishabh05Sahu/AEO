@@ -1,4 +1,4 @@
-import { PAGE_TYPE_LABELS, type PageInventory, type PageType } from "@acknowleg/domain/website";
+import { PAGE_TYPE_LABELS, type PageInventory, type PageType } from "@statwide/domain/website";
 import { Badge } from "@/shared/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { formatDate } from "@/shared/utilities/format";

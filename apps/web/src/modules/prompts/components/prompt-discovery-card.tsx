@@ -1,4 +1,4 @@
-import type { PromptDiscovery } from "@acknowleg/domain/prompts";
+import type { PromptDiscovery } from "@statwide/domain/prompts";
 import { acceptSuggestionAction, dismissSuggestionAction, requestSuggestionsAction } from "../discovery-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { AutoRefresh } from "@/shared/components/auto-refresh";

@@ -1,7 +1,7 @@
-import { createLogger } from "@acknowleg/core";
-import { withScheduler } from "@acknowleg/db";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
+import { createLogger } from "@statwide/core";
+import { withScheduler } from "@statwide/db";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
 import {
   addWatchedPage,
   createCompetitor,
@@ -12,11 +12,11 @@ import {
   removeWatchedPage,
   requestPageCheck,
   setWatchedPageActive,
-} from "@acknowleg/domain/competitors";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
-import { setWebsiteFetcherOverride } from "@acknowleg/domain/website";
-import { executeDelivery, type JobEnvelope } from "@acknowleg/jobs";
-import { resolveTenantById } from "@acknowleg/tenancy";
+} from "@statwide/domain/competitors";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
+import { setWebsiteFetcherOverride } from "@statwide/domain/website";
+import { executeDelivery, type JobEnvelope } from "@statwide/jobs";
+import { resolveTenantById } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";
@@ -57,7 +57,7 @@ async function watch(url: string) {
 beforeEach(async () => {
   await resetDatabase();
   html = pricing("$49");
-  robots = { status: 200, body: "User-agent: AcknowlegBot\nDisallow: /private\n" };
+  robots = { status: 200, body: "User-agent: StatwideBot\nDisallow: /private\n" };
   setWebsiteFetcherOverride(async (url) => {
     if (url === "https://rival.io/robots.txt")
       return { status: robots.status, finalUrl: url, body: encode(robots.body) };

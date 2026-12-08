@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { validationFailed } from "@acknowleg/core";
-import { withTenant, type Prisma } from "@acknowleg/db";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { validationFailed } from "@statwide/core";
+import { withTenant, type Prisma } from "@statwide/db";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../../../audit";
 import { requireBrand } from "../../../brands/brand.service";
 import type { CmsHttp } from "../cms-http";

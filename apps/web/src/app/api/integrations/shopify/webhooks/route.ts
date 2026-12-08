@@ -1,4 +1,4 @@
-import { handleShopifyWebhook, normalizeShop, shopifyAppConfig, verifyWebhookHmac } from "@acknowleg/domain/content";
+import { handleShopifyWebhook, normalizeShop, shopifyAppConfig, verifyWebhookHmac } from "@statwide/domain/content";
 
 /**
  * Shopify webhooks: app/uninstalled and the mandatory privacy topics (customers/data_request,

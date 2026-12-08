@@ -1,5 +1,5 @@
-import { getOwnerDb, resetDatabase, seedBrand } from "@acknowleg/db/testing";
-import { requestCrawlerAccessCheck } from "@acknowleg/domain/crawler-access";
+import { getOwnerDb, resetDatabase, seedBrand } from "@statwide/db/testing";
+import { requestCrawlerAccessCheck } from "@statwide/domain/crawler-access";
 import {
   defineJob,
   enqueueJob,
@@ -8,7 +8,7 @@ import {
   PgBossQueue,
   registerJob,
   type JobQueue,
-} from "@acknowleg/jobs";
+} from "@statwide/jobs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createTenant, type TenantFixture } from "../setup/fixtures";

@@ -1,5 +1,5 @@
 import "server-only";
-import { AppError } from "@acknowleg/core";
+import { AppError } from "@statwide/core";
 
 /** API-06 limits per caller (API key or user) and route class, per minute. */
 export const ROUTE_LIMITS = { read: 120, write: 30, trigger: 10 } as const;

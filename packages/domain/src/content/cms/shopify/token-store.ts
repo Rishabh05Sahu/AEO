@@ -1,5 +1,5 @@
-import { decryptSecret, encryptSecret } from "@acknowleg/core/secrets";
-import { withTenant } from "@acknowleg/db";
+import { decryptSecret, encryptSecret } from "@statwide/core/secrets";
+import { withTenant } from "@statwide/db";
 import { z } from "zod";
 import type { CmsHttp } from "../cms-http";
 import { secretContext } from "../connection.service";

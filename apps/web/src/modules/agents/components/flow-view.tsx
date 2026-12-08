@@ -1,4 +1,4 @@
-import type { WorkflowDefinition, WorkflowNode } from "@acknowleg/domain/workflows";
+import type { WorkflowDefinition, WorkflowNode } from "@statwide/domain/workflows";
 
 const describe = (node: WorkflowNode): string => {
   switch (node.type) {

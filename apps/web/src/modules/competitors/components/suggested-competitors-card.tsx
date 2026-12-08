@@ -1,4 +1,4 @@
-import type { getCompetitorSuggestions } from "@acknowleg/domain/competitors";
+import type { getCompetitorSuggestions } from "@statwide/domain/competitors";
 import type { Route } from "next";
 import Link from "next/link";
 import {

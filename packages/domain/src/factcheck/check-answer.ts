@@ -1,6 +1,6 @@
-import { CLAIM_CHECKER_VERSION, getClaimChecker, type ClaimChecker } from "@acknowleg/answer-engines";
-import { withTenant } from "@acknowleg/db";
-import { tenantKey } from "@acknowleg/storage";
+import { CLAIM_CHECKER_VERSION, getClaimChecker, type ClaimChecker } from "@statwide/answer-engines";
+import { withTenant } from "@statwide/db";
+import { tenantKey } from "@statwide/storage";
 import { meteredModelCall } from "../competitors/model-call";
 import { recordIssues } from "./record-issues";
 import { verifyJudgements } from "./verify-judgements";

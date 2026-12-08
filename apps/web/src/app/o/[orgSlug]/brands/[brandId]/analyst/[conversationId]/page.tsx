@@ -1,5 +1,5 @@
-import { getConversation, MAX_MESSAGES_PER_CONVERSATION } from "@acknowleg/domain/analyst";
-import { can } from "@acknowleg/tenancy";
+import { getConversation, MAX_MESSAGES_PER_CONVERSATION } from "@statwide/domain/analyst";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";

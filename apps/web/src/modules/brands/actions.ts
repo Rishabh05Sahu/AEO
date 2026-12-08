@@ -1,6 +1,6 @@
 "use server";
 
-import { createBrand, deleteBrand, updateBrand } from "@acknowleg/domain/brands";
+import { createBrand, deleteBrand, updateBrand } from "@statwide/domain/brands";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

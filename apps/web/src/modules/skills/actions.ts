@@ -1,6 +1,6 @@
 "use server";
 
-import { archiveSkill, createSkill, saveSkillVersion } from "@acknowleg/domain/skills";
+import { archiveSkill, createSkill, saveSkillVersion } from "@statwide/domain/skills";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";

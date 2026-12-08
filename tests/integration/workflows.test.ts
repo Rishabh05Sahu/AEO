@@ -1,11 +1,11 @@
-import { FixtureAdapter, FixtureAnalyst, setAnalystOverride, setAnswerEngineOverride } from "@acknowleg/answer-engines";
-import { createLogger } from "@acknowleg/core";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
-import { createCompetitor } from "@acknowleg/domain/competitors";
-import { JOB_REGISTRATIONS, setWorkerQueue } from "@acknowleg/domain/jobs";
-import { createPrompt } from "@acknowleg/domain/prompts";
-import { requestPromptRuns } from "@acknowleg/domain/visibility";
+import { FixtureAdapter, FixtureAnalyst, setAnalystOverride, setAnswerEngineOverride } from "@statwide/answer-engines";
+import { createLogger } from "@statwide/core";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
+import { createCompetitor } from "@statwide/domain/competitors";
+import { JOB_REGISTRATIONS, setWorkerQueue } from "@statwide/domain/jobs";
+import { createPrompt } from "@statwide/domain/prompts";
+import { requestPromptRuns } from "@statwide/domain/visibility";
 import {
   controlRun,
   createWorkflow,
@@ -16,9 +16,9 @@ import {
   setWorkflowSchedule,
   startRun,
   WORKFLOW_TEMPLATES,
-} from "@acknowleg/domain/workflows";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/workflows";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

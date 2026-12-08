@@ -1,7 +1,7 @@
-import { conflict, isUuid, notFound } from "@acknowleg/core";
-import { withShopifyShop, withTenant } from "@acknowleg/db";
-import { defineJob, enqueueJob, NonRetryableJobError, registerJob, type JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, isUuid, notFound } from "@statwide/core";
+import { withShopifyShop, withTenant } from "@statwide/db";
+import { defineJob, enqueueJob, NonRetryableJobError, registerJob, type JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { requireBrand } from "../../../brands/brand.service";
 import { ShopifyError } from "./client";

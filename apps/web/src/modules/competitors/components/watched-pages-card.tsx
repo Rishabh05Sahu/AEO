@@ -1,4 +1,4 @@
-import { WATCHED_PAGE_KIND_LABELS, WATCHED_PAGE_KINDS, type listWatchedPages } from "@acknowleg/domain/competitors";
+import { WATCHED_PAGE_KIND_LABELS, WATCHED_PAGE_KINDS, type listWatchedPages } from "@statwide/domain/competitors";
 import {
   checkPageAction,
   removePageAction,

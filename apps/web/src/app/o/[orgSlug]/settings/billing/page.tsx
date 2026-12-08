@@ -1,6 +1,6 @@
-import { getBilling, syncBilling } from "@acknowleg/domain/billing";
-import { cmsHttp } from "@acknowleg/domain/content";
-import { can } from "@acknowleg/tenancy";
+import { getBilling, syncBilling } from "@statwide/domain/billing";
+import { cmsHttp } from "@statwide/domain/content";
+import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
 import { checkoutAction, portalAction, syncBillingAction } from "@/modules/billing/actions";

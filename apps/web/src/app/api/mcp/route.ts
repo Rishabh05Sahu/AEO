@@ -1,6 +1,6 @@
-import { isAppError, unauthenticated } from "@acknowleg/core";
-import { authenticateApiKey, hashApiKey } from "@acknowleg/domain/api-keys";
-import { handleMcpMessage } from "@acknowleg/domain/mcp";
+import { isAppError, unauthenticated } from "@statwide/core";
+import { authenticateApiKey, hashApiKey } from "@statwide/domain/api-keys";
+import { handleMcpMessage } from "@statwide/domain/mcp";
 import { consume, rateHeaders, type RateState } from "@/server/api/rate-limits";
 import { getJobQueue } from "@/server/job-queue";
 
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return json(reply, 200, rateHeaders(rate));
   } catch (error) {
     if (isAppError(error) && error.code === "UNAUTHENTICATED") {
-      return json({ error: error.message }, 401, { "www-authenticate": 'Bearer realm="acknowleg"' });
+      return json({ error: error.message }, 401, { "www-authenticate": 'Bearer realm="statwide"' });
     }
     if (isAppError(error) && error.code === "RATE_LIMITED") {
       const state = error.details as RateState;

@@ -6,7 +6,7 @@
 Crawlers, robots/sitemap checks, page audits and integrations fetch URLs that customers control. Without controls, a customer could point the platform at internal addresses (cloud metadata `169.254.169.254`, the database, other services). That is SSRF.
 
 ## Decision
-All server-side fetches of customer-influenced URLs go through `safeFetch` in `@acknowleg/http`:
+All server-side fetches of customer-influenced URLs go through `safeFetch` in `@statwide/http`:
 - Only `http`/`https`, default ports, no credentials in URLs.
 - Destination addresses are checked **inside the connection's DNS lookup** (undici `Agent` with a guarded `lookup`), so a hostname cannot resolve to a public IP at check time and a private IP at connect time (DNS rebinding). IP-literal hosts are checked directly.
 - Blocked ranges: loopback, RFC 1918, link-local, CGNAT, multicast, reserved and documentation ranges, IPv6 ULA/link-local, and IPv4-mapped forms of all of these.

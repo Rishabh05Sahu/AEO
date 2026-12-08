@@ -1,4 +1,4 @@
-import { getCompetitorChange, WATCHED_PAGE_KIND_LABELS } from "@acknowleg/domain/competitors";
+import { getCompetitorChange, WATCHED_PAGE_KIND_LABELS } from "@statwide/domain/competitors";
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";

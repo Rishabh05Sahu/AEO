@@ -1,4 +1,4 @@
-import type { AnswerSentiment } from "@acknowleg/db";
+import type { AnswerSentiment } from "@statwide/db";
 import { Badge } from "@/shared/components/ui/badge";
 import { SentimentBadge } from "./sentiment-badge";
 

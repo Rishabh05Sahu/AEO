@@ -1,5 +1,5 @@
-import type { RawAnswer } from "@acknowleg/answer-engines";
-import { getStorage, tenantKey } from "@acknowleg/storage";
+import type { RawAnswer } from "@statwide/answer-engines";
+import { getStorage, tenantKey } from "@statwide/storage";
 import { z } from "zod";
 
 const envelopeSchema = z.object({

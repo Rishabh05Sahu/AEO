@@ -1,5 +1,5 @@
-import type { JobQueue } from "@acknowleg/jobs";
-import type { TenantContext } from "@acknowleg/tenancy";
+import type { JobQueue } from "@statwide/jobs";
+import type { TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
 import { listBrands } from "../brands/brand.service";
 import { createPrompt, listPrompts } from "../prompts/prompt.service";

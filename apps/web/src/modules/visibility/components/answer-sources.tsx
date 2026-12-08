@@ -1,4 +1,4 @@
-import type { getAnswerEvidence } from "@acknowleg/domain/visibility";
+import type { getAnswerEvidence } from "@statwide/domain/visibility";
 import { Badge } from "@/shared/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 

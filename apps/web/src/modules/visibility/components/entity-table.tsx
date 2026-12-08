@@ -1,4 +1,4 @@
-import type { VisibilityOverview } from "@acknowleg/domain/visibility";
+import type { VisibilityOverview } from "@statwide/domain/visibility";
 import { Badge } from "@/shared/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { formatPercent } from "@/shared/utilities/format";

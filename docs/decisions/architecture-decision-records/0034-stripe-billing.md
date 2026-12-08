@@ -13,7 +13,7 @@ An earlier rule (visibility migration) makes `entitlements` read-only for the ap
 
 ## Decision
 - **Card data never touches the platform.** Paying is Stripe Checkout (hosted), and changing plan or card, invoices and cancelling are the Stripe customer portal. Only owners (`billing:manage`) see Billing.
-- **Plans live in code and are found in Stripe by price `lookup_key`.** Prices can change in Stripe without a deploy. `pnpm --filter @acknowleg/workers stripe:setup` creates the products and prices once and is safe to rerun.
+- **Plans live in code and are found in Stripe by price `lookup_key`.** Prices can change in Stripe without a deploy. `pnpm --filter @statwide/workers stripe:setup` creates the products and prices once and is safe to rerun.
 - **What the app stores:** `billing_accounts` holds the customer, subscription, status, period end and **plan**. The plan is set only from Stripe data:
   - verified webhooks: `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`, with signatures checked over the raw body within 5 minutes;
   - or a sync that reads the customer's subscriptions on return from Stripe, so it works locally without the Stripe CLI.

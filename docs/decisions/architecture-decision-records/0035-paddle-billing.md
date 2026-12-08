@@ -15,7 +15,7 @@ A merchant of record sells to the customer itself: it calculates, collects and f
   - owner-only access;
   - events applied once.
 - **Paddle Billing API v1** (`sandbox-api.paddle.com` for `pdl_sdbx_` keys, `api.paddle.com` for live), JSON with a Bearer API key, over the same SSRF-guarded, test-overridable transport.
-- **Prices:** each Paddle price carries `custom_data.agpPlan` (`starter` or `growth`). `pnpm --filter @acknowleg/workers paddle:setup` creates the SaaS products and monthly USD prices once.
+- **Prices:** each Paddle price carries `custom_data.agpPlan` (`starter` or `growth`). `pnpm --filter @statwide/workers paddle:setup` creates the SaaS products and monthly USD prices once.
 - **Checkout:**
   - The server creates a Paddle **transaction** with the price, the customer and `custom_data.organizationId` (set server-side, never by the browser).
   - The Billing page opens Paddle's overlay with Paddle.js (`Paddle.Checkout.open({ transactionId })`) using the public client-side token (`test_` or `live_`).

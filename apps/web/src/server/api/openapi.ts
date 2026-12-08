@@ -1,7 +1,7 @@
 import "server-only";
-import { createBrandSchema } from "@acknowleg/domain/brands";
-import { createPromptSchema } from "@acknowleg/domain/prompts";
-import { API_SCOPES } from "@acknowleg/tenancy";
+import { createBrandSchema } from "@statwide/domain/brands";
+import { createPromptSchema } from "@statwide/domain/prompts";
+import { API_SCOPES } from "@statwide/tenancy";
 import { z } from "zod";
 
 /**
@@ -55,7 +55,7 @@ export function openApiDocument(serverUrl: string) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Acknowleg API",
+      title: "Statwide API",
       version: "1.0.0",
       description:
         "Organization-scoped REST API. Authenticate with `Authorization: Bearer agp_live_…` (create keys under Organization → API keys). A key acts as the member who created it, limited to its scopes. Responses use `{ data }` or `{ error: { code, message, requestId } }`. Limits per key per minute: read 120, write 30, trigger 10 (RateLimit-* headers). The MCP server is at /api/mcp with the same keys.",

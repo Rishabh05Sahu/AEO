@@ -1,8 +1,8 @@
-import { FixtureAdapter, setAnswerEngineOverride } from "@acknowleg/answer-engines";
-import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
-import { createBrand } from "@acknowleg/domain/brands";
-import { createCompetitor } from "@acknowleg/domain/competitors";
-import { JOB_REGISTRATIONS } from "@acknowleg/domain/jobs";
+import { FixtureAdapter, setAnswerEngineOverride } from "@statwide/answer-engines";
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
+import { createBrand } from "@statwide/domain/brands";
+import { createCompetitor } from "@statwide/domain/competitors";
+import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
 import {
   addProjectComment,
   addTask,
@@ -12,11 +12,11 @@ import {
   listOpportunities,
   requestDetection,
   updateTask,
-} from "@acknowleg/domain/opportunities";
-import { createPrompt } from "@acknowleg/domain/prompts";
-import { requestPromptRuns } from "@acknowleg/domain/visibility";
-import { executeDelivery } from "@acknowleg/jobs";
-import { resolveTenantById, type TenantContext } from "@acknowleg/tenancy";
+} from "@statwide/domain/opportunities";
+import { createPrompt } from "@statwide/domain/prompts";
+import { requestPromptRuns } from "@statwide/domain/visibility";
+import { executeDelivery } from "@statwide/jobs";
+import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";

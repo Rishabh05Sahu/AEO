@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Prisma, Tx } from "@acknowleg/db";
+import type { Prisma, Tx } from "@statwide/db";
 
 export interface WebhookEvent {
   type: string;

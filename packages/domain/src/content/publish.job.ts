@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { notifyMembers } from "../notifications";
 import { isRetryable, publisherFor, type PublishedPost, type PublishFields } from "./cms/publishers";
 import { publishJob } from "./content.schema";

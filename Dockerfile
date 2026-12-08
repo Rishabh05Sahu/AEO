@@ -6,10 +6,10 @@ ENV CI=true NEXT_TELEMETRY_DISABLED=1
 RUN npm install --global pnpm@12.9.1
 COPY . .
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @acknowleg/db generate
+RUN pnpm --filter @statwide/db generate
 # Builds must not need runtime configuration (auth is created on first use); these are placeholders.
 RUN APP_URL=https://build.invalid BETTER_AUTH_SECRET=build-only-placeholder-build-only-placeholder \
-    pnpm --filter @acknowleg/web build
+    pnpm --filter @statwide/web build
 
 FROM node:24-bookworm-slim
 WORKDIR /app
@@ -18,4 +18,4 @@ RUN npm install --global pnpm@12.9.1 && mkdir -p /data/storage && chown node:nod
 COPY --from=build --chown=node:node /app /app
 USER node
 EXPOSE 3100
-CMD ["pnpm", "--filter", "@acknowleg/web", "start"]
+CMD ["pnpm", "--filter", "@statwide/web", "start"]

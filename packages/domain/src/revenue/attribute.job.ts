@@ -1,5 +1,5 @@
-import { withTenant } from "@acknowleg/db";
-import { NonRetryableJobError, registerJob } from "@acknowleg/jobs";
+import { withTenant } from "@statwide/db";
+import { NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { attribute, ATTRIBUTION_MODEL, type Fact, type VisitForAttribution } from "./attribution";
 import { attributeJob, MAX_ATTRIBUTED_CONTACTS } from "./revenue.schema";
 

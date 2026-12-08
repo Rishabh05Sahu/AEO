@@ -1,5 +1,5 @@
-import { createLogger } from "@acknowleg/core";
-import { handleMetaWebhook } from "@acknowleg/domain/meta";
+import { createLogger } from "@statwide/core";
+import { handleMetaWebhook } from "@statwide/domain/meta";
 import { getJobQueue } from "@/server/job-queue";
 
 const log = createLogger("meta-webhook");

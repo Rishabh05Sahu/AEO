@@ -1,7 +1,7 @@
-import { conflict, forbidden, isUuid, notFound, validationFailed } from "@acknowleg/core";
-import { withTenant } from "@acknowleg/db";
-import { enqueueJob, type JobQueue } from "@acknowleg/jobs";
-import { assertPermission, type TenantContext } from "@acknowleg/tenancy";
+import { conflict, forbidden, isUuid, notFound, validationFailed } from "@statwide/core";
+import { withTenant } from "@statwide/db";
+import { enqueueJob, type JobQueue } from "@statwide/jobs";
+import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";
 import { requireAdAccount } from "./account.service";

@@ -1,5 +1,5 @@
-import { listProjects } from "@acknowleg/domain/opportunities";
-import { can } from "@acknowleg/tenancy";
+import { listProjects } from "@statwide/domain/opportunities";
+import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { loadBrand } from "@/modules/brands/load-brand";
