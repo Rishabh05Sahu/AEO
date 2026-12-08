@@ -4,6 +4,8 @@ import { companyDetails } from "@/modules/marketing/company";
 import { LegalPage } from "@/modules/marketing/components";
 
 export const metadata: Metadata = { title: "Terms of service" };
+// Business details come from the server environment at request time (the image is built without it).
+export const dynamic = "force-dynamic";
 
 export default function TermsPage() {
   const c = companyDetails();
