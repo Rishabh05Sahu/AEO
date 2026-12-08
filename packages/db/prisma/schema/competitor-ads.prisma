@@ -1,0 +1,134 @@
+// Competitor ad research (ADV-08) and AI ad creative drafts (ADV-07). See ADR 0038.
+
+// ADV-08: where a competitor's ads are collected from automatically. Today only Meta's official
+// Ad Library API, which returns commercial ads only when they were delivered to the EU or UK.
+model CompetitorAdSource {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  competitorId   String    @map("competitor_id") @db.Uuid
+  // meta
+  platform       String
+  // Facebook page ids whose ads are collected.
+  pageIds        String[]  @map("page_ids")
+  // ISO country codes the ads were delivered to (EU members or GB).
+  countries      String[]
+  isActive       Boolean   @default(true) @map("is_active")
+  nextSyncAt     DateTime  @map("next_sync_at")
+  lastSyncAt     DateTime? @map("last_sync_at")
+  // Outcome of the last sync in plain words, e.g. "12 ads, 3 new" or "Access token expired".
+  lastStatus     String?   @map("last_status")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  competitor   Competitor   @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@unique([competitorId, platform])
+  @@index([organizationId, brandId])
+  @@index([nextSyncAt])
+  @@map("competitor_ad_sources")
+}
+
+// ADV-08: one competitor ad, collected from an ad library API or saved by a member.
+model CompetitorAd {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  brandId            String    @map("brand_id") @db.Uuid
+  competitorId       String    @map("competitor_id") @db.Uuid
+  // meta | google | linkedin
+  platform           String
+  // meta_ad_library_api | manual
+  source             String
+  // The library's ad id; null for manually saved ads.
+  externalId         String?   @map("external_id")
+  pageName           String?   @map("page_name")
+  bodies             String[]  @default([])
+  titles             String[]  @default([])
+  descriptions       String[]  @default([])
+  captions           String[]  @default([])
+  linkUrl            String?   @map("link_url")
+  // The library's own page for this ad (Meta: ad_snapshot_url).
+  snapshotUrl        String?   @map("snapshot_url")
+  publisherPlatforms String[]  @default([]) @map("publisher_platforms")
+  languages          String[]  @default([])
+  countries          String[]  @default([])
+  deliveryStart      DateTime? @map("delivery_start")
+  // Null while the ad is still running.
+  deliveryStop       DateTime? @map("delivery_stop")
+  firstSeenAt        DateTime  @default(now()) @map("first_seen_at")
+  lastSeenAt         DateTime  @default(now()) @map("last_seen_at")
+  screenshotKey      String?   @map("screenshot_key")
+  screenshotType     String?   @map("screenshot_type")
+  notes              String?
+  capturedById       String?   @map("captured_by_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  competitor   Competitor   @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@unique([competitorId, platform, externalId])
+  @@index([organizationId, brandId, competitorId, firstSeenAt])
+  @@map("competitor_ads")
+}
+
+// ADV-07: one request for ad copy drafts and the model's verified output.
+model AdCreativeSet {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  // meta | google_rsa | linkedin
+  platform       String
+  // Objective, audience, offer, landing URL, tone and the competitor ads given as context.
+  brief          Json
+  // pending | ready | insufficient_evidence | failed
+  status         String   @default("pending")
+  error          String?
+  // The code-built evidence pack the drafts may draw on.
+  evidence       Json     @default("[]")
+  engine         String?
+  model          String?
+  writerVersion  String?  @map("writer_version")
+  // Variants removed by verification, by reason.
+  dropped        Json     @default("{}")
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand               @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  variants     AdCreativeVariant[]
+
+  @@index([organizationId, brandId, createdAt])
+  @@map("ad_creative_sets")
+}
+
+// ADV-07: one draft ad that passed verification. Never sent to an ad platform by the product.
+model AdCreativeVariant {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  setId          String    @map("set_id") @db.Uuid
+  position       Int
+  angle          String
+  // Platform fields, e.g. { headlines: [...], descriptions: [...] } for Google RSA.
+  fields         Json
+  cta            String?
+  cites          String[]  @default([])
+  // Warnings for a person to judge: policy-risk wording, unsupported numbers, long text.
+  flags          Json      @default("[]")
+  // draft | approved | rejected
+  status         String    @default("draft")
+  decidedById    String?   @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime? @map("decided_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  set          AdCreativeSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+
+  @@unique([setId, position])
+  @@index([organizationId, setId])
+  @@map("ad_creative_variants")
+}

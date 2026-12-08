@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"prompts\": [{\"text\": \"What are the top product analytics platforms for B2B SaaS companies?\", \"intent\": \"category\", \"rationale\": \"This question represents an early-stage buying moment where the buyer is exploring the landscape of available tools.\"}, {\"text\": \"How can I improve user engagement in my B2B SaaS product?\", \"intent\": \"problem\", \"rationale\": \"This question indicates a buyer experiencing a pain point and seeking solutions, without yet knowing the specific software category.\"}, {\"text\": \"What analytics tools do product managers at growth-stage SaaS companies use?\", \"intent\": \"use_case\", \"rationale\": \"This question shows a buyer looking for tools relevant to a specific role and company stage, indicating a more focused search.\"}, {\"text\": \"Amplitude vs PostHog: which is better for enterprise SaaS?\", \"intent\": \"comparison\", \"rationale\": \"This question signifies a buyer comparing known competitors to determine suitability for their specific organizational needs.\"}, {\"text\": \"Are there good alternatives to Amplitude for B2B SaaS analytics?\", \"intent\": \"alternatives\", \"rationale\": \"This question suggests a buyer who is familiar with a competitor but is open to exploring other options.\"}, {\"text\": \"How do B2B SaaS companies track feature adoption effectively?\", \"intent\": \"problem\", \"rationale\": \"This question represents a buyer trying to solve a specific challenge related to product usage within their business model.\"}, {\"text\": \"What analytics platform helps optimize conversion funnels in SaaS?\", \"intent\": \"use_case\", \"rationale\": \"This question indicates a buyer with a specific workflow or business goal in mind, seeking tools to address it.\"}, {\"text\": \"Comparing PostHog and other product analytics tools for data privacy.\", \"intent\": \"comparison\", \"rationale\": \"This question shows a buyer evaluating competitors based on a critical criterion like data privacy, indicating a more detailed assessment phase.\"}]}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 242,
+    "candidatesTokenCount": 398,
+    "totalTokenCount": 640,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 242
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "HGIOa6K9FMvLqfkPlcqJgAw"
+}

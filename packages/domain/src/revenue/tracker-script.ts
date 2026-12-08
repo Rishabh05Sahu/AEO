@@ -1,0 +1,208 @@
+/**
+ * REV-01 first-party tracking script, served by the app at /t.js. Installed with:
+ *   <script async src="https://APP/t.js" data-key="agp_pk_…"></script>
+ * - A random visitor id lives in localStorage; no cookies, no fingerprinting.
+ * - Browsers sending Global Privacy Control or Do Not Track are not tracked (no pageviews, no id).
+ * - agp.identify(email) links the visitor to a CRM lead (the server keeps only a salted hash);
+ *   agp.track(name) records a conversion. Single-page navigation is followed via history.
+ * - LEAD-01: forms marked data-lead-form send their submission as a lead (the form still submits
+ *   normally); agp.lead({...}) does the same for custom forms. A lead is something the visitor
+ *   chose to send, so it is captured under Do Not Track too, but without the visitor id (no visit
+ *   history is linked). Password, payment, id-number and token fields are never read.
+ * - LEAD-05: with data-assistant on the script tag, a chat widget appears when the brand enabled
+ *   the website assistant. Replies are rendered as text (never HTML) inside a shadow root.
+ */
+export function trackerScript(endpoint: string, leadEndpoint?: string): string {
+  const leads = leadEndpoint ?? endpoint.replace(/\/api\/t$/, "/api/leads");
+  const assistant = endpoint.replace(/\/api\/t$/, "/api/assistant");
+  return `(function () {
+  var script = document.currentScript;
+  var key = script && script.getAttribute("data-key");
+  if (!key) return;
+  var endpoint = ${JSON.stringify(endpoint)};
+  var leadEndpoint = ${JSON.stringify(leads)};
+  var assistantEndpoint = ${JSON.stringify(assistant)};
+  var tracking = !(navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1");
+  var id = null;
+  var fresh = function () {
+    return (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g, "");
+  };
+  if (tracking) {
+    try {
+      id = localStorage.getItem("agp_aid");
+      if (!id) { id = fresh(); localStorage.setItem("agp_aid", id); }
+    } catch (e) { id = fresh(); }
+  }
+  function post(url, data) {
+    var body = JSON.stringify(data);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }))) return;
+    } catch (e) {}
+    try { fetch(url, { method: "POST", body: body, keepalive: true, headers: { "content-type": "text/plain" } }).catch(function () {}); } catch (e) {}
+  }
+  function send(type, extra) {
+    if (!tracking) return;
+    var event = { k: key, a: id, t: type, u: location.href, r: document.referrer || null };
+    for (var name in extra) event[name] = extra[name];
+    post(endpoint, event);
+  }
+
+  var SKIP = /pass(word)?|pwd|secret|token|csrf|xsrf|captcha|card|cvv|cvc|iban|account.?number|routing|ssn|aadhaar|pan.?(no|number|card)|passport/i;
+  function lead(data) {
+    if (!data || typeof data.email !== "string" || data.email.indexOf("@") < 1) return;
+    var payload = { k: key, u: location.href };
+    if (id) payload.a = id;
+    ["email", "name", "phone", "company", "message", "hp"].forEach(function (f) {
+      if (data[f] != null && data[f] !== "") payload[f] = String(data[f]).slice(0, f === "message" ? 5000 : 254);
+    });
+    if (data.form) payload.f = String(data.form).slice(0, 100);
+    if (data.fields && typeof data.fields === "object") {
+      var extra = {}, count = 0;
+      for (var n in data.fields) {
+        if (count >= 20 || SKIP.test(n)) continue;
+        extra[n] = String(data.fields[n]).slice(0, 500);
+        count++;
+      }
+      payload.fields = extra;
+    }
+    post(leadEndpoint, payload);
+  }
+  function fromForm(form) {
+    var out = { form: form.getAttribute("data-lead-form") || form.id || form.getAttribute("name") || null, fields: {} };
+    var first = "", last = "";
+    for (var i = 0; i < form.elements.length; i++) {
+      var el = form.elements[i];
+      var name = el.name || el.id;
+      var type = (el.type || "").toLowerCase();
+      if (!name || el.disabled) continue;
+      if (name === "agp_hp") { out.hp = el.value; continue; }
+      if (/^(password|file|submit|button|reset|image|hidden)$/.test(type) || SKIP.test(name) || SKIP.test(el.autocomplete || "")) continue;
+      if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      var value = (el.value || "").trim();
+      if (!value) continue;
+      var lower = name.toLowerCase();
+      if (!out.email && (type === "email" || /e-?mail/.test(lower))) out.email = value;
+      else if (!out.phone && (type === "tel" || /phone|mobile|tel/.test(lower))) out.phone = value;
+      else if (/first.?name|fname|given/.test(lower)) first = value;
+      else if (/last.?name|lname|surname|family/.test(lower)) last = value;
+      else if (!out.name && /(^|[^a-z])(full.?)?name$|your.?name/.test(lower)) out.name = value;
+      else if (!out.company && /company|organi[sz]ation|business|employer/.test(lower)) out.company = value;
+      else if (!out.message && (el.tagName === "TEXTAREA" || /message|comment|enquiry|inquiry|question|details/.test(lower))) out.message = value;
+      else out.fields[name] = value;
+    }
+    if (!out.name && (first || last)) out.name = (first + " " + last).trim();
+    return out;
+  }
+  function trap(form) {
+    if (form.querySelector("input[name=agp_hp]")) return;
+    var input = document.createElement("input");
+    input.type = "text"; input.name = "agp_hp"; input.tabIndex = -1; input.autocomplete = "off";
+    input.setAttribute("aria-hidden", "true");
+    input.style.cssText = "position:absolute;left:-10000px;width:1px;height:1px;opacity:0";
+    form.appendChild(input);
+  }
+  function armForms() {
+    var forms = document.querySelectorAll("form[data-lead-form]");
+    for (var i = 0; i < forms.length; i++) trap(forms[i]);
+  }
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (form && form.hasAttribute && form.hasAttribute("data-lead-form")) lead(fromForm(form));
+  }, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", armForms); else armForms();
+
+  var current;
+  function page() {
+    if (location.href === current) return;
+    var referrer = current || document.referrer || null;
+    current = location.href;
+    send("pageview", { r: referrer });
+    armForms();
+  }
+  if (tracking) {
+    ["pushState", "replaceState"].forEach(function (method) {
+      var original = history[method];
+      history[method] = function () {
+        var result = original.apply(this, arguments);
+        setTimeout(page, 0);
+        return result;
+      };
+    });
+    window.addEventListener("popstate", page);
+  }
+  function chat(cfg) {
+    var host = document.createElement("div");
+    host.setAttribute("data-acknowleg-assistant", "");
+    document.body.appendChild(host);
+    var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
+    root.innerHTML =
+      "<style>" +
+      ".b{position:fixed;right:20px;bottom:20px;z-index:2147483000;border:0;border-radius:24px;padding:12px 18px;background:#111;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}" +
+      ".p{position:fixed;right:20px;bottom:76px;z-index:2147483000;width:min(360px,calc(100vw - 40px));max-height:70vh;display:flex;flex-direction:column;background:#fff;color:#111;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15);font:14px/1.45 system-ui,sans-serif}" +
+      ".p[hidden],.l[hidden]{display:none}.h{padding:12px 14px;font-weight:600;border-bottom:1px solid #eee}.m{flex:1;overflow:auto;padding:12px 14px}" +
+      ".m div{margin:0 0 10px;padding:8px 10px;border-radius:8px;white-space:pre-wrap}.v{background:#f1f1f1;margin-left:30px!important}.a{background:#eef4ff;margin-right:30px!important}" +
+      "form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}input{flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;font:inherit}" +
+      "form button{border:0;border-radius:6px;padding:8px 12px;background:#111;color:#fff;font:inherit;cursor:pointer}.n{font-size:11px;color:#666;padding:0 14px 8px}" +
+      "</style>" +
+      "<button class='b' type='button'>Chat</button>" +
+      "<div class='p' role='dialog' hidden><div class='h'></div><div class='m' aria-live='polite'></div>" +
+      "<form class='l' hidden><input type='email' required aria-label='Your email' placeholder='Your email'><button>Send</button></form>" +
+      "<form class='f'><input required maxlength='500' aria-label='Your question' placeholder='Ask a question'><button>Send</button></form>" +
+      "<div class='n'>AI assistant. Answers come from the company's published information.</div></div>";
+    var q = function (sel) { return root.querySelector(sel); };
+    var panel = q(".p"), log = q(".m"), ask = q(".f"), leave = q(".l"), conversation = null, last = "";
+    q(".h").textContent = cfg.brandName;
+    panel.setAttribute("aria-label", "Chat with " + cfg.brandName);
+    function add(kind, text) {
+      var row = document.createElement("div");
+      row.className = kind;
+      row.textContent = text;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+    add("a", cfg.greeting);
+    q(".b").addEventListener("click", function () { panel.hidden = !panel.hidden; if (!panel.hidden) ask.querySelector("input").focus(); });
+    ask.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var input = ask.querySelector("input"), text = input.value.trim();
+      if (!text) return;
+      input.value = ""; last = text; add("v", text);
+      var body = { k: key, u: location.href, q: text };
+      if (id) body.a = id;
+      if (conversation) body.c = conversation;
+      fetch(assistantEndpoint, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "text/plain" } })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok) { add("a", "Sorry, I can't answer right now. Leave your email and the team will reply."); leave.hidden = false; return; }
+          conversation = res.j.conversationId;
+          add("a", res.j.reply);
+          if (res.j.offerContact) leave.hidden = false;
+        })
+        .catch(function () { add("a", "Sorry, something went wrong."); });
+    });
+    leave.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var email = leave.querySelector("input").value.trim();
+      lead({ email: email, form: "AI assistant", message: last, fields: conversation ? { assistant_conversation: conversation } : {} });
+      leave.hidden = true;
+      add("a", "Thanks! The team will get back to you at " + email + ".");
+    });
+  }
+  function assistantWidget() {
+    if (!script.hasAttribute("data-assistant") || !window.fetch) return;
+    fetch(assistantEndpoint + "?k=" + encodeURIComponent(key) + "&u=" + encodeURIComponent(location.href))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) { if (cfg && cfg.enabled) chat(cfg); })
+      .catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", assistantWidget); else assistantWidget();
+
+  window.agp = {
+    identify: function (email) { if (typeof email === "string" && email.indexOf("@") > 0) send("identify", { e: email }); },
+    track: function (name) { send("conversion", { n: String(name || "conversion").slice(0, 100) }); },
+    lead: lead
+  };
+  page();
+})();
+`;
+}

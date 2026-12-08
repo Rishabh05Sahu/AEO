@@ -1,0 +1,18 @@
+import { z } from "zod";
+
+export const countrySchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z]{2}$/, "Use a two-letter country code, e.g. US");
+
+export const createPromptSchema = z.object({
+  text: z.string().trim().min(5, "Prompt is too short").max(500),
+  country: countrySchema.optional().default("US"),
+});
+
+export const updatePromptSchema = z.object({
+  text: createPromptSchema.shape.text.optional(),
+  country: countrySchema.optional(),
+  isActive: z.boolean().optional(),
+});

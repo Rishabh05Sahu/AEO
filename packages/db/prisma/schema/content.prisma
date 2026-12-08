@@ -1,0 +1,188 @@
+// Content Studio: briefs and drafts with versions, reviews, CMS connections and publications.
+
+enum ContentType {
+  article
+  faq
+  comparison
+  landing
+
+  @@map("content_type")
+}
+
+enum ContentStatus {
+  draft
+  in_review
+  approved
+
+  @@map("content_status")
+}
+
+enum ContentOrigin {
+  generated
+  edited
+  restored
+
+  @@map("content_origin")
+}
+
+enum ReviewStatus {
+  pending
+  approved
+  changes_requested
+  cancelled
+
+  @@map("review_status")
+}
+
+enum PublishMode {
+  draft
+  publish
+  schedule
+
+  @@map("publish_mode")
+}
+
+// CNT-07: a brief (type, audience, target prompts, outline) and the draft written from it.
+model ContentDocument {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  organizationId    String        @map("organization_id") @db.Uuid
+  brandId           String        @map("brand_id") @db.Uuid
+  competitorId      String?       @map("competitor_id") @db.Uuid
+  type              ContentType
+  title             String
+  status            ContentStatus @default(draft)
+  // { audience, promptIds, questions, outline }.
+  brief             Json
+  // The evidence pack the last draft was written from: [{ id, text, link }].
+  evidence          Json          @default("[]")
+  // The version an approver approved; only it can be published.
+  approvedVersionId String?       @map("approved_version_id") @db.Uuid
+  // queued | running | failed | null (idle).
+  generationStatus  String?       @map("generation_status")
+  generationError   String?       @map("generation_error")
+  createdById       String?       @map("created_by_id") @db.Uuid
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand                @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  competitor   Competitor?          @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+  versions     ContentVersion[]
+  reviews      ContentReview[]
+  publications ContentPublication[]
+
+  @@index([organizationId, brandId, updatedAt])
+  @@map("content_documents")
+}
+
+// CNT-36: every saved state of a draft; versions are never edited.
+model ContentVersion {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  organizationId  String        @map("organization_id") @db.Uuid
+  documentId      String        @map("document_id") @db.Uuid
+  number          Int
+  body            String
+  metaDescription String        @default("") @map("meta_description")
+  origin          ContentOrigin
+  // Statements whose numbers no evidence supports: [{ excerpt, numbers }].
+  flags           Json          @default("[]")
+  // Rule-based optimization checks: { version, score, checks: [...] }.
+  score           Json
+  engine          String?
+  model           String?
+  writerVersion   String?       @map("writer_version")
+  createdById     String?       @map("created_by_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     ContentDocument      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  reviews      ContentReview[]
+  publications ContentPublication[]
+
+  @@unique([documentId, number])
+  @@index([organizationId])
+  @@map("content_versions")
+}
+
+// CNT-40: a request to approve one version, and the decision.
+model ContentReview {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  documentId     String       @map("document_id") @db.Uuid
+  versionId      String       @map("version_id") @db.Uuid
+  status         ReviewStatus @default(pending)
+  requestedById  String?      @map("requested_by_id") @db.Uuid
+  decidedById    String?      @map("decided_by_id") @db.Uuid
+  comment        String?
+  createdAt      DateTime     @default(now()) @map("created_at")
+  decidedAt      DateTime?    @map("decided_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     ContentDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version      ContentVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, documentId, createdAt])
+  @@map("content_reviews")
+}
+
+// A WordPress site the brand publishes to. The application password is stored encrypted.
+model CmsConnection {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  kind           String    @default("wordpress")
+  siteUrl        String    @map("site_url")
+  username       String
+  // AES-256-GCM, bound to the organization; null once disconnected.
+  secret         String?
+  // Per-kind settings, e.g. Shopify { blogId, blogHandle, shopName, primaryDomain, scopes }.
+  config         Json      @default("{}")
+  // unverified | verifying | ok | failed | disconnected
+  status         String    @default("unverified")
+  statusMessage  String?   @map("status_message")
+  verifiedAt     DateTime? @map("verified_at")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand                @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  publications ContentPublication[]
+  products     CatalogProduct[]
+
+  @@index([organizationId, brandId])
+  @@map("cms_connections")
+}
+
+// CNT-41..: one request to publish one approved version to one connection, and its result.
+model ContentPublication {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  organizationId String      @map("organization_id") @db.Uuid
+  documentId     String      @map("document_id") @db.Uuid
+  versionId      String      @map("version_id") @db.Uuid
+  connectionId   String      @map("connection_id") @db.Uuid
+  mode           PublishMode
+  scheduledFor   DateTime?   @map("scheduled_for")
+  // queued | running | succeeded | failed
+  status         String      @default("queued")
+  remotePostId   Int?        @map("remote_post_id")
+  // The post's id on the CMS as text (WordPress numbers, Shopify gid:// ids).
+  remoteRef      String?     @map("remote_ref")
+  remoteUrl      String?     @map("remote_url")
+  remoteStatus   String?     @map("remote_status")
+  // created | updated: whether this publication created the remote post or updated it.
+  action         String?
+  errorMessage   String?     @map("error_message")
+  requestedById  String?     @map("requested_by_id") @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at")
+  completedAt    DateTime?   @map("completed_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  document     ContentDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version      ContentVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  connection   CmsConnection   @relation(fields: [connectionId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, documentId, createdAt])
+  @@index([connectionId, documentId])
+  @@map("content_publications")
+}

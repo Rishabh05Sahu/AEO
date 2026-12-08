@@ -1,0 +1,15 @@
+node_modules
+.turbo
+.next
+dist
+coverage
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+packages/db/src/generated
+.storage
+test-results
+playwright-report
+.env.local-docker
+.playwright

@@ -1,0 +1,90 @@
+// Public API (Module L, Phase 14): organization-scoped API keys.
+
+// API-01: a key acts as the member who created it, limited to its scopes. Only a hash is stored.
+model ApiKey {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  name           String
+  // sha256 of the full key; the key itself is shown once.
+  keyHash        String    @unique @map("key_hash")
+  // First characters, to recognise a key in lists ("agp_live_AbC1…").
+  prefix         String
+  scopes         String[]
+  createdById    String    @map("created_by_id") @db.Uuid
+  lastUsedAt     DateTime? @map("last_used_at")
+  expiresAt      DateTime? @map("expires_at")
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@map("api_keys")
+}
+
+// API-04: an HTTPS endpoint that receives signed events. The signing secret is stored encrypted.
+model WebhookEndpoint {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  url            String
+  description    String   @default("")
+  // Event types to send (see WEBHOOK_EVENTS).
+  events         String[]
+  // Encrypted signing secret ("whsec_…"), per organization.
+  secret         String
+  active         Boolean  @default(true)
+  // Consecutive failed attempts; the endpoint is switched off at the limit.
+  failureCount   Int      @default(0) @map("failure_count")
+  disabledReason String?  @map("disabled_reason")
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deliveries   WebhookDelivery[]
+
+  @@index([organizationId])
+  @@map("webhook_endpoints")
+}
+
+// One event for one endpoint (transactional outbox): written with the event, sent by the worker.
+model WebhookDelivery {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  endpointId     String    @map("endpoint_id") @db.Uuid
+  // Stable across retries; receivers deduplicate on it.
+  eventId        String    @map("event_id") @db.Uuid
+  eventType      String    @map("event_type")
+  payload        Json
+  // pending | succeeded | failed
+  status         String    @default("pending")
+  attempts       Int       @default(0)
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at")
+  lastStatusCode Int?      @map("last_status_code")
+  lastError      String?   @map("last_error")
+  deliveredAt    DateTime? @map("delivered_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  endpoint     WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([organizationId, endpointId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+// API-05: a replayable response for an Idempotency-Key (24 hours).
+model IdempotencyRecord {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  // sha256 of method, path and body: the same key with a different request is a conflict.
+  requestHash    String   @map("request_hash")
+  status         Int
+  body           Json
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@map("idempotency_records")
+}

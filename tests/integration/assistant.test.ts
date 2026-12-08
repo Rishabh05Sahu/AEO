@@ -1,0 +1,138 @@
+import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@acknowleg/db/testing";
+import {
+  FixtureSalesAssistant,
+  setSalesAssistantOverride,
+  type SalesAssistantRequest,
+} from "@acknowleg/answer-engines";
+import {
+  askAssistant,
+  getAssistantConfig,
+  getAssistantOverview,
+  updateAssistantSettings,
+} from "@acknowleg/domain/assistant";
+import { createBrand } from "@acknowleg/domain/brands";
+import { setEmailTransportOverride } from "@acknowleg/domain/email";
+import { recordLead } from "@acknowleg/domain/leads";
+import { createTrackingSite } from "@acknowleg/domain/revenue";
+import { resolveTenantById } from "@acknowleg/tenancy";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createTenant, type TenantFixture } from "../setup/fixtures";
+
+const ORIGIN = "https://www.acme.com";
+let org: TenantFixture;
+let brandId: string;
+let key: string;
+let requests: SalesAssistantRequest[];
+let next: { reply: string; cites: string[]; offerContact: boolean };
+
+const ask = (q: string, c?: string, origin: string | null = ORIGIN) =>
+  askAssistant({ k: key, a: "visitor-chat-0001", u: `${ORIGIN}/pricing`, q, ...(c ? { c } : {}) }, { origin });
+
+beforeEach(async () => {
+  await resetDatabase();
+  requests = [];
+  next = { reply: "Acme exports to CSV.", cites: ["C1"], offerContact: false };
+  setSalesAssistantOverride(
+    new FixtureSalesAssistant((request) => {
+      requests.push(request);
+      return next;
+    }),
+  );
+  setEmailTransportOverride(() => Promise.resolve());
+  org = await createTenant("Assistant Org");
+  brandId = (await createBrand(org.ctx, { name: "Acme", domain: "acme.com" })).id;
+  key = (await createTrackingSite(org.ctx, brandId, { allowedHosts: "acme.com" })).publicKey;
+  await getOwnerDb().brandClaim.createMany({
+    data: [
+      { organizationId: org.organizationId, brandId, type: "feature", text: "Exports reports to CSV" },
+      { organizationId: org.organizationId, brandId, type: "pricing", text: "The Team plan costs $49 per month" },
+    ],
+  });
+});
+afterEach(() => {
+  setSalesAssistantOverride(undefined);
+  setEmailTransportOverride(undefined);
+});
+
+describe("website assistant (LEAD-05)", () => {
+  it("is off until an admin enables it, and only admins can", async () => {
+    expect(await getAssistantConfig({ k: key, u: `${ORIGIN}/` }, ORIGIN)).toMatchObject({ enabled: false });
+    await expect(ask("Hi")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const m = await seedUser("Member");
+    await seedMembership(org.organizationId, m.id, "member");
+    const member = await resolveTenantById(m.id, org.organizationId);
+    await expect(updateAssistantSettings(member, brandId, { enabled: true })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true, greeting: "Hello from {brand}" });
+    expect(await getAssistantConfig({ k: key, u: `${ORIGIN}/` }, ORIGIN)).toEqual({
+      enabled: true,
+      brandName: "Acme",
+      greeting: "Hello from Acme",
+    });
+    await expect(getAssistantConfig({ k: key, u: "https://evil.test/" }, null)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+  });
+
+  it("answers from verified facts, keeps history server-side and meters each reply", async () => {
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true });
+    const first = await ask("Can I export data?");
+    expect(first).toMatchObject({ reply: "Acme exports to CSV.", offerContact: false });
+    expect(requests[0]?.evidence.map((e) => e.id)).toEqual(["C1", "C2"]);
+
+    next = { reply: "The Team plan costs $49 per month.", cites: ["C2"], offerContact: false };
+    await ask("Price?", first.conversationId);
+    // The history the model sees comes from the database, not the browser.
+    expect(requests[1]?.history).toEqual([
+      { role: "visitor", text: "Can I export data?" },
+      { role: "assistant", text: "Acme exports to CSV." },
+    ]);
+    expect(await getOwnerDb().usageEvent.count({ where: { meter: "answer_engine.call" } })).toBe(2);
+
+    // Another site's conversation id is not continued; a new conversation starts.
+    const other = await ask("Hi", "00000000-0000-7000-8000-000000000999");
+    expect(other.conversationId).not.toBe(first.conversationId);
+  });
+
+  it("blocks invented numbers and links, and falls back without budget", async () => {
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true });
+    next = { reply: "We guarantee 99% uptime, see https://evil.test", cites: ["C9"], offerContact: false };
+    const invented = await ask("Uptime?");
+    expect(invented).toMatchObject({ offerContact: true });
+    expect(invented.reply).toMatch(/don't have verified information/);
+
+    next = { reply: "Yes, see www.evil.test for CSV export.", cites: ["C1", "C7"], offerContact: false };
+    expect((await ask("CSV?")).reply).toBe("Yes, see for CSV export.");
+
+    await getOwnerDb().entitlement.create({
+      data: { organizationId: org.organizationId, key: "answer_engine.calls.monthly", limitValue: 2 },
+    });
+    const calls = requests.length;
+    const blocked = await ask("Anything else?");
+    expect(blocked.offerContact).toBe(true);
+    expect(requests).toHaveLength(calls); // the model was not called
+  });
+
+  it("links a lead left in the chat to its conversation, and stays inside the organization", async () => {
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true });
+    next = { reply: "The team can help with a demo.", cites: [], offerContact: true };
+    const chat = await ask("Can I get a demo?");
+    await recordLead(
+      {
+        k: key,
+        u: `${ORIGIN}/pricing`,
+        email: "chat@buyer.test",
+        f: "AI assistant",
+        fields: { assistant_conversation: chat.conversationId },
+      },
+      { origin: ORIGIN },
+    );
+    const overview = await getAssistantOverview(org.ctx, brandId);
+    expect(overview.evidenceCount).toBe(2);
+    expect(overview.conversations[0]).toMatchObject({ messageCount: 2, lead: { email: "chat@buyer.test" } });
+
+    const other = await createTenant("Other Org");
+    await expect(getAssistantOverview(other.ctx, brandId)).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});

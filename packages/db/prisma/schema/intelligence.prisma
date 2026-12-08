@@ -1,0 +1,343 @@
+// AI visibility intelligence (Module A/B). Provider payloads live in object storage;
+// these tables hold normalized, queryable data. See ADR 0009.
+
+// How an answer was collected. Never present an API answer as a consumer-app answer.
+enum CollectionMethod {
+  api_model
+  api_search_grounded
+  licensed_panel
+  customer_supplied
+  browser_capture
+  fixture
+
+  @@map("collection_method")
+}
+
+enum PromptRunStatus {
+  queued
+  running
+  succeeded
+  failed
+
+  @@map("prompt_run_status")
+}
+
+model Prompt {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  text           String
+  // ISO 3166-1 alpha-2 country used as the approximate user location.
+  country        String   @default("US")
+  isActive       Boolean  @default(true) @map("is_active")
+  topicId        String?  @map("topic_id") @db.Uuid
+  // A person chose this prompt's topic (or "no topic"); automatic grouping leaves it alone.
+  topicPinned    Boolean  @default(false) @map("topic_pinned")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand              @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  topic        PromptTopic?       @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  embedding    PromptEmbedding?
+  runs         PromptRun[]
+  suggestions  PromptSuggestion[]
+
+  @@unique([brandId, text, country])
+  @@index([organizationId])
+  @@index([topicId])
+  @@map("prompts")
+}
+
+enum TopicNameSource {
+  // Generated from words the prompts share; regenerated when the topic is regrouped.
+  auto
+  // Set by a person; kept through regrouping.
+  user
+
+  @@map("topic_name_source")
+}
+
+// A group of similar prompts for one brand, from embedding similarity plus human edits.
+model PromptTopic {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  brandId        String          @map("brand_id") @db.Uuid
+  name           String
+  nameSource     TopicNameSource @default(auto) @map("name_source")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  prompts      Prompt[]
+
+  @@index([organizationId, brandId])
+  @@map("prompt_topics")
+}
+
+// Cached embedding of a prompt's text; recomputed when the text hash or model changes.
+model PromptEmbedding {
+  promptId       String   @id @map("prompt_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  model          String
+  dimensions     Int
+  textHash       String   @map("text_hash")
+  vector         Float[]
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  prompt       Prompt       @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("prompt_embeddings")
+}
+
+enum PromptSuggestionStatus {
+  pending
+  accepted
+  dismissed
+}
+
+// A prompt proposed by an AI model for human review. Not search-volume or demand data:
+// it records which model suggested it so the provenance is never lost.
+model PromptSuggestion {
+  id             String                 @id @default(uuid(7)) @db.Uuid
+  organizationId String                 @map("organization_id") @db.Uuid
+  brandId        String                 @map("brand_id") @db.Uuid
+  jobRunId       String                 @map("job_run_id") @db.Uuid
+  text           String
+  country        String
+  intent         String
+  rationale      String
+  engine         String
+  model          String
+  status         PromptSuggestionStatus @default(pending)
+  // Set when accepted: the prompt that was created from this suggestion.
+  promptId       String?                @map("prompt_id") @db.Uuid
+  decidedById    String?                @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime?              @map("decided_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  prompt       Prompt?      @relation(fields: [promptId], references: [id], onDelete: SetNull)
+
+  // A dismissed suggestion is never proposed again for the same brand and country.
+  @@unique([brandId, country, text])
+  @@index([organizationId, brandId, status])
+  @@map("prompt_suggestions")
+}
+
+// One execution of a prompt against one answer engine.
+model PromptRun {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  brandId        String          @map("brand_id") @db.Uuid
+  promptId       String          @map("prompt_id") @db.Uuid
+  engine         String
+  status         PromptRunStatus @default(queued)
+  errorMessage   String?         @map("error_message")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  finishedAt     DateTime?       @map("finished_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  prompt       Prompt          @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot?
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([promptId, createdAt(sort: Desc)])
+  @@map("prompt_runs")
+}
+
+// The answer an engine returned for a run, with provenance. Raw payload is in storage.
+model AnswerSnapshot {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  organizationId     String           @map("organization_id") @db.Uuid
+  brandId            String           @map("brand_id") @db.Uuid
+  promptRunId        String           @unique @map("prompt_run_id") @db.Uuid
+  engine             String
+  model              String
+  collectionMethod   CollectionMethod @map("collection_method")
+  country            String
+  answerText         String           @map("answer_text")
+  searchQueries      String[]         @default([]) @map("search_queries")
+  providerResponseId String?          @map("provider_response_id")
+  rawStorageKey      String           @map("raw_storage_key")
+  collectedAt        DateTime         @map("collected_at")
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand           Brand             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  promptRun       PromptRun         @relation(fields: [promptRunId], references: [id], onDelete: Cascade)
+  mentions        BrandMention[]
+  citations       Citation[]
+  sentiments      AnswerSentiment[]
+  entityScan      AnswerEntityScan?
+  claimCheck      ClaimCheck?
+  change          AnswerChange?     @relation("ChangeCurrent")
+  laterChanges    AnswerChange[]    @relation("ChangePrevious")
+  productMentions ProductMention[]
+
+  @@index([brandId, collectedAt(sort: Desc)])
+  @@index([organizationId])
+  @@map("answer_snapshots")
+}
+
+// A tracked entity (the brand itself or a competitor) found in an answer.
+model BrandMention {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  snapshotId     String  @map("snapshot_id") @db.Uuid
+  // null competitorId = the snapshot's own brand.
+  competitorId   String? @map("competitor_id") @db.Uuid
+  entityName     String  @map("entity_name")
+  // 1-based order of first appearance among tracked entities in this answer.
+  position       Int
+  firstOffset    Int     @map("first_offset")
+  occurrences    Int
+  matchedText    String  @map("matched_text")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  competitor   Competitor?    @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@index([snapshotId])
+  @@index([organizationId])
+  @@map("brand_mentions")
+}
+
+enum CitationOwner {
+  brand
+  competitor
+  other
+
+  @@map("citation_owner")
+}
+
+model Citation {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  snapshotId     String        @map("snapshot_id") @db.Uuid
+  url            String
+  domain         String
+  title          String?
+  // true = cited inline in the answer text; false = consulted source only.
+  inline         Boolean
+  position       Int
+  owner          CitationOwner
+  competitorId   String?       @map("competitor_id") @db.Uuid
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  competitor   Competitor?    @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+
+  @@index([snapshotId])
+  @@index([organizationId, domain])
+  @@map("citations")
+}
+
+enum MonitoringFrequency {
+  daily
+  weekly
+
+  @@map("monitoring_frequency")
+}
+
+// Automatic monitoring for one brand. Readable by the scheduler context (timing only, no content).
+model MonitoringSchedule {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  brandId        String              @unique @map("brand_id") @db.Uuid
+  frequency      MonitoringFrequency
+  isEnabled      Boolean             @default(true) @map("is_enabled")
+  nextRunAt      DateTime            @map("next_run_at")
+  lastRunAt      DateTime?           @map("last_run_at")
+  lastResult     String?             @map("last_result")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([isEnabled, nextRunAt])
+  @@map("monitoring_schedules")
+}
+
+enum AnswerChangeKind {
+  brand_lost
+  brand_gained
+  position_changed
+  competitors_changed
+  sources_changed
+
+  @@map("answer_change_kind")
+}
+
+// What changed between an answer and the previous answer to the same prompt from the same engine.
+// Only structured, explainable changes are recorded (answer wording always varies).
+model AnswerChange {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  organizationId      String           @map("organization_id") @db.Uuid
+  brandId             String           @map("brand_id") @db.Uuid
+  promptId            String           @map("prompt_id") @db.Uuid
+  engine              String
+  snapshotId          String           @unique @map("snapshot_id") @db.Uuid
+  previousSnapshotId  String           @map("previous_snapshot_id") @db.Uuid
+  kind                AnswerChangeKind
+  brandPositionBefore Int?             @map("brand_position_before")
+  brandPositionAfter  Int?             @map("brand_position_after")
+  competitorsAdded    String[]         @default([]) @map("competitors_added")
+  competitorsRemoved  String[]         @default([]) @map("competitors_removed")
+  domainsAdded        String[]         @default([]) @map("domains_added")
+  domainsRemoved      String[]         @default([]) @map("domains_removed")
+  createdAt           DateTime         @default(now()) @map("created_at")
+
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand            Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  snapshot         AnswerSnapshot @relation("ChangeCurrent", fields: [snapshotId], references: [id], onDelete: Cascade)
+  previousSnapshot AnswerSnapshot @relation("ChangePrevious", fields: [previousSnapshotId], references: [id], onDelete: Cascade)
+
+  @@index([brandId, createdAt(sort: Desc)])
+  @@index([organizationId])
+  @@map("answer_changes")
+}
+
+enum SentimentLabel {
+  positive
+  neutral
+  negative
+  mixed
+
+  @@map("sentiment_label")
+}
+
+// How one answer portrays one mentioned company. Model-estimated; the excerpt and descriptors
+// are verified to appear verbatim in the stored answer text.
+model AnswerSentiment {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  organizationId    String         @map("organization_id") @db.Uuid
+  brandId           String         @map("brand_id") @db.Uuid
+  snapshotId        String         @map("snapshot_id") @db.Uuid
+  // null = the snapshot's own brand.
+  competitorId      String?        @map("competitor_id") @db.Uuid
+  // "brand" or the competitor id; makes (snapshot, entity) unique despite the nullable column.
+  entityKey         String         @map("entity_key")
+  entityName        String         @map("entity_name")
+  label             SentimentLabel
+  descriptors       String[]       @default([])
+  excerpt           String
+  engine            String
+  model             String
+  classifierVersion String         @map("classifier_version")
+  createdAt         DateTime       @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  competitor   Competitor?    @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, entityKey])
+  @@index([organizationId, brandId, createdAt])
+  @@map("answer_sentiments")
+}

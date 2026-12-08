@@ -1,0 +1,60 @@
+{
+  "name": "@acknowleg/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./organizations": "./src/organizations/index.ts",
+    "./members": "./src/members/index.ts",
+    "./brands": "./src/brands/index.ts",
+    "./audit": "./src/audit/index.ts",
+    "./crawler-access": "./src/crawler-access/index.ts",
+    "./jobs": "./src/jobs.ts",
+    "./competitors": "./src/competitors/index.ts",
+    "./prompts": "./src/prompts/index.ts",
+    "./visibility": "./src/visibility/index.ts",
+    "./usage": "./src/usage/index.ts",
+    "./invitations": "./src/invitations/index.ts",
+    "./notifications": "./src/notifications/index.ts",
+    "./website": "./src/website/index.ts",
+    "./crawler-analytics": "./src/crawler-analytics/index.ts",
+    "./factcheck": "./src/factcheck/index.ts",
+    "./content": "./src/content/index.ts",
+    "./opportunities": "./src/opportunities/index.ts",
+    "./analyst": "./src/analyst/index.ts",
+    "./workflows": "./src/workflows/index.ts",
+    "./sheets": "./src/sheets/index.ts",
+    "./skills": "./src/skills/index.ts",
+    "./ads": "./src/ads/index.ts",
+    "./revenue": "./src/revenue/index.ts",
+    "./shopping": "./src/shopping/index.ts",
+    "./api-keys": "./src/api-keys/index.ts",
+    "./mcp": "./src/mcp/index.ts",
+    "./webhooks": "./src/webhooks/index.ts",
+    "./billing": "./src/billing/index.ts",
+    "./email": "./src/email/index.ts",
+    "./leads": "./src/leads/index.ts",
+    "./results": "./src/results/index.ts",
+    "./assistant": "./src/assistant/index.ts",
+    "./meta": "./src/meta/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acknowleg/answer-engines": "workspace:*",
+    "@acknowleg/core": "workspace:*",
+    "@acknowleg/db": "workspace:*",
+    "@acknowleg/http": "workspace:*",
+    "@acknowleg/jobs": "workspace:*",
+    "@acknowleg/storage": "workspace:*",
+    "@acknowleg/tenancy": "workspace:*",
+    "nodemailer": "^7.0.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2"
+  }
+}

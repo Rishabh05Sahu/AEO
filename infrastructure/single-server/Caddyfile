@@ -1,0 +1,12 @@
+# Caddy obtains and renews the Let's Encrypt certificate for APP_DOMAIN automatically.
+# Caddy ignores X-Forwarded-For from untrusted clients and sets it to the real peer address.
+{$APP_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy web:3100
+}

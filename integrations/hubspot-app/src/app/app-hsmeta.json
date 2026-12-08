@@ -1,0 +1,27 @@
+{
+  "uid": "agp_crm_sync_app",
+  "type": "app",
+  "config": {
+    "description": "Reads contacts and deals so Acknowleg can attribute pipeline and revenue to AI-assistant visits, and optionally creates contacts from website leads.",
+    "name": "Acknowleg (dev)",
+    "distribution": "marketplace",
+    "auth": {
+      "type": "oauth",
+      "redirectUrls": ["http://localhost:3100/api/integrations/hubspot/callback"],
+      "requiredScopes": ["oauth", "crm.objects.contacts.read", "crm.objects.deals.read"],
+      "optionalScopes": ["crm.objects.contacts.write"],
+      "conditionallyRequiredScopes": []
+    },
+    "permittedUrls": {
+      "fetch": ["https://api.hubapi.com"],
+      "iframe": [],
+      "img": []
+    },
+    "support": {
+      "supportEmail": "support@example.com",
+      "documentationUrl": "https://example.com/docs",
+      "supportUrl": "https://example.com/support",
+      "supportPhone": "+18005555555"
+    }
+  }
+}

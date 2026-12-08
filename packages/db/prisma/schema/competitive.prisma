@@ -1,0 +1,426 @@
+// Competitor pages the platform re-reads on a schedule to detect changes (CMP-007, CMP-018).
+
+enum WatchedPageKind {
+  pricing
+  features
+  changelog
+  integrations
+  landing
+  other
+
+  @@map("watched_page_kind")
+}
+
+// A public competitor URL to monitor. Timing fields are readable by the scheduler context.
+model CompetitorPage {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  brandId        String          @map("brand_id") @db.Uuid
+  competitorId   String          @map("competitor_id") @db.Uuid
+  url            String
+  kind           WatchedPageKind
+  isActive       Boolean         @default(true) @map("is_active")
+  nextCheckAt    DateTime        @map("next_check_at")
+  lastCheckedAt  DateTime?       @map("last_checked_at")
+  // Outcome of the last check in plain words, e.g. "Unchanged", "Blocked by robots.txt".
+  lastStatus     String?         @map("last_status")
+  lastChangeAt   DateTime?       @map("last_change_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  organization       Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand              Brand                    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  competitor         Competitor               @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  snapshots          CompetitorPageSnapshot[]
+  changes            CompetitorPageChange[]
+  pricingExtractions PricingExtraction[]
+  factExtractions    FactExtraction[]
+  factChanges        FactChangeRecord[]
+  pricingChanges     PricingChange[]
+
+  @@unique([competitorId, url])
+  @@index([isActive, nextCheckAt])
+  @@index([organizationId, brandId])
+  @@map("competitor_pages")
+}
+
+// The readable text of a page at one point in time. Stored only when the text changed.
+model CompetitorPageSnapshot {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  pageId         String   @map("page_id") @db.Uuid
+  jobRunId       String   @map("job_run_id") @db.Uuid
+  fetchedAt      DateTime @map("fetched_at")
+  httpStatus     Int      @map("http_status")
+  finalUrl       String   @map("final_url")
+  title          String?
+  contentHash    String   @map("content_hash")
+  lineCount      Int      @map("line_count")
+  textKey        String   @map("text_key")
+  rawKey         String   @map("raw_key")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page          CompetitorPage         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  changesBefore CompetitorPageChange[] @relation("ChangeBefore")
+  changesAfter  CompetitorPageChange[] @relation("ChangeAfter")
+  pricing       PricingExtraction?
+  facts         FactExtraction?
+
+  @@index([pageId, fetchedAt(sort: Desc)])
+  @@index([organizationId])
+  @@map("competitor_page_snapshots")
+}
+
+// Lines added and removed between two snapshots of a page: the before/after evidence.
+model CompetitorPageChange {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  brandId          String   @map("brand_id") @db.Uuid
+  pageId           String   @map("page_id") @db.Uuid
+  beforeSnapshotId String   @map("before_snapshot_id") @db.Uuid
+  afterSnapshotId  String   @map("after_snapshot_id") @db.Uuid
+  addedLines       String[] @map("added_lines")
+  removedLines     String[] @map("removed_lines")
+  // Totals before the stored lists were capped.
+  addedCount       Int      @map("added_count")
+  removedCount     Int      @map("removed_count")
+  detectedAt       DateTime @default(now()) @map("detected_at")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page         CompetitorPage         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  before       CompetitorPageSnapshot @relation("ChangeBefore", fields: [beforeSnapshotId], references: [id], onDelete: Cascade)
+  after        CompetitorPageSnapshot @relation("ChangeAfter", fields: [afterSnapshotId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, detectedAt(sort: Desc)])
+  @@index([pageId])
+  @@map("competitor_page_changes")
+}
+
+enum PriceKind {
+  paid
+  free
+  custom
+  unknown
+
+  @@map("price_kind")
+}
+
+enum PricingChangeKind {
+  plan_added
+  plan_removed
+  price_changed
+
+  @@map("pricing_change_kind")
+}
+
+// Plans read from one pricing-page snapshot (model cites lines; prices are parsed by code).
+model PricingExtraction {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  brandId          String   @map("brand_id") @db.Uuid
+  pageId           String   @map("page_id") @db.Uuid
+  snapshotId       String   @unique @map("snapshot_id") @db.Uuid
+  // "extracted", "no_plans" or "failed".
+  status           String
+  plansFound       Int      @map("plans_found")
+  // Cited plans dropped because their name or lines could not be found on the page.
+  dropped          Int      @default(0)
+  errorMessage     String?  @map("error_message")
+  engine           String
+  model            String
+  extractorVersion String   @map("extractor_version")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page          CompetitorPage         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  snapshot      CompetitorPageSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  plans         PricingPlan[]
+  changesBefore PricingChange[]        @relation("PricingBefore")
+  changesAfter  PricingChange[]        @relation("PricingAfter")
+
+  @@index([pageId, createdAt(sort: Desc)])
+  @@index([organizationId, brandId])
+  @@map("pricing_extractions")
+}
+
+model PricingPlan {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  extractionId   String    @map("extraction_id") @db.Uuid
+  position       Int
+  name           String
+  // The page line the price was read from, verbatim.
+  priceText      String?   @map("price_text")
+  kind           PriceKind
+  amount         Decimal?  @db.Decimal(12, 2)
+  currency       String?
+  period         String?
+  perUnit        String?   @map("per_unit")
+  // 1-based lines of the snapshot text cited as evidence.
+  evidenceLines  Int[]     @map("evidence_lines")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  extraction   PricingExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+
+  @@index([extractionId])
+  @@index([organizationId])
+  @@map("pricing_plans")
+}
+
+model PricingChange {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  organizationId     String            @map("organization_id") @db.Uuid
+  brandId            String            @map("brand_id") @db.Uuid
+  pageId             String            @map("page_id") @db.Uuid
+  beforeExtractionId String            @map("before_extraction_id") @db.Uuid
+  afterExtractionId  String            @map("after_extraction_id") @db.Uuid
+  kind               PricingChangeKind
+  planName           String            @map("plan_name")
+  beforeText         String?           @map("before_text")
+  afterText          String?           @map("after_text")
+  detectedAt         DateTime          @default(now()) @map("detected_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page         CompetitorPage    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  before       PricingExtraction @relation("PricingBefore", fields: [beforeExtractionId], references: [id], onDelete: Cascade)
+  after        PricingExtraction @relation("PricingAfter", fields: [afterExtractionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, detectedAt(sort: Desc)])
+  @@map("pricing_changes")
+}
+
+// Companies named in one stored answer (model lists, code verifies against the answer text).
+model AnswerEntityScan {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  brandId          String   @map("brand_id") @db.Uuid
+  snapshotId       String   @unique @map("snapshot_id") @db.Uuid
+  // "scanned" or "failed".
+  status           String
+  found            Int
+  dropped          Int      @default(0)
+  errorMessage     String?  @map("error_message")
+  engine           String
+  model            String
+  extractorVersion String   @map("extractor_version")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  entities     AnswerEntity[]
+
+  @@index([organizationId, brandId])
+  @@map("answer_entity_scans")
+}
+
+model AnswerEntity {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  brandId        String  @map("brand_id") @db.Uuid
+  scanId         String  @map("scan_id") @db.Uuid
+  snapshotId     String  @map("snapshot_id") @db.Uuid
+  name           String
+  // Normalized identity for counting and decisions (see entityKey).
+  key            String
+  excerpt        String
+  // Model judgement: presented as an alternative for the same need (not a complementary tool).
+  competes       Boolean @default(false)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  scan         AnswerEntityScan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([brandId, key])
+  @@index([organizationId])
+  @@map("answer_entities")
+}
+
+enum SuggestionDecision {
+  tracked
+  dismissed
+
+  @@map("suggestion_decision")
+}
+
+// A person's decision on a discovered company; dismissed companies are not suggested again.
+model CompetitorSuggestion {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  brandId        String             @map("brand_id") @db.Uuid
+  key            String
+  name           String
+  decision       SuggestionDecision
+  competitorId   String?            @map("competitor_id") @db.Uuid
+  decidedById    String?            @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime           @default(now()) @map("decided_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, key])
+  @@index([organizationId])
+  @@map("competitor_suggestions")
+}
+
+enum FactKind {
+  feature
+  integration
+
+  @@map("fact_kind")
+}
+
+enum FactChange {
+  added
+  removed
+
+  @@map("fact_change")
+}
+
+// Features and integrations read from one competitor-page snapshot (model cites lines; code verifies).
+model FactExtraction {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  brandId          String   @map("brand_id") @db.Uuid
+  pageId           String   @map("page_id") @db.Uuid
+  competitorId     String   @map("competitor_id") @db.Uuid
+  snapshotId       String   @unique @map("snapshot_id") @db.Uuid
+  // "extracted", "no_facts" or "failed".
+  status           String
+  factsFound       Int      @map("facts_found")
+  dropped          Int      @default(0)
+  errorMessage     String?  @map("error_message")
+  engine           String
+  model            String
+  extractorVersion String   @map("extractor_version")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page          CompetitorPage         @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  snapshot      CompetitorPageSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  facts         PageFact[]
+  changesBefore FactChangeRecord[]     @relation("FactsBefore")
+  changesAfter  FactChangeRecord[]     @relation("FactsAfter")
+
+  @@index([pageId, createdAt(sort: Desc)])
+  @@index([organizationId, brandId, competitorId])
+  @@map("fact_extractions")
+}
+
+model PageFact {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  extractionId   String   @map("extraction_id") @db.Uuid
+  kind           FactKind
+  // As written on the page.
+  name           String
+  // Normalized identity for comparing snapshots and competitors.
+  key            String
+  // 1-based line of the snapshot text: the evidence.
+  line           Int
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  extraction   FactExtraction @relation(fields: [extractionId], references: [id], onDelete: Cascade)
+
+  @@index([extractionId])
+  @@index([organizationId])
+  @@map("page_facts")
+}
+
+model FactChangeRecord {
+  id                 String     @id @default(uuid(7)) @db.Uuid
+  organizationId     String     @map("organization_id") @db.Uuid
+  brandId            String     @map("brand_id") @db.Uuid
+  pageId             String     @map("page_id") @db.Uuid
+  beforeExtractionId String     @map("before_extraction_id") @db.Uuid
+  afterExtractionId  String     @map("after_extraction_id") @db.Uuid
+  kind               FactKind
+  change             FactChange
+  name               String
+  detectedAt         DateTime   @default(now()) @map("detected_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page         CompetitorPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  before       FactExtraction @relation("FactsBefore", fields: [beforeExtractionId], references: [id], onDelete: Cascade)
+  after        FactExtraction @relation("FactsAfter", fields: [afterExtractionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, detectedAt(sort: Desc)])
+  @@map("fact_changes")
+}
+
+// Cached embedding of a feature name (by normalized key), per organization and model.
+model FeatureEmbedding {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  model          String
+  key            String
+  vector         Float[]
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, model, key])
+  @@map("feature_embeddings")
+}
+
+// One capability across competitors: features grouped by meaning (recomputed per run).
+model FeatureGroup {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  // The shortest member name, verbatim from a competitor page.
+  name           String
+  competitors    Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      FeatureGroupMember[]
+
+  @@index([organizationId, brandId])
+  @@map("feature_groups")
+}
+
+model FeatureGroupMember {
+  id             String @id @default(uuid(7)) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  groupId        String @map("group_id") @db.Uuid
+  competitorId   String @map("competitor_id") @db.Uuid
+  pageId         String @map("page_id") @db.Uuid
+  // As written on the competitor page, with the line it was read from.
+  name           String
+  key            String
+  line           Int
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  group        FeatureGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@index([organizationId])
+  @@map("feature_group_members")
+}
+
+// A generated battlecard: the evidence pack (built by code) and the verified, cited bullets.
+// Insert-only history; the newest row per competitor is shown.
+model Battlecard {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  competitorId   String   @map("competitor_id") @db.Uuid
+  // "ready", "insufficient_evidence" or "failed".
+  status         String
+  // [{ id, text, link }]: facts written by code from stored data.
+  evidence       Json
+  // [{ section, text, cites }]: model-written, each verified against the cited evidence.
+  bullets        Json
+  // Counts of bullets dropped by verification, by reason.
+  dropped        Json
+  errorMessage   String?  @map("error_message")
+  engine         String
+  model          String
+  writerVersion  String   @map("writer_version")
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  competitor   Competitor   @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, competitorId, createdAt(sort: Desc)])
+  @@map("battlecards")
+}

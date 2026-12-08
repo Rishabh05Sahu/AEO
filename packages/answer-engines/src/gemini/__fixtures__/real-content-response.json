@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"metaDescription\": \"Explore PostHog's pricing and plans for early-stage B2B SaaS startups. Get direct answers to FAQs about free tiers, self-hosting, and per-seat charges.\", \"blocks\": [{\"type\": \"p\", \"text\": \"PostHog offers a comprehensive platform for product analytics, session replay, feature flags, A/B testing, and surveys, designed to help early-stage B2B SaaS startups understand their users and grow their products. This FAQ addresses common questions about PostHog's pricing and deployment options.\", \"cites\": [\"C2\"]}, {\"type\": \"h2\", \"text\": \"Frequently asked questions\", \"cites\": []}, {\"type\": \"h3\", \"text\": \"Is PostHog free for startups?\", \"cites\": []}, {\"type\": \"p\", \"text\": \"Yes, PostHog offers a free tier that includes 1 million product analytics events per month. This allows startups to get started with essential product analytics without immediate costs.\", \"cites\": [\"C1\"]}, {\"type\": \"h3\", \"text\": \"Can I self-host PostHog?\", \"cites\": []}, {\"type\": \"p\", \"text\": \"Yes, PostHog can be self-hosted, providing flexibility for deployment. Alternatively, you can use PostHog Cloud, which is available in the US or EU.\", \"cites\": [\"C3\"]}, {\"type\": \"h3\", \"text\": \"Does PostHog charge per seat?\", \"cites\": []}, {\"type\": \"p\", \"text\": \"No, PostHog does not charge per seat. After the free tier, paid usage is billed per event, ensuring that costs scale with your product's usage rather than your team size.\", \"cites\": [\"C5\"]}]}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 423,
+    "candidatesTokenCount": 384,
+    "totalTokenCount": 807,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 423
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "NxUPa5KtD_Ph694P84iq0AQ"
+}

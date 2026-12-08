@@ -1,0 +1,11 @@
+// Schema is split per domain area. See docs/database/database-design.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

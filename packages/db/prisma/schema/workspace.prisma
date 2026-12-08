@@ -1,0 +1,126 @@
+// Workspace entities owned by an organization.
+
+model Brand {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String
+  // Normalized hostname without scheme or trailing dot, e.g. "acme.com".
+  domain         String
+  description    String?
+  // Alternative names used for mention detection, e.g. "Acme Analytics".
+  aliases        String[] @default([])
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  competitors            Competitor[]
+  prompts                Prompt[]
+  promptRuns             PromptRun[]
+  promptSuggestions      PromptSuggestion[]
+  websitePages           WebsitePage[]
+  inventorySchedule      InventorySchedule?
+  sentiments             AnswerSentiment[]
+  promptTopics           PromptTopic[]
+  competitorPages        CompetitorPage[]
+  logImports             LogImport[]
+  claims                 BrandClaim[]
+  contentDocuments       ContentDocument[]
+  cmsConnections         CmsConnection[]
+  opportunities          Opportunity[]
+  projects               Project[]
+  analystConversations   AnalystConversation[]
+  workflows              Workflow[]
+  snapshots              AnswerSnapshot[]
+  schedule               MonitoringSchedule?
+  answerChanges          AnswerChange[]
+  sheets                 Sheet[]
+  adAccounts             AdAccount[]
+  trackingSite           TrackingSite?
+  crmImports             CrmImport[]
+  revenueContacts        RevenueContact[]
+  revenueDeals           RevenueDeal[]
+  attributionFacts       AttributionFact[]
+  crmConnections         CrmConnection[]
+  productMentions        ProductMention[]
+  competitorAdSources    CompetitorAdSource[]
+  competitorAds          CompetitorAd[]
+  leads                  Lead[]
+  assistantConversations AssistantConversation[]
+  adPlatformConnections  AdPlatformConnection[]
+  adCreativeSets         AdCreativeSet[]
+
+  @@unique([organizationId, domain])
+  @@index([organizationId, name])
+  @@map("brands")
+}
+
+// A competitor tracked for one brand.
+model Competitor {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  name           String
+  domain         String?
+  aliases        String[] @default([])
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization     Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand            Brand                @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  mentions         BrandMention[]
+  citations        Citation[]
+  sentiments       AnswerSentiment[]
+  watchedPages     CompetitorPage[]
+  battlecards      Battlecard[]
+  contentDocuments ContentDocument[]
+  adSources        CompetitorAdSource[]
+  ads              CompetitorAd[]
+
+  @@unique([brandId, name])
+  @@index([organizationId])
+  @@map("competitors")
+}
+
+// A page listed in a brand's XML sitemaps. Type is inferred from the URL only (no page
+// content is fetched), so it is labelled as a URL-based classification in the product.
+model WebsitePage {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  url            String
+  path           String
+  pageType       String    @map("page_type")
+  // <lastmod> as declared by the site; not verified.
+  lastModified   DateTime? @map("last_modified")
+  firstSeenAt    DateTime  @default(now()) @map("first_seen_at")
+  lastSeenAt     DateTime  @default(now()) @map("last_seen_at")
+  // The inventory run that last listed this page; older rows are no longer in the sitemap.
+  lastSeenRunId  String    @map("last_seen_run_id") @db.Uuid
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, url])
+  @@index([organizationId, brandId, lastSeenRunId, pageType])
+  @@map("website_pages")
+}
+
+// Automatic page-inventory refresh for one brand. Readable by the scheduler context (timing only).
+model InventorySchedule {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  organizationId String              @map("organization_id") @db.Uuid
+  brandId        String              @unique @map("brand_id") @db.Uuid
+  frequency      MonitoringFrequency
+  isEnabled      Boolean             @default(true) @map("is_enabled")
+  nextRunAt      DateTime            @map("next_run_at")
+  lastRunAt      DateTime?           @map("last_run_at")
+  lastResult     String?             @map("last_result")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([isEnabled, nextRunAt])
+  @@map("inventory_schedules")
+}

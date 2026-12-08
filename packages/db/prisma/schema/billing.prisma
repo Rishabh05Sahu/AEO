@@ -1,0 +1,38 @@
+// Billing (Phase 14, BIL): Paddle subscriptions (merchant of record) mapped to plan limits.
+
+// One per organization once it starts checkout. Card data never reaches the platform (Paddle checkout).
+model BillingAccount {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @unique @map("organization_id") @db.Uuid
+  // paddle
+  provider          String    @default("paddle")
+  // Paddle allows one customer per email, so an owner of several organizations shares it.
+  customerId        String    @map("customer_id")
+  // free | starter | growth | enterprise (enterprise limits are set by hand)
+  plan              String    @default("free")
+  subscriptionId    String?   @map("subscription_id")
+  // Provider subscription status (active, trialing, past_due, paused, canceled); null without one.
+  status            String?
+  currentPeriodEnd  DateTime? @map("current_period_end")
+  cancelAtPeriodEnd Boolean   @default(false) @map("cancel_at_period_end")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("billing_accounts")
+}
+
+// Processed billing webhook events (providers retry; each event is applied once).
+model BillingEvent {
+  id             String   @id
+  organizationId String   @map("organization_id") @db.Uuid
+  type           String
+  processedAt    DateTime @default(now()) @map("processed_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("billing_events")
+}

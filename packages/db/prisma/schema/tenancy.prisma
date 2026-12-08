@@ -1,0 +1,156 @@
+// Tenancy. Every customer-owned table references organizations(id) and is protected by RLS (ADR 0005).
+
+model Organization {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  memberships             Membership[]
+  brands                  Brand[]
+  competitors             Competitor[]
+  prompts                 Prompt[]
+  promptRuns              PromptRun[]
+  snapshots               AnswerSnapshot[]
+  mentions                BrandMention[]
+  citations               Citation[]
+  usageEvents             UsageEvent[]
+  entitlements            Entitlement[]
+  monitoringSchedules     MonitoringSchedule[]
+  answerChanges           AnswerChange[]
+  jobRuns                 JobRun[]
+  auditLogs               AuditLog[]
+  invitations             Invitation[]
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  promptSuggestions       PromptSuggestion[]
+  websitePages            WebsitePage[]
+  inventorySchedules      InventorySchedule[]
+  answerSentiments        AnswerSentiment[]
+  promptTopics            PromptTopic[]
+  promptEmbeddings        PromptEmbedding[]
+  competitorPages         CompetitorPage[]
+  competitorSnapshots     CompetitorPageSnapshot[]
+  competitorChanges       CompetitorPageChange[]
+  pricingExtractions      PricingExtraction[]
+  pricingPlans            PricingPlan[]
+  pricingChanges          PricingChange[]
+  answerEntityScans       AnswerEntityScan[]
+  answerEntities          AnswerEntity[]
+  competitorSuggestions   CompetitorSuggestion[]
+  factExtractions         FactExtraction[]
+  pageFacts               PageFact[]
+  factChanges             FactChangeRecord[]
+  featureEmbeddings       FeatureEmbedding[]
+  featureGroups           FeatureGroup[]
+  featureGroupMembers     FeatureGroupMember[]
+  battlecards             Battlecard[]
+  logImports              LogImport[]
+  crawlerDays             CrawlerDay[]
+  crawlerPaths            CrawlerPath[]
+  aiReferrals             AiReferral[]
+  brandClaims             BrandClaim[]
+  claimChecks             ClaimCheck[]
+  claimFindings           ClaimFinding[]
+  factIssues              FactIssue[]
+  contentDocuments        ContentDocument[]
+  contentVersions         ContentVersion[]
+  contentReviews          ContentReview[]
+  cmsConnections          CmsConnection[]
+  contentPublications     ContentPublication[]
+  opportunities           Opportunity[]
+  projects                Project[]
+  projectTasks            ProjectTask[]
+  projectMetrics          ProjectMetric[]
+  projectComments         ProjectComment[]
+  projectActivities       ProjectActivity[]
+  analystConversations    AnalystConversation[]
+  analystMessages         AnalystMessage[]
+  workflows               Workflow[]
+  workflowVersions        WorkflowVersion[]
+  workflowRuns            WorkflowRun[]
+  workflowSteps           WorkflowStep[]
+  approvalRequests        ApprovalRequest[]
+  skills                  Skill[]
+  skillVersions           SkillVersion[]
+  sheets                  Sheet[]
+  sheetColumns            SheetColumn[]
+  sheetRows               SheetRow[]
+  sheetCells              SheetCell[]
+  sheetRuns               SheetRun[]
+  adAccounts              AdAccount[]
+  adImports               AdImport[]
+  adCampaignDays          AdCampaignDay[]
+  adChangeRequests        AdChangeRequest[]
+  competitorAdSources     CompetitorAdSource[]
+  competitorAds           CompetitorAd[]
+  adCreativeSets          AdCreativeSet[]
+  adCreativeVariants      AdCreativeVariant[]
+  catalogProducts         CatalogProduct[]
+  trackingSites           TrackingSite[]
+  leads                   Lead[]
+  assistantConversations  AssistantConversation[]
+  adPlatformConnections   AdPlatformConnection[]
+  trackedVisitors         TrackedVisitor[]
+  trackedSessions         TrackedSession[]
+  crmImports              CrmImport[]
+  revenueContacts         RevenueContact[]
+  revenueDeals            RevenueDeal[]
+  attributionFacts        AttributionFact[]
+  crmConnections          CrmConnection[]
+  productMentions         ProductMention[]
+  apiKeys                 ApiKey[]
+  webhookEndpoints        WebhookEndpoint[]
+  webhookDeliveries       WebhookDelivery[]
+  idempotencyRecords      IdempotencyRecord[]
+  billingAccount          BillingAccount?
+  billingEvents           BillingEvent[]
+
+  @@map("organizations")
+}
+
+enum MembershipRole {
+  owner
+  admin
+  member
+  viewer
+
+  @@map("membership_role")
+}
+
+model Membership {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  userId         String         @map("user_id") @db.Uuid
+  role           MembershipRole
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+// Invitation to join an organization. Only a SHA-256 hash of the link token is stored.
+model Invitation {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  email          String
+  role           MembershipRole
+  tokenHash      String         @unique @map("token_hash")
+  invitedById    String         @map("invited_by_id") @db.Uuid
+  expiresAt      DateTime       @map("expires_at")
+  acceptedAt     DateTime?      @map("accepted_at")
+  acceptedById   String?        @map("accepted_by_id") @db.Uuid
+  revokedAt      DateTime?      @map("revoked_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("invitations")
+}

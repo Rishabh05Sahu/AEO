@@ -1,0 +1,172 @@
+// AI Marketer: detected opportunities, and the projects, tasks and tracked results that act on them.
+
+enum OpportunityStatus {
+  open
+  snoozed
+  dismissed
+  converted
+  // No longer detected: the condition went away.
+  resolved
+
+  @@map("opportunity_status")
+}
+
+enum ProjectStatus {
+  active
+  completed
+  archived
+
+  @@map("project_status")
+}
+
+enum TaskStatus {
+  todo
+  in_progress
+  done
+
+  @@map("task_status")
+}
+
+// AGT-03..12: one detected condition, deduplicated by (brand, type, key) across detector runs.
+model Opportunity {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  organizationId  String            @map("organization_id") @db.Uuid
+  brandId         String            @map("brand_id") @db.Uuid
+  // visibility_decline | competitor_gain | citation_loss | publisher | missing_comparison | content_gap |
+  // fact_issue | stale_claim | high_intent_prompt | crawler_blocked
+  type            String
+  // Stable identity within the type, e.g. "competitor:<id>" or "domain:g2.com".
+  key             String
+  title           String
+  // The rule and the measured numbers that triggered it.
+  reason          String
+  suggestion      String
+  // 0-100 from the detector's documented formula.
+  score           Int
+  // [{ label, link }] links relative to the organization or external URLs.
+  evidence        Json              @default("[]")
+  // The metric a project should track for this opportunity: { kind, promptId?, competitorId?, domain? }.
+  metric          Json?
+  status          OpportunityStatus @default(open)
+  snoozedUntil    DateTime?         @map("snoozed_until")
+  detectorVersion String            @map("detector_version")
+  firstSeenAt     DateTime          @default(now()) @map("first_seen_at")
+  lastSeenAt      DateTime          @default(now()) @map("last_seen_at")
+  projectId       String?           @map("project_id") @db.Uuid
+  decidedById     String?           @map("decided_by_id") @db.Uuid
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  project      Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@unique([brandId, type, key])
+  @@index([organizationId, brandId, status, score])
+  @@map("opportunities")
+}
+
+// AGT-14/15/17/18: a project with an objective, owner and deadline.
+model Project {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String        @map("organization_id") @db.Uuid
+  brandId        String        @map("brand_id") @db.Uuid
+  name           String
+  objective      String        @default("")
+  status         ProjectStatus @default(active)
+  ownerId        String?       @map("owner_id") @db.Uuid
+  dueDate        DateTime?     @map("due_date") @db.Date
+  createdById    String?       @map("created_by_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  organization  Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand         Brand             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  tasks         ProjectTask[]
+  metrics       ProjectMetric[]
+  comments      ProjectComment[]
+  activities    ProjectActivity[]
+  opportunities Opportunity[]
+
+  @@index([organizationId, brandId, status])
+  @@map("projects")
+}
+
+// AGT-16..18: a task with an assignee, a deadline and a status.
+model ProjectTask {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  projectId      String     @map("project_id") @db.Uuid
+  title          String
+  status         TaskStatus @default(todo)
+  assigneeId     String?    @map("assignee_id") @db.Uuid
+  dueDate        DateTime?  @map("due_date") @db.Date
+  completedAt    DateTime?  @map("completed_at")
+  createdById    String?    @map("created_by_id") @db.Uuid
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, projectId])
+  @@map("project_tasks")
+}
+
+// AGT-19/24: a tracked metric with its baseline captured when linked; current values use the same definition.
+model ProjectMetric {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  projectId       String   @map("project_id") @db.Uuid
+  // brand_mention_rate | prompt_mention_rate | competitor_mention_rate | domain_citation_rate
+  kind            String
+  promptId        String?  @map("prompt_id") @db.Uuid
+  competitorId    String?  @map("competitor_id") @db.Uuid
+  domain          String?
+  label           String
+  windowDays      Int      @map("window_days")
+  // null when there were no answers to measure at baseline time.
+  baselineValue   Float?   @map("baseline_value")
+  baselineAnswers Int      @map("baseline_answers")
+  baselineAt      DateTime @map("baseline_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, projectId])
+  @@map("project_metrics")
+}
+
+// AGT-21: comments on a project.
+model ProjectComment {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  authorId       String?  @map("author_id") @db.Uuid
+  body           String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, projectId, createdAt])
+  @@map("project_comments")
+}
+
+// AGT-22: what happened in a project, readable by every member (unlike the audit log).
+model ProjectActivity {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  action         String
+  detail         String   @default("")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, projectId, createdAt])
+  @@map("project_activities")
+}

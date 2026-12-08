@@ -1,0 +1,206 @@
+// Revenue attribution (Module K, Phase 12): first-party visit tracking, CRM contacts and deals,
+// and attribution facts typed direct | assisted | influenced (never blended).
+
+// REV-01: one tracking site per brand. The public key is embedded in the customer's pages; it can
+// only add events for this site, from the allowed hosts.
+model TrackingSite {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  brandId           String   @unique @map("brand_id") @db.Uuid
+  publicKey         String   @unique @map("public_key")
+  // Hostnames allowed to send events (exact or subdomain), e.g. ["acme.com"].
+  allowedHosts      String[] @map("allowed_hosts")
+  // Random per-site salt: emails are stored only as sha256(salt + normalized email).
+  identitySalt      String   @map("identity_salt")
+  lookbackDays      Int      @default(90) @map("lookback_days")
+  // LEAD-05 website assistant: off until an admin enables it.
+  assistantEnabled  Boolean  @default(false) @map("assistant_enabled")
+  assistantGreeting String?  @map("assistant_greeting")
+  createdById       String?  @map("created_by_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand         Brand                   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  visitors      TrackedVisitor[]
+  sessions      TrackedSession[]
+  leads         Lead[]
+  conversations AssistantConversation[]
+
+  @@map("tracking_sites")
+}
+
+// A browser (random id kept in the visitor's localStorage). Identified once the site calls identify().
+model TrackedVisitor {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  siteId         String    @map("site_id") @db.Uuid
+  anonymousId    String    @map("anonymous_id")
+  identityHash   String?   @map("identity_hash")
+  identifiedAt   DateTime? @map("identified_at")
+  firstSeenAt    DateTime  @default(now()) @map("first_seen_at")
+  lastSeenAt     DateTime  @default(now()) @map("last_seen_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  site         TrackingSite     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  sessions     TrackedSession[]
+  leads        Lead[]
+
+  @@unique([siteId, anonymousId])
+  @@index([organizationId, siteId, identityHash])
+  @@map("tracked_visitors")
+}
+
+// REV-03: a visit (events less than 30 minutes apart from the same source), classified once.
+model TrackedSession {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  siteId         String   @map("site_id") @db.Uuid
+  visitorId      String   @map("visitor_id") @db.Uuid
+  startedAt      DateTime @map("started_at")
+  lastEventAt    DateTime @map("last_event_at")
+  landingPath    String   @map("landing_path")
+  referrerHost   String?  @map("referrer_host")
+  utmSource      String?  @map("utm_source")
+  utmMedium      String?  @map("utm_medium")
+  utmCampaign    String?  @map("utm_campaign")
+  // ai | search | social | paid | email | referral | direct
+  channel        String
+  // ChatGPT, Perplexity, … when channel = ai.
+  aiEngine       String?  @map("ai_engine")
+  // Version of the referrer rules that classified it.
+  rulesVersion   String   @map("rules_version")
+  pageviews      Int      @default(0)
+  conversions    Int      @default(0)
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  site         TrackingSite   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  visitor      TrackedVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  leads        Lead[]
+
+  @@index([organizationId, siteId, startedAt])
+  @@index([visitorId, startedAt])
+  @@map("tracked_sessions")
+}
+
+// Provenance: one CRM export file.
+model CrmImport {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  // contacts | deals
+  kind           String
+  filename       String
+  rows           Int
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, createdAt])
+  @@map("crm_imports")
+}
+
+// REV-05: a lead from the CRM, keyed by the hashed email (the raw email is never stored).
+model RevenueContact {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  brandId         String   @map("brand_id") @db.Uuid
+  identityHash    String   @map("identity_hash")
+  // When the CRM created the lead.
+  createdAtSource DateTime @map("created_at_source")
+  // lead | qualified | customer
+  stage           String
+  // "How did you hear about us?" as entered, when the export has it.
+  selfReported    String?  @map("self_reported")
+  importId        String   @map("import_id") @db.Uuid
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  deals        RevenueDeal[]
+  facts        AttributionFact[]
+
+  @@unique([brandId, identityHash])
+  @@index([organizationId, brandId, createdAtSource])
+  @@map("revenue_contacts")
+}
+
+// REV-06: a deal (opportunity) for a contact, with its amount in its own currency.
+model RevenueDeal {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  brandId         String    @map("brand_id") @db.Uuid
+  contactId       String    @map("contact_id") @db.Uuid
+  externalId      String    @map("external_id")
+  name            String
+  // open | won | lost
+  status          String
+  amount          Decimal   @db.Decimal(14, 2)
+  currency        String
+  createdAtSource DateTime  @map("created_at_source")
+  closedAt        DateTime? @map("closed_at")
+  importId        String    @map("import_id") @db.Uuid
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  contact      RevenueContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, externalId])
+  @@index([organizationId, brandId, contactId])
+  @@map("revenue_deals")
+}
+
+// DIF-02: why a contact counts as AI-sourced, under which model and lookback. Recomputed per brand.
+model AttributionFact {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  contactId      String   @map("contact_id") @db.Uuid
+  // direct | assisted | influenced
+  class          String
+  model          String
+  lookbackDays   Int      @map("lookback_days")
+  aiEngine       String?  @map("ai_engine")
+  // The AI-referred session the fact rests on (none for "influenced").
+  sessionId      String?  @map("session_id") @db.Uuid
+  landingPath    String?  @map("landing_path")
+  evidence       String
+  computedAt     DateTime @default(now()) @map("computed_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  contact      RevenueContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId])
+  @@index([organizationId, brandId, class])
+  @@map("attribution_facts")
+}
+
+// REV-05/06 live CRM connection (HubSpot first). The OAuth token bundle is encrypted per organization.
+model CrmConnection {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  brandId           String    @map("brand_id") @db.Uuid
+  // hubspot
+  provider          String
+  // The CRM account (HubSpot hub id).
+  externalAccountId String    @map("external_account_id")
+  // Encrypted JSON: access token, expiry, refresh token, scopes. Null once disconnected.
+  secret            String?
+  // ok | failed | syncing | disconnected
+  status            String    @default("ok")
+  statusMessage     String?   @map("status_message")
+  lastSyncedAt      DateTime? @map("last_synced_at")
+  // Scopes the account granted (from token introspection).
+  scopes            String[]  @default([])
+  // LEAD-04: create/update a HubSpot contact for each captured lead (needs crm.objects.contacts.write).
+  pushLeads         Boolean   @default(false) @map("push_leads")
+  createdById       String?   @map("created_by_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, provider])
+  @@map("crm_connections")
+}

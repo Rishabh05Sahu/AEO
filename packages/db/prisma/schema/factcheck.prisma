@@ -1,0 +1,116 @@
+// FactCheck: the brand's approved claims, checks of stored answers against them, and issues.
+
+enum ClaimType {
+  pricing
+  feature
+  integration
+  certification
+  performance
+  company
+  comparison
+  other
+
+  @@map("claim_type")
+}
+
+enum IssueStatus {
+  open
+  resolved
+  dismissed
+
+  @@map("issue_status")
+}
+
+// FCT-CE01..05: a claim the brand stands behind, with its source and verification date.
+model BrandClaim {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  type           ClaimType
+  text           String
+  sourceUrl      String?   @map("source_url")
+  verifiedAt     DateTime? @map("verified_at") @db.Date
+  // Retired claims are no longer checked; their findings and issues are kept.
+  isActive       Boolean   @default(true) @map("is_active")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  findings     ClaimFinding[]
+  issues       FactIssue[]
+
+  @@index([organizationId, brandId])
+  @@map("brand_claims")
+}
+
+// One check of one stored answer against the active claims (each answer is checked once).
+model ClaimCheck {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  snapshotId     String   @unique @map("snapshot_id") @db.Uuid
+  // "checked" or "failed".
+  status         String
+  findings       Int      @default(0)
+  dropped        Int      @default(0)
+  errorMessage   String?  @map("error_message")
+  engine         String
+  model          String
+  checkerVersion String   @map("checker_version")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId])
+  @@map("claim_checks")
+}
+
+// A verified judgement: answer segments (verbatim) that support or contradict a claim.
+model ClaimFinding {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  snapshotId     String   @map("snapshot_id") @db.Uuid
+  claimId        String   @map("claim_id") @db.Uuid
+  // "contradicts" or "supports".
+  verdict        String
+  excerpt        String
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  claim        BrandClaim   @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, claimId])
+  @@map("claim_findings")
+}
+
+// One wrong statement about one claim, however many answers repeat it (FCT-011, FCT-013).
+model FactIssue {
+  id              String      @id @default(uuid(7)) @db.Uuid
+  organizationId  String      @map("organization_id") @db.Uuid
+  brandId         String      @map("brand_id") @db.Uuid
+  claimId         String      @map("claim_id") @db.Uuid
+  // Normalized excerpt: the same wording in another answer is the same issue.
+  excerptKey      String      @map("excerpt_key")
+  excerpt         String
+  // "high", "medium" or "low" (documented formula: claim type, raised when seen in 3+ answers).
+  severity        String
+  status          IssueStatus @default(open)
+  occurrences     Int         @default(1)
+  firstSnapshotId String      @map("first_snapshot_id") @db.Uuid
+  lastSnapshotId  String      @map("last_snapshot_id") @db.Uuid
+  firstSeenAt     DateTime    @default(now()) @map("first_seen_at")
+  lastSeenAt      DateTime    @default(now()) @map("last_seen_at")
+  decidedById     String?     @map("decided_by_id") @db.Uuid
+  decidedAt       DateTime?   @map("decided_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  claim        BrandClaim   @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, claimId, excerptKey])
+  @@index([organizationId, brandId, status])
+  @@map("fact_issues")
+}

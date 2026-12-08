@@ -1,0 +1,48 @@
+# Local development services. Production uses managed AWS services (see docs/architecture/deployment-architecture.md).
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: agp_owner
+      POSTGRES_PASSWORD: agp_owner_dev
+      POSTGRES_DB: agp
+    ports:
+      - "54329:5432"
+    volumes:
+      - agp_pg:/var/lib/postgresql
+      - ./infrastructure/docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agp_owner -d agp"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  # Optional local WordPress for testing Content Studio publishing (pnpm cms:up). Test data only.
+  wordpress-db:
+    image: mariadb:11.4
+    profiles: ["cms"]
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress_dev
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - agp_wp_db:/var/lib/mysql
+  wordpress:
+    image: wordpress:6.8-php8.3-apache
+    profiles: ["cms"]
+    depends_on: [wordpress-db]
+    environment:
+      WORDPRESS_DB_HOST: wordpress-db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress_dev
+      WORDPRESS_DB_NAME: wordpress
+      # Application passwords normally require HTTPS; this local test site is plain HTTP.
+      WORDPRESS_CONFIG_EXTRA: "define('WP_ENVIRONMENT_TYPE', 'local');"
+    ports:
+      - "8088:80"
+    volumes:
+      - agp_wp:/var/www/html
+volumes:
+  agp_pg:
+  agp_wp_db:
+  agp_wp:

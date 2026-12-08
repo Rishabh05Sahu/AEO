@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"judgements\": [{\"claimId\": \"C2\", \"verdict\": \"supports\", \"evidence\": [21]}, {\"claimId\": \"C3\", \"verdict\": \"supports\", \"evidence\": [22]}, {\"claimId\": \"C4\", \"verdict\": \"supports\", \"evidence\": [19]}, {\"claimId\": \"C1\", \"verdict\": \"contradicts\", \"evidence\": [23]}]}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 1971,
+    "candidatesTokenCount": 95,
+    "totalTokenCount": 2066,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1971
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "N_kOa9vbBIG4694P1Kvj4Q4"
+}

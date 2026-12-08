@@ -1,0 +1,21 @@
+{
+  "name": "@acknowleg/tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test:integration": "vitest run"
+  },
+  "devDependencies": {
+    "@acknowleg/answer-engines": "workspace:*",
+    "@acknowleg/core": "workspace:*",
+    "@acknowleg/db": "workspace:*",
+    "@acknowleg/domain": "workspace:*",
+    "@acknowleg/jobs": "workspace:*",
+    "@acknowleg/storage": "workspace:*",
+    "@acknowleg/tenancy": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

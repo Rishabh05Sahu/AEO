@@ -1,0 +1,145 @@
+// Advertising (Module K, Phase 11): ad accounts, imported performance, and approval-gated changes.
+
+// ADV-01..03: an ad account on Google Ads, Meta or LinkedIn. Data arrives by report import until an API connection exists.
+model AdAccount {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  // google_ads | meta | linkedin
+  platform       String
+  name           String
+  // ISO 4217; all money for the account is in this currency.
+  currency       String
+  // csv (report imports) | api (synced through a platform connection)
+  source         String    @default("csv")
+  // Platform account id (Meta: "act_…") when linked to a connection.
+  externalId     String?   @map("external_id")
+  connectionId   String?   @map("connection_id") @db.Uuid
+  lastSyncedAt   DateTime? @map("last_synced_at")
+  syncError      String?   @map("sync_error")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand                 @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  connection   AdPlatformConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
+  imports      AdImport[]
+  days         AdCampaignDay[]
+  changes      AdChangeRequest[]
+
+  @@index([organizationId, brandId])
+  @@map("ad_accounts")
+}
+
+// Provenance: one imported report file.
+model AdImport {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  accountId      String    @map("account_id") @db.Uuid
+  filename       String
+  rows           Int
+  periodStart    DateTime? @map("period_start") @db.Date
+  periodEnd      DateTime? @map("period_end") @db.Date
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  account      AdAccount       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  days         AdCampaignDay[]
+
+  @@map("ad_imports")
+}
+
+// ADV-05/09..16: daily campaign totals as reported by the platform; a later import of the same day replaces it.
+model AdCampaignDay {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  accountId       String   @map("account_id") @db.Uuid
+  importId        String   @map("import_id") @db.Uuid
+  campaign        String
+  day             DateTime @db.Date
+  impressions     Int
+  clicks          Int
+  // Cost in micros of the account currency (exact integer arithmetic).
+  costMicros      BigInt   @map("cost_micros")
+  conversions     Decimal  @db.Decimal(14, 2)
+  // Null when the report has no conversion value column.
+  conversionValue Decimal? @map("conversion_value") @db.Decimal(14, 2)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  account      AdAccount    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  import       AdImport     @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, campaign, day])
+  @@index([organizationId, accountId, day])
+  @@map("ad_campaign_days")
+}
+
+// ADV-20: a proposed campaign change; executed at most once, only after approval, through a connected API.
+model AdChangeRequest {
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  accountId           String    @map("account_id") @db.Uuid
+  campaign            String
+  // daily_budget
+  kind                String
+  currentValueMicros  BigInt    @map("current_value_micros")
+  proposedValueMicros BigInt    @map("proposed_value_micros")
+  reason              String
+  // pending | approved | rejected | executing | executed | failed | blocked
+  status              String    @default("pending")
+  requestedById       String?   @map("requested_by_id") @db.Uuid
+  decidedById         String?   @map("decided_by_id") @db.Uuid
+  decidedAt           DateTime? @map("decided_at")
+  executedAt          DateTime? @map("executed_at")
+  // What the platform returned, or why it could not run.
+  result              String?
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  account      AdAccount    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, accountId, createdAt])
+  @@map("ad_change_requests")
+}
+
+// META-01..06 (ADR 0043): one ad-platform login per brand. Tokens are encrypted (secret, pageSecret).
+model AdPlatformConnection {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  brandId          String    @map("brand_id") @db.Uuid
+  // meta
+  platform         String
+  externalUserId   String    @map("external_user_id")
+  externalUserName String?   @map("external_user_name")
+  // Encrypted JSON { accessToken, expiresAt }; null once disconnected.
+  secret           String?
+  scopes           String[]  @default([])
+  // ok | failed | disconnected
+  status           String    @default("ok")
+  statusMessage    String?   @map("status_message")
+  // Conversions API (META-04)
+  pixelId          String?   @map("pixel_id")
+  capiEnabled      Boolean   @default(false) @map("capi_enabled")
+  capiTestCode     String?   @map("capi_test_code")
+  // Lead Ads (META-05): the Facebook page whose lead forms arrive as leads.
+  leadPageId       String?   @map("lead_page_id")
+  leadPageName     String?   @map("lead_page_name")
+  // Encrypted page access token.
+  pageSecret       String?   @map("page_secret")
+  // Custom audience of AI-sourced leads (META-06)
+  audienceId       String?   @map("audience_id")
+  audienceSyncedAt DateTime? @map("audience_synced_at")
+  audienceSize     Int?      @map("audience_size")
+  createdById      String?   @map("created_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  adAccounts   AdAccount[]
+
+  @@unique([brandId, platform])
+  @@index([leadPageId])
+  @@map("ad_platform_connections")
+}

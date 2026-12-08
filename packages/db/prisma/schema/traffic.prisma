@@ -1,0 +1,91 @@
+// Customer-supplied access logs and the AI crawler / AI referral aggregates derived from them.
+// Only aggregates are stored: the uploaded file (with IP addresses) is deleted after processing.
+
+model LogImport {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  fileName       String    @map("file_name")
+  sizeBytes      Int       @map("size_bytes")
+  // "queued", "processed" or "failed".
+  status         String
+  lines          Int       @default(0)
+  parsed         Int       @default(0)
+  crawlerHits    Int       @default(0) @map("crawler_hits")
+  referralVisits Int       @default(0) @map("referral_visits")
+  firstSeen      DateTime? @map("first_seen")
+  lastSeen       DateTime? @map("last_seen")
+  errorMessage   String?   @map("error_message")
+  // Deleted (and cleared) once processed.
+  storageKey     String?   @map("storage_key")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  processedAt    DateTime? @map("processed_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  crawlerDays  CrawlerDay[]
+  crawlerPaths CrawlerPath[]
+  referrals    AiReferral[]
+
+  @@index([organizationId, brandId, createdAt(sort: Desc)])
+  @@map("log_imports")
+}
+
+model CrawlerDay {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  importId       String   @map("import_id") @db.Uuid
+  day            DateTime @db.Date
+  crawler        String
+  operator       String
+  // verified, not_in_ranges, no_published_ranges or ranges_unavailable.
+  verification   String
+  hits           Int
+  ok2xx          Int      @map("ok_2xx")
+  redirect3xx    Int      @map("redirect_3xx")
+  client4xx      Int      @map("client_4xx")
+  server5xx      Int      @map("server_5xx")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  import       LogImport    @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, day])
+  @@map("crawler_days")
+}
+
+model CrawlerPath {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  importId       String   @map("import_id") @db.Uuid
+  crawler        String
+  path           String
+  hits           Int
+  lastStatus     Int      @map("last_status")
+  lastSeen       DateTime @map("last_seen")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  import       LogImport    @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, crawler])
+  @@map("crawler_paths")
+}
+
+model AiReferral {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  importId       String   @map("import_id") @db.Uuid
+  day            DateTime @db.Date
+  source         String
+  path           String
+  visits         Int
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  import       LogImport    @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId, day])
+  @@map("ai_referrals")
+}

@@ -1,0 +1,82 @@
+// LEAD-01 lead capture (ADR 0039): form submissions from the brand's own website, sent by the
+// tracking script, linked to the visit and labelled by AI involvement. Contact details are stored
+// because a lead's purpose is follow-up; they stay inside the organization (RLS) and are exported
+// and deleted with it.
+model Lead {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  brandId         String   @map("brand_id") @db.Uuid
+  siteId          String   @map("site_id") @db.Uuid
+  // Null when the browser sends Do Not Track / Global Privacy Control (no visit link then).
+  visitorId       String?  @map("visitor_id") @db.Uuid
+  sessionId       String?  @map("session_id") @db.Uuid
+  email           String
+  name            String?
+  phone           String?
+  company         String?
+  message         String?
+  // Other form fields, sanitized: at most 20 string values of 500 characters.
+  fields          Json     @default("{}")
+  formName        String?  @map("form_name")
+  pageUrl         String   @map("page_url")
+  // Channel of the visit that submitted the form (ai | search | … | unknown).
+  channel         String
+  aiEngine        String?  @map("ai_engine")
+  // direct: that visit came from an AI assistant; assisted: an earlier visit in the lookback did; none.
+  aiTouch         String   @map("ai_touch")
+  aiTouchEngine   String?  @map("ai_touch_engine")
+  // Same salted hash as tracked identities and CRM imports, so revenue attribution can join.
+  identityHash    String   @map("identity_hash")
+  // new | contacted | qualified | won | lost | spam
+  status          String   @default("new")
+  // LEAD-04 CRM push: null (not pushed) | pending | sent | failed
+  crmStatus       String?  @map("crm_status")
+  crmContactId    String?  @map("crm_contact_id")
+  crmError        String?  @map("crm_error")
+  // Platform lead id (Meta Lead Ads leadgen id); unique per site, so a webhook retry adds nothing.
+  externalId      String?  @map("external_id")
+  // META-04 Conversions API: null | pending | sent | failed (last event)
+  metaEventStatus String?  @map("meta_event_status")
+  metaEventError  String?  @map("meta_event_error")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand         Brand                   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  site          TrackingSite            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  visitor       TrackedVisitor?         @relation(fields: [visitorId], references: [id], onDelete: SetNull)
+  session       TrackedSession?         @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  conversations AssistantConversation[]
+
+  @@unique([siteId, externalId])
+  @@index([organizationId, brandId, createdAt])
+  @@index([siteId, identityHash])
+  @@map("leads")
+}
+
+// LEAD-05: one website-assistant conversation. Messages are the visitor's questions and the
+// verified replies, kept for the team to review; deleted with the organization.
+model AssistantConversation {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  siteId         String   @map("site_id") @db.Uuid
+  // The browser's tracking id; null under Do Not Track.
+  anonymousId    String?  @map("anonymous_id")
+  // [{ role: "visitor" | "assistant", text, at, cites?, offerContact? }]
+  messages       Json     @default("[]")
+  messageCount   Int      @default(0) @map("message_count")
+  pageUrl        String   @map("page_url")
+  leadId         String?  @map("lead_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  site         TrackingSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, brandId, createdAt])
+  @@index([siteId, createdAt])
+  @@map("assistant_conversations")
+}

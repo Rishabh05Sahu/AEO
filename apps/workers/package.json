@@ -1,0 +1,19 @@
+{
+  "name": "@acknowleg/workers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "paddle:setup": "tsx --env-file-if-exists=../../.env src/scripts/paddle-setup.ts"
+  },
+  "dependencies": {
+    "@acknowleg/core": "workspace:*",
+    "@acknowleg/domain": "workspace:*",
+    "@acknowleg/jobs": "workspace:*",
+    "tsx": "^4.23.15"
+  }
+}

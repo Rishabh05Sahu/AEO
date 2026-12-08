@@ -1,0 +1,131 @@
+// Agent workflows (ADR 0026): versioned JSON graphs, runs advanced one checkpointed step per job.
+
+// AGT-28/46: a workflow with its schedule; the definition lives in versions.
+model Workflow {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  brandId          String    @map("brand_id") @db.Uuid
+  name             String
+  // active | paused | archived
+  status           String    @default("active")
+  // Scheduled runs execute as this member, with their permissions at run time.
+  ownerId          String    @map("owner_id") @db.Uuid
+  currentVersionId String?   @map("current_version_id") @db.Uuid
+  // daily | weekly | null (manual only)
+  schedule         String?
+  nextRunAt        DateTime? @map("next_run_at")
+  lastRunAt        DateTime? @map("last_run_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand             @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  versions     WorkflowVersion[]
+  runs         WorkflowRun[]
+
+  @@index([organizationId, brandId])
+  @@index([schedule, nextRunAt])
+  @@map("workflows")
+}
+
+// AGT-46: immutable definitions; a run is pinned to the version it started on.
+model WorkflowVersion {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  workflowId     String   @map("workflow_id") @db.Uuid
+  number         Int
+  definition     Json
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workflow     Workflow      @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  runs         WorkflowRun[]
+
+  @@unique([workflowId, number])
+  @@map("workflow_versions")
+}
+
+// AGT-44/49/50: one execution with its cursor, budgets and usage.
+model WorkflowRun {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  workflowId     String    @map("workflow_id") @db.Uuid
+  versionId      String    @map("version_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  // queued | running | waiting_approval | paused | succeeded | failed | rejected | cancelled | limit_reached
+  status         String    @default("queued")
+  // manual | schedule
+  trigger        String
+  // The member the run acts as; permissions are re-checked before every step.
+  principalId    String    @map("principal_id") @db.Uuid
+  // The next node to execute; null when finished.
+  cursor         String?
+  stepsUsed      Int       @default(0) @map("steps_used")
+  modelCallsUsed Int       @default(0) @map("model_calls_used")
+  // Time spent executing steps (waiting for approval does not count).
+  activeMs       Int       @default(0) @map("active_ms")
+  errorMessage   String?   @map("error_message")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  finishedAt     DateTime? @map("finished_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workflow     Workflow          @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  version      WorkflowVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  steps        WorkflowStep[]
+  approvals    ApprovalRequest[]
+
+  @@index([organizationId, workflowId, createdAt])
+  @@map("workflow_runs")
+}
+
+// AGT-44/45: every node execution with input, output, duration and cost.
+model WorkflowStep {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  runId          String    @map("run_id") @db.Uuid
+  nodeId         String    @map("node_id")
+  nodeType       String    @map("node_type")
+  attempt        Int       @default(1)
+  // running | succeeded | failed | waiting | rejected
+  status         String
+  input          Json      @default("{}")
+  output         Json      @default("{}")
+  errorMessage   String?   @map("error_message")
+  modelCalls     Int       @default(0) @map("model_calls")
+  // The job execution that ran it: a retry of the same job finds its own unfinished step.
+  jobRunId       String?   @map("job_run_id") @db.Uuid
+  startedAt      DateTime  @default(now()) @map("started_at")
+  finishedAt     DateTime? @map("finished_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  run          WorkflowRun       @relation(fields: [runId], references: [id], onDelete: Cascade)
+  approvals    ApprovalRequest[]
+
+  @@index([organizationId, runId, startedAt])
+  @@map("workflow_steps")
+}
+
+// AGT-43: a run waiting for a member's decision.
+model ApprovalRequest {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  runId          String    @map("run_id") @db.Uuid
+  stepId         String    @map("step_id") @db.Uuid
+  title          String
+  // What will happen if approved, written by code from the run so far.
+  summary        String
+  // pending | approved | rejected | cancelled
+  status         String    @default("pending")
+  decidedById    String?   @map("decided_by_id") @db.Uuid
+  comment        String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  decidedAt      DateTime? @map("decided_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  run          WorkflowRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  step         WorkflowStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status, createdAt])
+  @@map("approval_requests")
+}

@@ -1,0 +1,70 @@
+# Single-server production (ADR 0036): web + workers + Caddy (automatic HTTPS) on one host.
+# Run by deploy.sh as: docker compose --env-file /opt/agp/compose.env -f /opt/agp/compose.yml ...
+# Secrets live only in /opt/agp/.env.production on the host (mode 600), never in the repository.
+name: agp
+
+x-app: &app
+  image: agp:current
+  env_file: /opt/agp/.env.production
+  restart: unless-stopped
+  volumes:
+    - storage:/data/storage
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  web:
+    <<: *app
+    environment:
+      SERVICE_NAME: web
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /data/storage
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: ["pnpm", "--filter", "@acknowleg/workers", "start"]
+    environment:
+      SERVICE_NAME: workers
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /data/storage
+
+  # One-off, before each rollout: prisma migrate deploy as the owner role (DATABASE_URL).
+  migrate:
+    <<: *app
+    profiles: [tools]
+    restart: "no"
+    command: ["pnpm", "db:migrate"]
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in /opt/agp/compose.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+volumes:
+  storage:
+  caddy_data:
+  caddy_config:

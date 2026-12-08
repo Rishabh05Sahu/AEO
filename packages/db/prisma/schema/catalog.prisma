@@ -1,0 +1,67 @@
+// Product catalogs imported from commerce platforms (Shopify first), for shopping visibility (Phase 13).
+
+model CatalogProduct {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  brandId           String    @map("brand_id") @db.Uuid
+  connectionId      String    @map("connection_id") @db.Uuid
+  // The platform's id, e.g. gid://shopify/Product/123.
+  externalId        String    @map("external_id")
+  title             String
+  handle            String
+  url               String?
+  // active | draft | archived
+  status            String
+  priceMin          Decimal?  @map("price_min") @db.Decimal(14, 2)
+  priceMax          Decimal?  @map("price_max") @db.Decimal(14, 2)
+  currency          String?
+  description       String    @default("")
+  platformUpdatedAt DateTime? @map("platform_updated_at")
+  syncedAt          DateTime  @map("synced_at")
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection      CmsConnection    @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  productMentions ProductMention[]
+
+  @@unique([connectionId, externalId])
+  @@index([organizationId, brandId])
+  @@map("catalog_products")
+}
+
+// SHP-03/04: a catalog product found in an AI answer (rules products-v1), with placement and price accuracy.
+model ProductMention {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  snapshotId     String   @map("snapshot_id") @db.Uuid
+  productId      String   @map("product_id") @db.Uuid
+  // title | url | title_and_url
+  method         String
+  matchedText    String   @map("matched_text")
+  // 1-based order among this brand's products found in the answer.
+  position       Int
+  // The answer cites the product's own page.
+  cited          Boolean
+  // The prompt itself named the product (the answer may only be echoing the question).
+  prompted       Boolean  @default(false)
+  // The sentence says the assistant cannot find, confirm or does not know the product.
+  unrecognized   Boolean  @default(false)
+  // Price the answer states next to the product, if any.
+  statedPrice    Decimal? @map("stated_price") @db.Decimal(14, 2)
+  statedCurrency String?  @map("stated_currency")
+  // match | mismatch | not_stated | unverifiable
+  priceStatus    String   @map("price_status")
+  // The sentence the price was read from (for review).
+  excerpt        String?
+  rulesVersion   String   @map("rules_version")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand          @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  snapshot     AnswerSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  product      CatalogProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([snapshotId, productId])
+  @@index([organizationId, brandId, productId])
+  @@map("product_mentions")
+}

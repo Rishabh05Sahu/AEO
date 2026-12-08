@@ -1,0 +1,50 @@
+// AI Marketing Analyst: a member's private conversations, grounded in read-only tool results.
+
+// AGT-01: one conversation, about one brand, visible only to the member who started it.
+model AnalystConversation {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  title          String
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand            @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  messages     AnalystMessage[]
+
+  @@index([organizationId, userId, updatedAt])
+  @@map("analyst_conversations")
+}
+
+// A question and its answer. The answer is stored with the tool results it was written from.
+model AnalystMessage {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  conversationId String    @map("conversation_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  question       String
+  // queued | running | answered | failed
+  status         String    @default("queued")
+  // [{ text, cites: ["T1"] }] after verification.
+  paragraphs     Json      @default("[]")
+  // [{ title, cites }]
+  actions        Json      @default("[]")
+  limitations    String    @default("")
+  // [{ id: "T1", tool, args, facts: [...], link }] exactly as the tools returned them.
+  evidence       Json      @default("[]")
+  // What verification removed: { uncited, unsupportedNumber, unknownTool, ... }.
+  dropped        Json      @default("{}")
+  errorMessage   String?   @map("error_message")
+  engine         String?
+  model          String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  answeredAt     DateTime? @map("answered_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation AnalystConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, conversationId, createdAt])
+  @@map("analyst_messages")
+}

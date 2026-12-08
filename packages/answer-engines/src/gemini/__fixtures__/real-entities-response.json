@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"entities\": [{\"name\": \"Google Analytics (GA4)\", \"evidence\": [6, 8, 15, 20, 42, 59, 87], \"competes\": false}, {\"name\": \"Microsoft Clarity\", \"evidence\": [11, 88], \"competes\": false}, {\"name\": \"Plausible\", \"evidence\": [16], \"competes\": false}, {\"name\": \"Fathom Analytics\", \"evidence\": [16], \"competes\": false}, {\"name\": \"Hotjar\", \"evidence\": [36, 88], \"competes\": false}, {\"name\": \"Google Search Console\", \"evidence\": [43, 45, 91], \"competes\": false}, {\"name\": \"HubSpot\", \"evidence\": [47, 92], \"competes\": false}, {\"name\": \"Zoho CRM\", \"evidence\": [47], \"competes\": false}, {\"name\": \"Salesforce\", \"evidence\": [47], \"competes\": false}, {\"name\": \"Google Ads\", \"evidence\": [52, 59], \"competes\": false}, {\"name\": \"Meta Ads Manager\", \"evidence\": [52], \"competes\": false}, {\"name\": \"LinkedIn Ads Manager\", \"evidence\": [52], \"competes\": false}, {\"name\": \"Google Looker Studio (formerly Data Studio)\", \"evidence\": [58, 90], \"competes\": false}, {\"name\": \"Google Sheets\", \"evidence\": [59, 62], \"competes\": false}, {\"name\": \"Excel\", \"evidence\": [62], \"competes\": false}, {\"name\": \"VWO\", \"evidence\": [69, 72], \"competes\": false}, {\"name\": \"Optimizely\", \"evidence\": [69, 72], \"competes\": false}]}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 2186,
+    "candidatesTokenCount": 420,
+    "totalTokenCount": 2606,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 2186
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "auIOa9OjN67u694P9-jISA"
+}

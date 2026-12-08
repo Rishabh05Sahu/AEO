@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"results\": [{\"ref\": \"E1\", \"label\": \"positive\", \"evidence\": [19, 20, 22], \"descriptors\": [\"industry giant\", \"intuitive interface\", \"strong mobile analytics\", \"equally powerful for web apps\", \"user-friendly interface\"]}, {\"ref\": \"E2\", \"label\": \"positive\", \"evidence\": [6, 7, 8], \"descriptors\": [\"market leader\", \"incredibly powerful\", \"top-notch\", \"built for scale\", \"deep behavioral analysis\"]}, {\"ref\": \"E3\", \"label\": \"positive\", \"evidence\": [41, 42, 43], \"descriptors\": [\"excellent option\", \"open-source product analytics\", \"all-in-one solution\", \"full data ownership\", \"cost-effective at scale\"]}, {\"ref\": \"E4\", \"label\": \"positive\", \"evidence\": [29, 30, 31], \"descriptors\": [\"killer feature\", \"automatically collects every user interaction\", \"game-changer\", \"define events retroactively\", \"significantly reducing engineering overhead\"]}]}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 1834,
+    "candidatesTokenCount": 236,
+    "totalTokenCount": 2070,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1834
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "65YOa_rXLqKz694PhrDbkQQ"
+}

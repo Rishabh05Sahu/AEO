@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"paragraphs\": [{\"text\": \"In the last 30 days, PostHog was mentioned in 35% of AI answers, totaling 17 mentions, with an average position of 3.1. In contrast, competitor Amplitude was mentioned in 71% of answers, with 34 mentions and an average position of 1.6. This indicates that Amplitude has a significantly higher share of voice and better positioning in AI answers compared to PostHog. (T1)\", \"cites\": [\"T1\"]}, {\"text\": \"One AI answer to the query \\\"best product analytics for b2b saas\\\" explicitly states that \\\"Amplitude is the most established choice for B2B teams,\\\" while only noting that \\\"PostHog is popular with developers.\\\" This suggests a perception gap where Amplitude is seen as the established leader for B2B SaaS. (T2)\", \"cites\": [\"T2\"]}, {\"text\": \"The domain g2.com was cited 19 times in AI answers, while posthog.com was cited only 4 times. This disparity in citations from a prominent review site may contribute to Amplitude's stronger performance. (T1)\", \"cites\": [\"T1\"]}], \"actions\": [{\"title\": \"Investigate g2.com: Identify the specific g2.com pages cited in AI answers that recommend competitors but not PostHog. (T1, T3)\", \"cites\": [\"T1\", \"T3\"]}, {\"title\": \"Pursue coverage on g2.com: Actively seek a listing, reviews, guest articles, or corrections on the identified g2.com pages to improve PostHog's visibility and recommendations. (T3)\", \"cites\": [\"T3\"]}, {\"title\": \"Address B2B positioning: Review and refine messaging to better position PostHog as a strong choice for B2B teams, directly addressing the perception that Amplitude is the \\\"most established choice.\\\" (T2)\", \"cites\": [\"T2\"]}], \"limitations\": \"\"}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 530,
+    "candidatesTokenCount": 426,
+    "totalTokenCount": 956,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 530
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "pR8Pa-XCL4Wz694Plc-2mAM"
+}

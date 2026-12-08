@@ -1,0 +1,151 @@
+// Sheets with AI columns (COL-01..09) and the organization's skills (COL-10..17).
+
+// COL-16: an instruction set (brand guidelines, standards, procedures), versioned and org-scoped.
+model Skill {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  name             String
+  // writing_guidelines | content_standards | research_procedure | reporting_template | marketing_procedure | other
+  kind             String
+  currentVersionId String?  @map("current_version_id") @db.Uuid
+  archived         Boolean  @default(false)
+  createdById      String?  @map("created_by_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  versions     SkillVersion[]
+
+  @@index([organizationId])
+  @@map("skills")
+}
+
+model SkillVersion {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  skillId        String   @map("skill_id") @db.Uuid
+  number         Int
+  body           String
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  skill        Skill        @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([skillId, number])
+  @@map("skill_versions")
+}
+
+// COL-01: a typed table belonging to a brand.
+model Sheet {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  name           String
+  template       String?
+  createdById    String?  @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  columns      SheetColumn[]
+  rows         SheetRow[]
+  runs         SheetRun[]
+
+  @@index([organizationId, brandId])
+  @@map("sheets")
+}
+
+model SheetColumn {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  sheetId        String   @map("sheet_id") @db.Uuid
+  // Stable key used in row values and exports, e.g. "keyword".
+  key            String
+  name           String
+  // input (typed or imported) | ai (computed per row)
+  kind           String
+  position       Int
+  instruction    String?
+  inputKeys      String[] @default([]) @map("input_keys")
+  skillId        String?  @map("skill_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sheet        Sheet        @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  cells        SheetCell[]
+
+  @@unique([sheetId, key])
+  @@map("sheet_columns")
+}
+
+model SheetRow {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  sheetId        String   @map("sheet_id") @db.Uuid
+  position       Int
+  // Input values by column key.
+  values         Json
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sheet        Sheet        @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  cells        SheetCell[]
+
+  @@index([organizationId, sheetId, position])
+  @@map("sheet_rows")
+}
+
+// An AI column's value for one row, with its own status, provenance and the inputs it was computed from.
+model SheetCell {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  sheetId        String   @map("sheet_id") @db.Uuid
+  rowId          String   @map("row_id") @db.Uuid
+  columnId       String   @map("column_id") @db.Uuid
+  // pending | done | failed | skipped
+  status         String
+  value          String?
+  errorMessage   String?  @map("error_message")
+  // Hash of instruction, skill version and inputs: unchanged rows are not recomputed.
+  inputHash      String   @map("input_hash")
+  skillVersionId String?  @map("skill_version_id") @db.Uuid
+  engine         String?
+  model          String?
+  writerVersion  String?  @map("writer_version")
+  runId          String?  @map("run_id") @db.Uuid
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  row          SheetRow     @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  column       SheetColumn  @relation(fields: [columnId], references: [id], onDelete: Cascade)
+
+  @@unique([rowId, columnId])
+  @@index([organizationId, columnId, status])
+  @@map("sheet_cells")
+}
+
+// One run of an AI column, processed in batches.
+model SheetRun {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  sheetId        String    @map("sheet_id") @db.Uuid
+  columnId       String    @map("column_id") @db.Uuid
+  // queued | running | done | halted | cancelled
+  status         String    @default("queued")
+  total          Int
+  done           Int       @default(0)
+  failed         Int       @default(0)
+  skipped        Int       @default(0)
+  haltReason     String?   @map("halt_reason")
+  requestedById  String?   @map("requested_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  finishedAt     DateTime? @map("finished_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sheet        Sheet        @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, sheetId, createdAt])
+  @@map("sheet_runs")
+}

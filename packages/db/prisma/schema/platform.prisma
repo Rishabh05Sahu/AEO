@@ -1,0 +1,128 @@
+// Platform records: background job tracking and audit trail.
+
+enum JobRunStatus {
+  queued
+  running
+  succeeded
+  failed
+  cancelled
+
+  @@map("job_run_status")
+}
+
+// User-visible record of a background job, independent of the queue backend (ADR 0008).
+model JobRun {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  jobName        String       @map("job_name")
+  status         JobRunStatus @default(queued)
+  idempotencyKey String       @map("idempotency_key")
+  input          Json
+  output         Json?
+  error          Json?
+  progress       Int          @default(0)
+  attempts       Int          @default(0)
+  createdById    String?      @map("created_by_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+  startedAt      DateTime?    @map("started_at")
+  finishedAt     DateTime?    @map("finished_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, jobName, idempotencyKey])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("job_runs")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  actorUserId    String?  @map("actor_user_id") @db.Uuid
+  action         String
+  targetType     String   @map("target_type")
+  targetId       String?  @map("target_id")
+  metadata       Json     @default("{}")
+  requestId      String?  @map("request_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+// Metered, cost-bearing activity attributable to an organization (provider calls, crawls...).
+model UsageEvent {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  // e.g. "answer_engine.call"
+  meter          String
+  quantity       Int      @default(1)
+  provider       String?
+  model          String?
+  inputTokens    Int?     @map("input_tokens")
+  outputTokens   Int?     @map("output_tokens")
+  toolCalls      Int?     @map("tool_calls")
+  jobRunId       String?  @map("job_run_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, meter, createdAt])
+  @@map("usage_events")
+}
+
+// Per-organization limit overrides. Defaults live in code config, not in pricing logic.
+model Entitlement {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  limitValue     Int      @map("limit_value")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@map("entitlements")
+}
+
+// In-app notification for one member. Text is rendered when created, so it stays accurate even
+// if names change later. `link` is relative to the organization (e.g. "brands/<id>/answers/<id>").
+model Notification {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  kind           String
+  title          String
+  body           String
+  link           String?
+  // Event that caused it (e.g. an answer_changes id); unique per recipient for idempotency.
+  sourceId       String?   @map("source_id") @db.Uuid
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceId])
+  @@index([organizationId, userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+// A member's alert choices in one organization. No row = every alert enabled.
+model NotificationPreference {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  // Notification kinds the member opted out of, e.g. "visibility.brand_gained".
+  disabledKinds  String[] @default([]) @map("disabled_kinds")
+  // Brands whose alerts the member does not want.
+  mutedBrandIds  String[] @default([]) @map("muted_brand_ids") @db.Uuid
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@map("notification_preferences")
+}

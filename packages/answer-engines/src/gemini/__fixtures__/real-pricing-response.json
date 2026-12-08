@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "{\"plans\": [{\"name\": \"Free\", \"nameLine\": 15, \"priceLines\": [17, 18]}, {\"name\": \"Plus\", \"nameLine\": 30, \"priceLines\": [32, 33]}, {\"name\": \"Growth\", \"nameLine\": 45, \"priceLines\": [47, 48, 49]}, {\"name\": \"Enterprise\", \"nameLine\": 57, \"priceLines\": [59, 60, 61]}]}"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 7326,
+    "candidatesTokenCount": 116,
+    "totalTokenCount": 7442,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 7326
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "B6sOa5CrEJHQg8UP_tvMiAQ"
+}
