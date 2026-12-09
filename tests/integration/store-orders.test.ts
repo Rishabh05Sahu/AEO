@@ -176,6 +176,11 @@ describe("store orders attributed to AI assistants (ORD-01)", () => {
       mentionRate: null,
     });
     expect(funnel.totals).toMatchObject({ orders: 2, revenue: { INR: 3_499_000_000n } });
+    // C1.5: AI orders are credited to the page their visit landed on.
+    expect(funnel.landingPages.map((p) => [p.path, p.orders])).toEqual([
+      ["/products/tee", 1],
+      ["/sale", 1],
+    ]);
     // Members see revenue; viewers do not (revenue:read starts at member).
     const member = await seedUser("Funnel member");
     await seedMembership(org.organizationId, member.id, "member");

@@ -34,6 +34,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
   - A failed run emails the repository's watchers.
 - **Email through Resend in production:** SMTP over TLS with a sending-only API key, from `no-reply@statwide.com`, for password reset, verification, invitations, lead alerts and weekly reports.
   - Sending starts once the domain's DNS records are verified.
+- **Landing pages for AI visitors** (Revenue › Conversion): the top 20 pages AI assistants send people to.
+  - For each page: AI visits, leads, orders, revenue and conversion rate.
+  - Leads and orders count toward the landing page of the visit that produced them.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

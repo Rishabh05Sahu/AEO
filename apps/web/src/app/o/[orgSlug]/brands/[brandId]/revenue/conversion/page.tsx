@@ -140,6 +140,46 @@ export default async function ConversionPage({
           )}
         </CardContent>
       </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Landing pages for AI visitors</CardTitle>
+          <CardDescription>
+            Where AI assistants send people, and which pages turn those visits into leads and orders. A lead or order
+            counts toward the landing page of the visit that produced it. Top 20 pages, query strings removed.
+            {data.landingCapped ? " Visit counts are capped at 100,000." : ""}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {data.landingPages.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No AI visits, leads or orders in this period.</p>
+          ) : (
+            <Table aria-label="Landing pages for AI visitors">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Page</TableHead>
+                  <TableHead className="text-right">AI visits</TableHead>
+                  <TableHead className="text-right">Leads</TableHead>
+                  <TableHead className="text-right">Orders</TableHead>
+                  <TableHead className="text-right">Revenue</TableHead>
+                  <TableHead className="text-right">Conversion</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.landingPages.map((p) => (
+                  <TableRow key={p.path} aria-label={`Landing page ${p.path}`}>
+                    <TableCell className="max-w-96 truncate font-mono text-xs">{p.path}</TableCell>
+                    <TableCell className="text-right tabular-nums">{n(p.visits)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{n(p.leads)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{n(p.orders)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{sum(p.revenue)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{pct(p.conversionRate)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
