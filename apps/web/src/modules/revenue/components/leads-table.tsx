@@ -22,6 +22,29 @@ interface LeadRow {
   crmStatus: string | null;
   crmError: string | null;
   createdAt: Date;
+  score: number;
+  temperature: "hot" | "warm" | "cold";
+  reasons: string[];
+}
+
+const TEMPERATURE_STYLE = {
+  hot: "bg-red-600 text-white",
+  warm: "bg-amber-500 text-white",
+  cold: "bg-muted text-muted-foreground",
+} as const;
+
+/** CNV-03: the lead's score; hovering (or reading with a screen reader) lists why. */
+function ScoreBadge({ lead }: { lead: LeadRow }) {
+  const why = lead.reasons.length ? lead.reasons.join("; ") : "No signals yet";
+  return (
+    <span
+      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${TEMPERATURE_STYLE[lead.temperature]}`}
+      title={why}
+      aria-label={`Score ${lead.score}, ${lead.temperature}: ${why}`}
+    >
+      {lead.temperature} · {lead.score}
+    </span>
+  );
 }
 
 function AiBadge({ lead }: { lead: LeadRow }) {
@@ -45,6 +68,7 @@ export function LeadsTable(props: {
       <TableHeader>
         <TableRow>
           <TableHead>Received</TableHead>
+          <TableHead>Score</TableHead>
           <TableHead>Contact</TableHead>
           <TableHead>Source</TableHead>
           <TableHead>Form and page</TableHead>
@@ -55,6 +79,9 @@ export function LeadsTable(props: {
         {props.leads.map((lead) => (
           <TableRow key={lead.id} aria-label={`Lead ${lead.email}`}>
             <TableCell className="align-top text-xs whitespace-nowrap">{formatDateTime(lead.createdAt)}</TableCell>
+            <TableCell className="align-top">
+              <ScoreBadge lead={lead} />
+            </TableCell>
             <TableCell className="max-w-80 align-top text-sm">
               <div className="font-medium">{lead.name ?? lead.email}</div>
               {lead.name ? <div>{lead.email}</div> : null}

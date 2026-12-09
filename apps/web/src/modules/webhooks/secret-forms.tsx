@@ -32,8 +32,19 @@ export function CreateEndpointForm({ action, events }: { action: Action; events:
   return (
     <form action={formAction} className="max-w-2xl space-y-3">
       <label className="grid gap-1.5 text-sm font-medium">
-        Endpoint URL (https)
+        Endpoint URL (https; for Slack, the incoming-webhook URL from your Slack app)
         <Input name="url" type="url" required placeholder="https://example.com/webhooks/agp" />
+      </label>
+      <label className="grid gap-1.5 text-sm font-medium">
+        Format
+        <select
+          name="format"
+          defaultValue="statwide"
+          className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+        >
+          <option value="statwide">Signed JSON event (your own system)</option>
+          <option value="slack">Slack message (Slack incoming webhook: https://hooks.slack.com/…)</option>
+        </select>
       </label>
       <label className="grid gap-1.5 text-sm font-medium">
         Description (optional)

@@ -79,7 +79,7 @@ export function ResultsTable({ rows, showOrders = false }: { rows: ResultRow[]; 
                 </>
               ) : null}
               <TableCell className="text-right tabular-nums">
-                {r.group === "paid" && spend.length > 0
+                {spend.length > 0
                   ? spend.map(([c, m]) => money(m, c)).join(" + ")
                   : r.group === "paid"
                     ? "No report"

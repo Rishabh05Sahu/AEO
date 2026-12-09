@@ -7,6 +7,7 @@ import { recordAudit } from "../audit";
 import { queueCapiEvent } from "../meta/capi.job";
 import { parseInput } from "../shared/parse-input";
 import { AI_TOUCHES, LEAD_STATUSES, leadFilterSchema, LIST_LIMIT } from "./leads.schema";
+import { scoreLead } from "./score";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -53,7 +54,7 @@ export async function listLeads(ctx: TenantContext, brandId: string, rawFilter: 
     ]);
     const counts = Object.fromEntries(AI_TOUCHES.map((t) => [t, 0])) as Record<(typeof AI_TOUCHES)[number], number>;
     for (const g of groups) counts[g.aiTouch as keyof typeof counts] = g._count._all;
-    return { leads, counts, filter };
+    return { leads: leads.map((lead) => ({ ...lead, ...scoreLead(lead) })), counts, filter };
   });
 }
 

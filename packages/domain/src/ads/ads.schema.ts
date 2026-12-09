@@ -1,11 +1,13 @@
 import { defineJob } from "@statwide/jobs";
 import { z } from "zod";
 
-export const AD_PLATFORMS = ["google_ads", "meta", "linkedin"] as const;
+/** chatgpt_ads: ads shown inside ChatGPT; no official reporting API, so spend comes from report files. */
+export const AD_PLATFORMS = ["google_ads", "meta", "linkedin", "chatgpt_ads"] as const;
 export const PLATFORM_LABEL: Record<(typeof AD_PLATFORMS)[number], string> = {
   google_ads: "Google Ads",
   meta: "Meta Ads",
   linkedin: "LinkedIn Ads",
+  chatgpt_ads: "ChatGPT Ads",
 };
 export const MAX_IMPORT_ROWS = 50_000;
 /** Metrics and rules look at this many days ending on the latest imported day, and the window before. */

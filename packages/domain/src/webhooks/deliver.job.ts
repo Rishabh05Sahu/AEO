@@ -4,6 +4,7 @@ import { defineJob, enqueueJob, registerJob, registerSystemJob, type JobQueue } 
 import { z } from "zod";
 import { cmsHttp } from "../content/cms/default-http";
 import { SIGNATURE_HEADER, signPayload } from "./events";
+import { slackMessage } from "./slack";
 
 /** Retry schedule after a failed attempt (about two days in total); then the delivery fails. */
 export const RETRY_DELAYS_MS = [
@@ -39,7 +40,7 @@ export const deliverRegistration = registerJob(deliverJob, async ({ organization
   const loaded = await withTenant(organizationId, (tx) =>
     tx.webhookDelivery.findFirst({
       where: { id: input.deliveryId, status: "pending" },
-      include: { endpoint: { select: { id: true, url: true, secret: true, active: true } } },
+      include: { endpoint: { select: { id: true, url: true, secret: true, active: true, format: true } } },
     }),
   );
   if (!loaded) return { skipped: "not pending" };
@@ -52,7 +53,8 @@ export const deliverRegistration = registerJob(deliverJob, async ({ organization
     );
     return { skipped: "endpoint disabled" };
   }
-  const body = JSON.stringify(loaded.payload);
+  // A12: Slack endpoints get a Slack message; everything else the signed JSON event.
+  const body = JSON.stringify(loaded.endpoint.format === "slack" ? slackMessage(loaded.payload) : loaded.payload);
   const timestamp = Math.floor(Date.now() / 1000);
   let statusCode: number | null = null;
   let error: string | null = null;
@@ -62,7 +64,7 @@ export const deliverRegistration = registerJob(deliverJob, async ({ organization
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "user-agent": "AI-Growth-Platform-Webhooks/1.0",
+        "user-agent": "Statwide-Webhooks/1.0",
         [SIGNATURE_HEADER]: signPayload(
           decryptSecret(loaded.endpoint.secret, secretContext(organizationId)),
           body,

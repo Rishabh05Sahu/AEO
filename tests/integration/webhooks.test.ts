@@ -120,6 +120,26 @@ describe("webhooks (Phase 14)", () => {
     expect(await listWebhookEndpoints(b.ctx)).toMatchObject([{ deliveries: [] }]);
   });
 
+  it("posts alerts to a Slack incoming webhook as a Slack message (A12)", async () => {
+    await expect(
+      createWebhookEndpoint(a.ctx, { url: URL_A, events: ["visibility.brand_lost"], format: "slack" }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    const SLACK = "https://hooks.slack.com/services/T000/B000/abc";
+    await createWebhookEndpoint(a.ctx, { url: SLACK, events: ["visibility.brand_lost"], format: "slack" });
+    await emit(a.organizationId, event(sid("slack1")));
+    expect(await dispatchDueDeliveries(queue)).toEqual({ queued: 1 });
+    await deliver();
+    expect(received).toHaveLength(1);
+    expect(received[0]!.url).toBe(SLACK);
+    const message = JSON.parse(received[0]!.body) as { text: string };
+    expect(Object.keys(message)).toEqual(["text"]);
+    expect(message.text).toContain("*Acme dropped out of an answer*");
+    expect(message.text).toContain("ChatGPT no longer mentions Acme");
+    expect(message.text).toMatch(
+      /<https?:\/\/[^|]+\|Open in Statwide>$|ChatGPT no longer mentions Acme for “best analytics tools”\.$/,
+    );
+  });
+
   it("retries failures on a backoff schedule, then gives up; switches off a failing endpoint", async () => {
     await createWebhookEndpoint(a.ctx, { url: URL_A, events: ["visibility.brand_lost"] });
     reply = 500;

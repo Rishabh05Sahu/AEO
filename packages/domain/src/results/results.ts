@@ -156,6 +156,12 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
     if (r.group === "ai") aiRevenue[o.currency] = (aiRevenue[o.currency] ?? 0n) + o.totalMicros;
   }
   for (const s of input.spend) {
+    // Ads inside an assistant are AI traffic (channel rules v2): their spend joins that row.
+    if (s.platform === "chatgpt_ads") {
+      const r = row({ key: "ai:ChatGPT Ads", group: "ai", label: "ChatGPT Ads" });
+      r.spend[s.currency] = (r.spend[s.currency] ?? 0n) + s.costMicros;
+      continue;
+    }
     const platform = s.platform as PaidPlatform;
     if (!(platform in PLATFORM_LABEL)) continue;
     const r = row({ key: `paid:${platform}`, group: "paid", label: PLATFORM_LABEL[platform] });

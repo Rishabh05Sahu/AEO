@@ -13,3 +13,4 @@ export {
 export { pagePath, sanitizeFields } from "./sanitize";
 export { contactProperties } from "./push-crm.job";
 export { setLeadPush } from "./lead-push.service";
+export { LEAD_SCORE_VERSION, scoreLead, type LeadTemperature, type ScoredLead } from "./score";

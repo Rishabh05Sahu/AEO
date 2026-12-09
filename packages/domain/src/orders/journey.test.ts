@@ -87,3 +87,38 @@ describe("order source from Shopify's customer journey", () => {
     });
   });
 });
+
+describe("ChatGPT Ads spend (report import)", () => {
+  it("joins the ChatGPT Ads row and gives cost per order", () => {
+    const { rows } = buildResults({
+      visits: [{ channel: "ai", aiEngine: "ChatGPT Ads", utmSource: "chatgpt", referrerHost: null }],
+      leads: [],
+      spend: [{ platform: "chatgpt_ads", currency: "INR", costMicros: 3_000_000_000n }],
+      orders: [
+        {
+          channel: "ai",
+          aiEngine: "ChatGPT Ads",
+          utmSource: "chatgpt",
+          referrerHost: null,
+          currency: "INR",
+          totalMicros: 4_000_000_000n,
+          cancelled: false,
+        },
+        {
+          channel: "ai",
+          aiEngine: "ChatGPT Ads",
+          utmSource: "chatgpt",
+          referrerHost: null,
+          currency: "INR",
+          totalMicros: 2_000_000_000n,
+          cancelled: false,
+        },
+      ],
+    });
+    const ads = rows.find((r) => r.key === "ai:ChatGPT Ads")!;
+    expect(ads).toMatchObject({ group: "ai", visits: 1, orders: 2, spend: { INR: 3_000_000_000n }, currency: "INR" });
+    expect(ads.costPerOrderMicros).toBe(1_500_000_000n);
+    // Organic ChatGPT never receives the ad spend.
+    expect(rows.find((r) => r.key === "ai:ChatGPT")).toBeUndefined();
+  });
+});

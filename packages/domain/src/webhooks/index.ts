@@ -8,3 +8,4 @@ export {
   setWebhookActive,
 } from "./endpoint.service";
 export { SIGNATURE_HEADER, signPayload, verifySignature, WEBHOOK_EVENTS, WEBHOOK_EVENT_TYPES } from "./events";
+export { isSlackWebhookUrl, slackEscape, slackMessage, WEBHOOK_FORMATS, type WebhookFormat } from "./slack";

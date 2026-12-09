@@ -16,6 +16,15 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Book a meeting from the website assistant.** Set an https booking link (Calendly, Google appointments) on Revenue › Assistant.
   - When the assistant hands a visitor to sales, the chat shows a Book a meeting button.
   - Each click is recorded as the conversion `meeting_booking`.
+- **ChatGPT Ads spend by report import.** On the Ads tab, add a ChatGPT Ads account and upload its daily campaign report.
+  - The spend joins the ChatGPT Ads row in Results, so cost per lead and cost per order appear.
+  - OpenAI has no public ads API yet, so the report file is the source.
+- **Lead score** (lead-score-v1): every lead shows hot, warm or cold with a 0-100 score. Hover to see the reasons.
+  - Signals: came from an AI assistant, work email, company, phone, detailed message, and asking from a pricing, demo or contact page.
+  - Computed on read; nothing is stored or sent.
+- **Slack alerts:** a webhook endpoint can use the Slack format with a Slack incoming-webhook URL.
+  - Alerts arrive as Slack messages with a link back, e.g. new leads, brand dropped from an answer, competitor changes.
+  - Text from visitors is escaped, so it cannot mention @channel or inject links.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

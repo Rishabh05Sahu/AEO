@@ -24,6 +24,7 @@ export async function createEndpointAction(orgSlug: string, _prev: ActionState, 
       await createWebhookEndpoint(ctx, {
         url: form.get("url"),
         description: form.get("description") ?? "",
+        format: form.get("format") ?? "statwide",
         events: form.getAll("event").filter((v) => typeof v === "string"),
       })
     ).secret;

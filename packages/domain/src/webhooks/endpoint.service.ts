@@ -9,6 +9,7 @@ import { recordAudit } from "../audit";
 import { parseInput } from "../shared/parse-input";
 import { enqueueDelivery, secretContext } from "./deliver.job";
 import { WEBHOOK_EVENT_TYPES } from "./events";
+import { isSlackWebhookUrl, WEBHOOK_FORMATS } from "./slack";
 
 const MAX_ENDPOINTS = 10;
 
@@ -33,11 +34,17 @@ function checkUrl(value: string): string {
   return url.toString();
 }
 
-const endpointSchema = z.object({
-  url: z.string().max(2000).transform(checkUrl),
-  description: z.string().trim().max(200).default(""),
-  events: z.array(z.enum(WEBHOOK_EVENT_TYPES as [string, ...string[]])).min(1, "Choose at least one event"),
-});
+const endpointSchema = z
+  .object({
+    url: z.string().max(2000).transform(checkUrl),
+    description: z.string().trim().max(200).default(""),
+    events: z.array(z.enum(WEBHOOK_EVENT_TYPES as [string, ...string[]])).min(1, "Choose at least one event"),
+    format: z.enum(WEBHOOK_FORMATS).default("statwide"),
+  })
+  .refine((e) => e.format !== "slack" || isSlackWebhookUrl(e.url), {
+    message: "Slack endpoints must be a Slack incoming-webhook URL (https://hooks.slack.com/…)",
+    path: ["url"],
+  });
 
 const newSecret = () => `whsec_${randomBytes(32).toString("base64url")}`;
 
@@ -86,6 +93,7 @@ export async function listWebhookEndpoints(ctx: TenantContext) {
         url: true,
         description: true,
         events: true,
+        format: true,
         active: true,
         failureCount: true,
         disabledReason: true,

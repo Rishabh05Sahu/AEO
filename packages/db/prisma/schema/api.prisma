@@ -30,6 +30,8 @@ model WebhookEndpoint {
   description    String   @default("")
   // Event types to send (see WEBHOOK_EVENTS).
   events         String[]
+  // A12: "statwide" (signed JSON event) or "slack" (Slack incoming-webhook message).
+  format         String   @default("statwide")
   // Encrypted signing secret ("whsec_…"), per organization.
   secret         String
   active         Boolean  @default(true)

@@ -42,4 +42,6 @@ export const CONNECTION_REQUIREMENTS: Record<string, string> = {
   google_ads: "Google Ads API developer token (Basic access) and an OAuth client; apply in the Google Ads API Center.",
   meta: "Connect Meta on the Ads tab and link this ad account (needs ads_management, approved in Meta App Review).",
   linkedin: "LinkedIn Marketing Developer Platform access (Advertising API) approved for your app.",
+  chatgpt_ads:
+    "OpenAI has no public ads API yet; upload ChatGPT Ads reports and make budget changes in OpenAI's ads manager.",
 };
