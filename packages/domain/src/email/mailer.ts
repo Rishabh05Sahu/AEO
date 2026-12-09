@@ -8,6 +8,10 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html: string;
+  /** Where replies go, e.g. the brand's sales inbox (C2.2). */
+  replyTo?: string;
+  /** Sender name shown instead of the product's; the address stays EMAIL_FROM's. */
+  fromName?: string;
 }
 
 /** Delivers one message. Production uses SMTP; tests install an in-memory transport. */
@@ -48,8 +52,20 @@ function smtpTransport(url: string): Transporter {
  * Without configuration, development logs the message (so links can be followed locally);
  * production refuses, because a silently dropped reset or verification email locks people out.
  */
-export async function sendEmail(message: EmailMessage): Promise<{ delivered: boolean }> {
-  const { from } = emailConfig();
+/** EMAIL_FROM's address under another display name; quotes, brackets and line breaks removed. */
+export function fromWithName(from: string, name: string | undefined): string {
+  const clean = name
+    ?.replace(/["<>\\\r\n]/g, "")
+    .trim()
+    .slice(0, 80);
+  if (!clean) return from;
+  const address = /<([^>]+)>/.exec(from)?.[1] ?? from.trim();
+  return `"${clean}" <${address}>`;
+}
+
+export async function sendEmail(input: EmailMessage): Promise<{ delivered: boolean }> {
+  const { fromName, ...message } = input;
+  const from = fromWithName(emailConfig().from, fromName);
   if (override) {
     await override({ ...message, from });
     return { delivered: true };

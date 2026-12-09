@@ -127,3 +127,43 @@ export function weeklyReportEmail(
     "You get this email because weekly reports are on in your alert preferences.",
   );
 }
+
+/**
+ * C2.2: the brand's own follow-up to a new website lead. The brand writes subject and body;
+ * `{first_name}` is the only placeholder and is filled from a sanitized name (letters only), so
+ * a form cannot put links or text of its choosing into the email.
+ */
+export function leadFollowUpEmail(
+  to: string,
+  input: {
+    brandName: string;
+    subject: string;
+    body: string;
+    firstName: string | null;
+    site: string;
+    bookingUrl: string | null;
+    replyTo: string | null;
+  },
+): EmailMessage {
+  const fill = (s: string, fallback: string) => s.replaceAll("{first_name}", input.firstName ?? fallback).trim();
+  const paragraphs = fill(input.body, "there")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const note = `You get this email because this address was entered in a form on ${input.site}. If that was not you, ignore it; you will not get more automatic emails.`;
+  const booking = input.bookingUrl ? { label: "Book a meeting", url: input.bookingUrl } : null;
+  const text = [...paragraphs, ...(booking ? [`${booking.label}: ${booking.url}`] : []), "", note].join("\n\n");
+  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#111;max-width:560px;margin:24px auto;line-height:1.5">
+${paragraphs.map((p) => `<p>${escapeHtml(p).replaceAll("\n", "<br>")}</p>`).join("\n")}
+${booking ? `<p><a href="${escapeHtml(booking.url)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">${escapeHtml(booking.label)}</a></p>` : ""}
+<p style="font-size:13px;color:#555">${escapeHtml(note)}</p>
+</body></html>`;
+  return {
+    to,
+    subject: fill(input.subject, "").replace(/\s+/g, " ").slice(0, 200),
+    text,
+    html,
+    fromName: input.brandName,
+    ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+  };
+}

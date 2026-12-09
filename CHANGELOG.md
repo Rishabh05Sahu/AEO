@@ -37,6 +37,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Landing pages for AI visitors** (Revenue › Conversion): the top 20 pages AI assistants send people to.
   - For each page: AI visits, leads, orders, revenue and conversion rate.
   - Leads and orders count toward the landing page of the visit that produced them.
+- **Instant follow-up email to new leads** (Revenue › Leads). The brand writes the subject and message; each new website lead gets it within a minute, from the brand's name, with replies going to the brand's inbox.
+  - `{first_name}` is filled only from a plain first name, so a form cannot put links into the email; the booking link (Assistant tab) is added as a button.
+  - Anti-abuse: off by default, one automatic email per address every 30 days, none for spam leads, at most 200 per site a day.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

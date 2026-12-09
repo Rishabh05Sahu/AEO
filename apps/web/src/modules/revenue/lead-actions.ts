@@ -1,6 +1,6 @@
 "use server";
 
-import { deleteLead, updateLeadStatus } from "@statwide/domain/leads";
+import { deleteLead, updateFollowUpSettings, updateLeadStatus } from "@statwide/domain/leads";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";
@@ -35,5 +35,29 @@ export async function deleteLeadAction(
     await deleteLead(ctx, leadId);
     revalidatePath(leadsPath(orgSlug, brandId));
     return "Lead deleted";
+  });
+}
+
+export async function updateFollowUpAction(
+  orgSlug: string,
+  brandId: string,
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  const text = (key: string) => {
+    const v = form.get(key);
+    return typeof v === "string" ? v : "";
+  };
+  return runAction("lead.follow_up_settings", async () => {
+    const enabled = form.get("enabled") === "on";
+    await updateFollowUpSettings(ctx, brandId, {
+      enabled,
+      subject: text("subject"),
+      body: text("body"),
+      replyTo: text("replyTo").trim(),
+    });
+    revalidatePath(leadsPath(orgSlug, brandId));
+    return enabled ? "Follow-up email on" : "Follow-up email saved (off)";
   });
 }

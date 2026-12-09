@@ -18,6 +18,11 @@ model TrackingSite {
   assistantGreeting   String?  @map("assistant_greeting")
   // CNV-02: https booking page (Calendly, Google appointment schedule…) offered when the assistant hands off to sales.
   assistantBookingUrl String?  @map("assistant_booking_url")
+  // C2.2: instant follow-up email to new website leads, written by the brand. Off by default.
+  followUpEnabled     Boolean  @default(false) @map("follow_up_enabled")
+  followUpSubject     String?  @map("follow_up_subject")
+  followUpBody        String?  @map("follow_up_body")
+  followUpReplyTo     String?  @map("follow_up_reply_to")
   createdById         String?  @map("created_by_id") @db.Uuid
   createdAt           DateTime @default(now()) @map("created_at")
 

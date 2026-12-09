@@ -1,9 +1,10 @@
-import { AI_TOUCHES, listLeads } from "@statwide/domain/leads";
+import { AI_TOUCHES, getFollowUpSettings, listLeads } from "@statwide/domain/leads";
 import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { loadBrand } from "@/modules/brands/load-brand";
+import { FollowUpCard } from "@/modules/revenue/components/follow-up-card";
 import { LeadsTable } from "@/modules/revenue/components/leads-table";
 import { RevenueNav } from "@/modules/revenue/components/revenue-nav";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -26,7 +27,10 @@ export default async function LeadsPage({
       ? { aiTouch: query.ai }
       : {}),
   };
-  const { leads, counts } = await listLeads(ctx, brand.id, filter);
+  const [{ leads, counts }, followUp] = await Promise.all([
+    listLeads(ctx, brand.id, filter),
+    getFollowUpSettings(ctx, brand.id),
+  ]);
   const base = `/o/${orgSlug}/brands/${brand.id}/revenue`;
   const filterHref = (ai?: string) => `${base}/leads${ai ? `?ai=${ai}` : ""}` as Route;
   const exportHref = `${base}/leads/export${filter.aiTouch ? `?ai=${filter.aiTouch}` : ""}`;
@@ -76,6 +80,7 @@ export default async function LeadsPage({
           />
         </CardContent>
       </Card>
+      <FollowUpCard orgSlug={orgSlug} brandId={brand.id} settings={followUp} canManage={can(ctx, "revenue:manage")} />
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Capture leads from your forms</CardTitle>

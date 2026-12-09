@@ -6,6 +6,7 @@ import { notifyMembers } from "../notifications/notification.service";
 import { identityHash, normalizeEmail } from "../revenue/identity";
 import { attributeJob, SESSION_GAP_MS } from "../revenue/revenue.schema";
 import { parseInput } from "../shared/parse-input";
+import { followUpJob } from "./follow-up";
 import { DUPLICATE_WINDOW_MS, notifySalesJob, pushCrmJob, submitLeadSchema, type AiTouch } from "./leads.schema";
 import { pagePath, sanitizeFields } from "./sanitize";
 
@@ -99,6 +100,7 @@ export async function recordLead(
         allowedHosts: true,
         identitySalt: true,
         lookbackDays: true,
+        followUpEnabled: true,
       },
     }),
   );
@@ -209,6 +211,14 @@ export async function recordLead(
           idempotencyKey: `lead:${result.leadId}`,
         },
       );
+      if (site.followUpEnabled) {
+        await enqueueJob(
+          meta.queue,
+          followUpJob,
+          { leadId: result.leadId },
+          { organizationId: site.organizationId, idempotencyKey: `lead-follow-up:${result.leadId}` },
+        );
+      }
     }
     await queueCapiEvent(
       meta.queue,

@@ -1,5 +1,6 @@
 export {
   emailConfig,
+  fromWithName,
   EmailNotConfiguredError,
   sendEmail,
   setEmailTransportOverride,
@@ -9,6 +10,7 @@ export {
 export {
   invitationEmail,
   leadAlertEmail,
+  leadFollowUpEmail,
   passwordResetEmail,
   verifyEmailMessage,
   weeklyReportEmail,

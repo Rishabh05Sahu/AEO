@@ -3,43 +3,45 @@
 // because a lead's purpose is follow-up; they stay inside the organization (RLS) and are exported
 // and deleted with it.
 model Lead {
-  id              String   @id @default(uuid(7)) @db.Uuid
-  organizationId  String   @map("organization_id") @db.Uuid
-  brandId         String   @map("brand_id") @db.Uuid
-  siteId          String   @map("site_id") @db.Uuid
+  id              String    @id @default(uuid(7)) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  brandId         String    @map("brand_id") @db.Uuid
+  siteId          String    @map("site_id") @db.Uuid
   // Null when the browser sends Do Not Track / Global Privacy Control (no visit link then).
-  visitorId       String?  @map("visitor_id") @db.Uuid
-  sessionId       String?  @map("session_id") @db.Uuid
+  visitorId       String?   @map("visitor_id") @db.Uuid
+  sessionId       String?   @map("session_id") @db.Uuid
   email           String
   name            String?
   phone           String?
   company         String?
   message         String?
   // Other form fields, sanitized: at most 20 string values of 500 characters.
-  fields          Json     @default("{}")
-  formName        String?  @map("form_name")
-  pageUrl         String   @map("page_url")
+  fields          Json      @default("{}")
+  formName        String?   @map("form_name")
+  pageUrl         String    @map("page_url")
   // Channel of the visit that submitted the form (ai | search | … | unknown).
   channel         String
-  aiEngine        String?  @map("ai_engine")
+  aiEngine        String?   @map("ai_engine")
   // direct: that visit came from an AI assistant; assisted: an earlier visit in the lookback did; none.
-  aiTouch         String   @map("ai_touch")
-  aiTouchEngine   String?  @map("ai_touch_engine")
+  aiTouch         String    @map("ai_touch")
+  aiTouchEngine   String?   @map("ai_touch_engine")
   // Same salted hash as tracked identities and CRM imports, so revenue attribution can join.
-  identityHash    String   @map("identity_hash")
+  identityHash    String    @map("identity_hash")
   // new | contacted | qualified | won | lost | spam
-  status          String   @default("new")
+  status          String    @default("new")
   // LEAD-04 CRM push: null (not pushed) | pending | sent | failed
-  crmStatus       String?  @map("crm_status")
-  crmContactId    String?  @map("crm_contact_id")
-  crmError        String?  @map("crm_error")
+  crmStatus       String?   @map("crm_status")
+  crmContactId    String?   @map("crm_contact_id")
+  crmError        String?   @map("crm_error")
   // Platform lead id (Meta Lead Ads leadgen id); unique per site, so a webhook retry adds nothing.
-  externalId      String?  @map("external_id")
+  externalId      String?   @map("external_id")
   // META-04 Conversions API: null | pending | sent | failed (last event)
-  metaEventStatus String?  @map("meta_event_status")
-  metaEventError  String?  @map("meta_event_error")
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  metaEventStatus String?   @map("meta_event_status")
+  metaEventError  String?   @map("meta_event_error")
+  // C2.2: when the brand's follow-up email went to this lead (null: not sent).
+  followUpSentAt  DateTime? @map("follow_up_sent_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand         Brand                   @relation(fields: [brandId], references: [id], onDelete: Cascade)
@@ -51,6 +53,7 @@ model Lead {
   @@unique([siteId, externalId])
   @@index([organizationId, brandId, createdAt])
   @@index([siteId, identityHash])
+  @@index([siteId, followUpSentAt])
   @@map("leads")
 }
 

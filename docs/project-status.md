@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-04 · Current phase: **Phase 15: launch readiness (deployment files, security review, email, legal pages, data export/deletion); AWS server waits on account verification**_
+_Last updated: 2026-12-09 · Current phase: **Phase 16: sales and conversion. Live at https://aeo.statwide.com (AWS Mumbai single server, Neon Singapore). Email via Resend waits on DNS records for statwide.com**_
 
 This file lets a new session continue without repeating analysis. Read it first, then [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -569,6 +569,17 @@ This file lets a new session continue without repeating analysis. Read it first,
 - Webhooks need an HTTPS address, so they wait for the deployment. Real merchants need Shopify's app review, which needs the public deployment (Phase 15).
 - Migration `shopify`.
 
+### Phase 15 exit: deployed (2026-12-08)
+- Product renamed to **Statwide** (ADR 0044). Single server in AWS ap-south-1 (Elastic IP 15.252.26.28; Docker Compose web, worker, Caddy) at `aeo.statwide.com`; database Neon `statwide-prod` (Singapore). Deploy with `infrastructure/single-server/deploy.sh 15.252.26.28`; see [deployment.md](operations/deployment.md).
+- Shopify app version with `read_orders` released; HubSpot app connected; uptime check in GitHub Actions every 10 minutes.
+
+### Phase 16, milestone 1: sales and conversion (2026-12-09)
+- **Store orders** attributed to AI assistants from Shopify's customer journey; **ChatGPT Ads** as its own source (channel rules v2) with report import for spend; Results v2 with orders, revenue and cost per order (ADR 0045).
+- **Conversion screen** (visibility → visits → leads and orders → revenue, per assistant) with **landing pages for AI visitors**.
+- **Website assistant meeting booking**, **lead score**, **Slack alerts**, **weekly report** (email with revenue to members allowed to see it; in-app alert without).
+- **Instant follow-up email to new leads (C2.2):** brand-written, sent from the brand name with reply-to; off by default; one per address per 30 days, none for spam, 200 per site a day; only a plain first name is merged.
+- Verified: typecheck and lint clean; 263 domain unit tests; 244/244 integration tests on local Docker `agp_test`.
+
 ## 2. Verified on 2026-12-04
 
 | Gate | Result |
@@ -611,6 +622,7 @@ Database: `.env` points at Neon (project "ai aeo", Singapore, Postgres 18.7). Al
 - **Flaky test:** `integration/analyst.test.ts` › prompt-injection suite failed once in five full runs on 2026-12-04 and passed in every other run, including three isolated runs. Not investigated yet.
 
 ## 4. Next milestones
+0. **Phase 16 next:** GA4 import; Perplexity and Claude engines (keys needed); Google AI Overviews via a licensed provider; lead routing and WhatsApp alerts; WooCommerce, Salesforce and Zoho connectors; SSO and agency white-label.
 1. **OpenAI live verification** once credits exist (replace the synthetic fixture with a real one).
 2. **Email delivery** for alerts, invitations, password reset and verification once a provider is chosen (preferences are in place).
 3. **A search-grounded engine whose terms allow monitoring** (e.g. Perplexity API; check its terms first) or a licensed data source.
@@ -637,4 +649,7 @@ Database: `.env` points at Neon (project "ai aeo", Singapore, Postgres 18.7). Al
 | Neon owner password | Rotation recommended (was visible during setup) |
 | Invitations / password reset | Transactional email provider (SMTP), e.g. Resend or Brevo |
 | CI | A GitHub repository |
-| AWS deployment | AWS account verification (pending), Neon `statwide-prod` owner connection string, GoDaddy access for DNS, business details for the legal pages |
+| Email sending | The owner of statwide.com's Cloudflare account adds Resend's 3 DNS records (TXT `resend._domainkey`, CNAME `send`, CNAME `rsend`); then verify in Resend and set `AUTH_REQUIRE_EMAIL_VERIFICATION=on` |
+| Legal pages | Business name and address |
+| More engines | Perplexity and Anthropic API keys |
+| Shopify orders | Existing stores reconnect to grant `read_orders` |
