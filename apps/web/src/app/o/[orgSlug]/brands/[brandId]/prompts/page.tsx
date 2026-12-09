@@ -3,6 +3,7 @@ import { can } from "@statwide/tenancy";
 import { MessageSquareTextIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { loadBrand } from "@/modules/brands/load-brand";
+import { SearchDemandCard } from "@/modules/google/search-demand-card";
 import { createPromptAction } from "@/modules/prompts/actions";
 import { PromptDiscoveryCard } from "@/modules/prompts/components/prompt-discovery-card";
 import { PromptForm } from "@/modules/prompts/components/prompt-form";
@@ -12,8 +13,16 @@ import { EmptyState } from "@/shared/components/empty-state";
 
 export const metadata: Metadata = { title: "Prompts" };
 
-export default async function PromptsPage({ params }: PageProps<"/o/[orgSlug]/brands/[brandId]/prompts">) {
+export default async function PromptsPage({
+  params,
+  searchParams,
+}: PageProps<"/o/[orgSlug]/brands/[brandId]/prompts">) {
   const { orgSlug, brandId } = await params;
+  const query = await searchParams;
+  const notice = {
+    ...(typeof query.google === "string" ? { google: query.google } : {}),
+    ...(typeof query.reason === "string" ? { reason: query.reason } : {}),
+  };
   const { ctx, brand } = await loadBrand(orgSlug, brandId);
   const [prompts, discovery, topics] = await Promise.all([
     listPrompts(ctx, brand.id),
@@ -36,6 +45,7 @@ export default async function PromptsPage({ params }: PageProps<"/o/[orgSlug]/br
         discovery={discovery}
         canWrite={canWrite}
       />
+      <SearchDemandCard ctx={ctx} orgSlug={orgSlug} brandId={brand.id} notice={notice} />
       {prompts.length > 0 ? (
         <PromptTopicsCard
           orgSlug={orgSlug}

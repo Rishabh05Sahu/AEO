@@ -215,3 +215,50 @@ model CrmConnection {
   @@unique([brandId, provider])
   @@map("crm_connections")
 }
+
+// A6/A13: a brand's Google account link (Search Console now; GA4 next). Tokens encrypted.
+model GoogleConnection {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  organizationId    String    @map("organization_id") @db.Uuid
+  brandId           String    @unique @map("brand_id") @db.Uuid
+  // Encrypted JSON: access token, expiry, refresh token. Null once disconnected or revoked.
+  secret            String?
+  scopes            String[]  @default([])
+  // The Search Console property synced, e.g. "sc-domain:acme.com" or "https://www.acme.com/".
+  searchConsoleSite String?   @map("search_console_site")
+  availableSites    String[]  @default([]) @map("available_sites")
+  // ok | failed
+  status            String    @default("ok")
+  statusMessage     String?   @map("status_message")
+  lastSyncedAt      DateTime? @map("last_synced_at")
+  createdById       String?   @map("created_by_id") @db.Uuid
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  queries      SearchQuery[]
+
+  @@map("google_connections")
+}
+
+// One Search Console query of the brand's site over the last synced 28 days (top 5,000).
+model SearchQuery {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  query          String
+  clicks         Int
+  impressions    Int
+  position       Float
+  periodStart    DateTime @map("period_start") @db.Date
+  periodEnd      DateTime @map("period_end") @db.Date
+  syncedAt       DateTime @map("synced_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand            @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  connection   GoogleConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, query])
+  @@map("search_queries")
+}

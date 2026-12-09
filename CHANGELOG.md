@@ -55,6 +55,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **WhatsApp lead alerts** (Settings › Alerts): a WhatsApp message the moment a lead arrives, through the organization's own WhatsApp Business (Cloud API) number and an approved template.
   - Goes to the same people as the lead email (the owner only when routing is on), to members who added their own number.
   - Only brand, source, first name and page are sent; email and phone stay in the app. The access token is stored encrypted; a refused token is shown on the settings page.
+- **Search demand from Google Search Console** (Prompts): connect the brand's Google account (read-only) and see, for each tracked prompt, the Google impressions and clicks of matching searches, plus the top searches no prompt covers yet.
+  - Matching is literal: every distinctive word of the search appears in the prompt. Searches naming the brand are counted separately. These are the site's own impressions, not market volume.
+  - Top 5,000 queries of the last settled 28 days; on demand and daily. Tokens encrypted; a revoked token asks to reconnect. Needs `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` on the server.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

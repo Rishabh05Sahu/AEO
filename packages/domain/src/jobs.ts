@@ -31,6 +31,7 @@ import { metaAudienceRegistration } from "./meta/audience.job";
 import { metaCapiRegistration } from "./meta/capi.job";
 import { metaFetchLeadRegistration } from "./meta/fetch-lead.job";
 import { metaSyncDispatcher, metaSyncRegistration } from "./meta/sync-insights.job";
+import { searchSyncDispatcher, searchSyncRegistration } from "./google/sync.job";
 import { orderSyncDispatcher, syncOrdersRegistration } from "./orders/sync-orders.job";
 import { syncWooOrdersRegistration } from "./orders/woo-sync.job";
 import { weeklyReportDispatcher, weeklyReportRegistration } from "./reports/weekly-report.job";
@@ -72,6 +73,7 @@ export const JOB_REGISTRATIONS: readonly JobRegistration[] = [
   generateCreativesRegistration,
   syncCatalogRegistration,
   syncOrdersRegistration,
+  searchSyncRegistration,
   syncWooOrdersRegistration,
   weeklyReportRegistration,
   attributeRegistration,
@@ -100,6 +102,7 @@ export function systemJobs(queue: JobQueue): SystemJobRegistration[] {
     adSyncDispatcher(queue),
     metaSyncDispatcher(queue),
     orderSyncDispatcher(queue),
+    searchSyncDispatcher(queue),
     weeklyReportDispatcher(queue),
   ];
 }
