@@ -3,8 +3,11 @@
 import {
   beginGoogleInstall,
   disconnectGoogle,
+  requestGoogleSync,
   requestSearchSync,
+  selectGa4Property,
   selectSearchConsoleSite,
+  type GoogleProduct,
 } from "@statwide/domain/google";
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
@@ -20,12 +23,18 @@ import { GOOGLE_COOKIE_PATH, GOOGLE_STATE_COOKIE } from "./cookie";
 const promptsPath = (orgSlug: string, brandId: string) => `/o/${orgSlug}/brands/${brandId}/prompts`;
 
 /** Starts "Connect Google": the state goes into a signed httpOnly cookie, then the admin consents on Google. */
-export async function connectGoogleAction(orgSlug: string, brandId: string, _prev: ActionState) {
+export async function connectGoogleAction(
+  orgSlug: string,
+  brandId: string,
+  product: GoogleProduct,
+  _prev: ActionState,
+) {
   const ctx = await requireTenant(orgSlug);
   let target = "";
   const state = await runAction("google.connect", async () => {
     const install = await beginGoogleInstall(ctx, brandId, {
       orgSlug,
+      product,
       redirectUri: `${(process.env.APP_URL ?? "").replace(/\/$/, "")}/api/integrations/google/callback`,
     });
     (await cookies()).set(GOOGLE_STATE_COOKIE, sealValue(install.state), {
@@ -66,5 +75,25 @@ export async function disconnectGoogleAction(orgSlug: string, brandId: string, _
     await disconnectGoogle(ctx, brandId);
     revalidatePath(promptsPath(orgSlug, brandId));
     return "Google disconnected";
+  });
+}
+
+const resultsPath = (orgSlug: string, brandId: string) => `/o/${orgSlug}/brands/${brandId}/revenue/results`;
+
+export async function selectGa4Action(orgSlug: string, brandId: string, _prev: ActionState, form: FormData) {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("google.select_ga4", async () => {
+    await selectGa4Property(ctx, getJobQueue(), brandId, form.get("property"));
+    revalidatePath(resultsPath(orgSlug, brandId));
+    return "GA4 property saved; syncing…";
+  });
+}
+
+export async function syncGa4Action(orgSlug: string, brandId: string, _prev: ActionState) {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("google.sync_ga4", async () => {
+    await requestGoogleSync(ctx, getJobQueue(), brandId, "analytics");
+    revalidatePath(resultsPath(orgSlug, brandId));
+    return "Syncing GA4… refresh in a minute.";
   });
 }

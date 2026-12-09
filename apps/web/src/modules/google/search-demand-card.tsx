@@ -46,7 +46,7 @@ export async function SearchDemandCard({
         {!c ? (
           data.available ? (
             admin ? (
-              <ActionButton action={connectGoogleAction.bind(null, orgSlug, brandId)} variant="outline">
+              <ActionButton action={connectGoogleAction.bind(null, orgSlug, brandId, "search")} variant="outline">
                 Connect Google Search Console
               </ActionButton>
             ) : (
@@ -94,7 +94,7 @@ export async function SearchDemandCard({
                   </ActionButton>
                 ) : null}
                 {!c.connected ? (
-                  <ActionButton action={connectGoogleAction.bind(null, orgSlug, brandId)} variant="outline">
+                  <ActionButton action={connectGoogleAction.bind(null, orgSlug, brandId, "search")} variant="outline">
                     Connect again
                   </ActionButton>
                 ) : null}

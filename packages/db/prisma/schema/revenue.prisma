@@ -227,6 +227,10 @@ model GoogleConnection {
   // The Search Console property synced, e.g. "sc-domain:acme.com" or "https://www.acme.com/".
   searchConsoleSite String?   @map("search_console_site")
   availableSites    String[]  @default([]) @map("available_sites")
+  // A13: the GA4 property synced ("properties/123") and the ones the account can read [{ id, name }].
+  ga4Property       String?   @map("ga4_property")
+  ga4Properties     Json      @default("[]") @map("ga4_properties")
+  ga4SyncedAt       DateTime? @map("ga4_synced_at")
   // ok | failed
   status            String    @default("ok")
   statusMessage     String?   @map("status_message")
@@ -237,6 +241,7 @@ model GoogleConnection {
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
   queries      SearchQuery[]
+  ga4Traffic   Ga4Traffic[]
 
   @@map("google_connections")
 }
@@ -261,4 +266,29 @@ model SearchQuery {
 
   @@unique([brandId, query])
   @@map("search_queries")
+}
+
+// A13: GA4 sessions and key events per day, source and medium (last 28 days, replaced on sync).
+model Ga4Traffic {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  date           DateTime @db.Date
+  source         String
+  medium         String
+  // Same channel rules as tracked visits (ai | search | social | …).
+  channel        String
+  aiEngine       String?  @map("ai_engine")
+  sessions       Int
+  keyEvents      Float    @map("key_events")
+  rulesVersion   String   @map("rules_version")
+  syncedAt       DateTime @map("synced_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand            @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  connection   GoogleConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, date, source, medium])
+  @@map("ga4_traffic")
 }

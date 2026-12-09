@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   if (!user) return NextResponse.redirect(`${appUrl}/sign-in`);
   if (!state) return NextResponse.redirect(`${appUrl}/`);
 
-  const page = `${appUrl}/o/${state.orgSlug}/brands/${state.brandId}/prompts`;
+  const page = `${appUrl}/o/${state.orgSlug}/brands/${state.brandId}/${state.product === "analytics" ? "revenue/results" : "prompts"}`;
   try {
     const ctx = await resolveTenantBySlug(user.id, state.orgSlug);
     await completeGoogleInstall(ctx, cmsHttp(), getJobQueue(), new URL(request.url).searchParams, state);

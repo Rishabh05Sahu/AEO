@@ -16,6 +16,7 @@ model Organization {
   whatsappConnection      WhatsappConnection?
   googleConnections       GoogleConnection[]
   searchQueries           SearchQuery[]
+  ga4Traffic              Ga4Traffic[]
   brands                  Brand[]
   competitors             Competitor[]
   prompts                 Prompt[]

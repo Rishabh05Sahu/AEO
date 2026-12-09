@@ -17,6 +17,7 @@ model Brand {
   reportLinks            ReportLink[]
   googleConnection       GoogleConnection?
   searchQueries          SearchQuery[]
+  ga4Traffic             Ga4Traffic[]
   prompts                Prompt[]
   promptRuns             PromptRun[]
   promptSuggestions      PromptSuggestion[]

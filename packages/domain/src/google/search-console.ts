@@ -48,7 +48,8 @@ export async function googleAccessToken(
   return outcome.token;
 }
 
-async function call(http: CmsHttp, token: string, url: string, body?: unknown): Promise<unknown> {
+/** One authenticated Google API call (JSON). */
+export async function googleCall(http: CmsHttp, token: string, url: string, body?: unknown): Promise<unknown> {
   let response;
   try {
     response = await http({
@@ -66,16 +67,13 @@ async function call(http: CmsHttp, token: string, url: string, body?: unknown): 
   }
   if (response.status === 401) throw new GoogleError(RECONNECT_GOOGLE, false, 401);
   if (response.status === 403)
-    throw new GoogleError("This Google account cannot read that Search Console property", false, 403);
+    throw new GoogleError("This Google account cannot read that Google property", false, 403);
   if (response.status >= 400)
-    throw new GoogleError(
-      `Search Console returned HTTP ${response.status}`,
-      response.status === 429 || response.status >= 500,
-    );
+    throw new GoogleError(`Google returned HTTP ${response.status}`, response.status === 429 || response.status >= 500);
   try {
     return JSON.parse(response.body) as unknown;
   } catch {
-    throw new GoogleError("Search Console returned a response that is not JSON", false);
+    throw new GoogleError("Google returned a response that is not JSON", false);
   }
 }
 
@@ -85,7 +83,7 @@ const sitesSchema = z.object({
 
 /** Properties the account can read (unverified ones excluded). */
 export async function listSearchConsoleSites(http: CmsHttp, token: string): Promise<string[]> {
-  const parsed = sitesSchema.safeParse(await call(http, token, `${API}/sites`));
+  const parsed = sitesSchema.safeParse(await googleCall(http, token, `${API}/sites`));
   if (!parsed.success) throw new GoogleError("Unexpected Search Console sites response", false);
   return parsed.data.siteEntry.filter((s) => s.permissionLevel !== "siteUnverifiedUser").map((s) => s.siteUrl);
 }
@@ -127,7 +125,7 @@ export async function topQueries(
   site: string,
   range: { startDate: string; endDate: string },
 ): Promise<SearchRow[]> {
-  const json = await call(http, token, `${API}/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
+  const json = await googleCall(http, token, `${API}/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
     ...range,
     dimensions: ["query"],
     type: "web",

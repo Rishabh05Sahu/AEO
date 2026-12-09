@@ -5,6 +5,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { money, ResultsTable } from "@/modules/revenue/components/results-table";
+import { Ga4Card } from "@/modules/google/ga4-card";
 import { ExportCard } from "@/modules/revenue/components/export-card";
 import { enableWooOrdersAction, syncOrdersAction } from "@/modules/revenue/order-actions";
 import { ActionButton } from "@/shared/components/action-button";
@@ -20,7 +21,12 @@ export default async function ResultsPage({
   const { orgSlug, brandId } = await params;
   const { ctx, brand } = await loadBrand(orgSlug, brandId);
   if (!can(ctx, "revenue:read")) forbidden();
-  const data = await getChannelResults(ctx, brand.id, { days: Number((await searchParams).days) || 30 });
+  const query = await searchParams;
+  const data = await getChannelResults(ctx, brand.id, { days: Number(query.days) || 30 });
+  const notice = {
+    ...(typeof query.google === "string" ? { google: query.google } : {}),
+    ...(typeof query.reason === "string" ? { reason: query.reason } : {}),
+  };
   const base = `/o/${orgSlug}/brands/${brand.id}/revenue`;
   const hasStore = data.storeConnections.length > 0;
   const showOrders = hasStore || data.totals.orders > 0 || data.wooCandidates.length > 0;
@@ -113,6 +119,7 @@ export default async function ResultsPage({
           )}
         </CardContent>
       </Card>
+      <Ga4Card ctx={ctx} orgSlug={orgSlug} brandId={brand.id} notice={notice} />
       {can(ctx, "export:read") ? <ExportCard base={base} brandId={brand.id} orgSlug={orgSlug} /> : null}
     </div>
   );

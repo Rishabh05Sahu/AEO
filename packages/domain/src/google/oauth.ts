@@ -10,6 +10,13 @@ import type { CmsHttp } from "../content/cms/cms-http";
 export const GOOGLE_AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 export const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const SEARCH_CONSOLE_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
+export const ANALYTICS_SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
+/** What a "Connect" click asks Google for: Search Console (Prompts) or GA4 (Results). */
+export type GoogleProduct = "search" | "analytics";
+export const PRODUCT_SCOPE: Record<GoogleProduct, string> = {
+  search: SEARCH_CONSOLE_SCOPE,
+  analytics: ANALYTICS_SCOPE,
+};
 
 export class GoogleError extends Error {
   override readonly name = "GoogleError";
@@ -33,12 +40,17 @@ export function googleAppConfig(env = process.env): GoogleAppConfig | null {
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
-export function googleAuthorizeUrl(input: { clientId: string; redirectUri: string; state: string }) {
+export function googleAuthorizeUrl(input: {
+  clientId: string;
+  redirectUri: string;
+  state: string;
+  product: GoogleProduct;
+}) {
   const params = new URLSearchParams({
     client_id: input.clientId,
     redirect_uri: input.redirectUri,
     response_type: "code",
-    scope: SEARCH_CONSOLE_SCOPE,
+    scope: PRODUCT_SCOPE[input.product],
     access_type: "offline",
     include_granted_scopes: "true",
     prompt: "consent",

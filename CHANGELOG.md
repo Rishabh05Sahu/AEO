@@ -58,6 +58,8 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Search demand from Google Search Console** (Prompts): connect the brand's Google account (read-only) and see, for each tracked prompt, the Google impressions and clicks of matching searches, plus the top searches no prompt covers yet.
   - Matching is literal: every distinctive word of the search appears in the prompt. Searches naming the brand are counted separately. These are the site's own impressions, not market volume.
   - Top 5,000 queries of the last settled 28 days; on demand and daily. Tokens encrypted; a revoked token asks to reconnect. Needs `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` on the server.
+- **Google Analytics 4 import** (Revenue › Results): connect GA4 on the same Google connection (read-only, incremental consent) and see GA4 sessions and key events from each AI assistant next to the visits our script tracked on the same days.
+  - GA4 session source and medium are classified with the same channel rules (e.g. chatgpt.com / referral = ChatGPT, chatgpt.com / cpc = ChatGPT Ads). Last 28 days; on demand and daily. The two measurements are shown side by side, never merged.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed
