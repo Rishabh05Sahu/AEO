@@ -580,7 +580,8 @@ This file lets a new session continue without repeating analysis. Read it first,
 - **Instant follow-up email to new leads (C2.2):** brand-written, sent from the brand name with reply-to; off by default; one per address per 30 days, none for spam, 200 per site a day; only a plain first name is merged.
 - **Lead routing (C2.4):** round-robin among chosen members (cursor incremented under the site row lock), owner-only lead email, Owner column with reassignment, My leads / Unassigned filters.
 - **WooCommerce orders (ORD-02):** reuses the WordPress connection (`config.orders = "woocommerce"`), `wc/v3/orders` with WooCommerce order attribution meta, job `woocommerce.sync-orders`, included in the daily order dispatcher and the weekly report. Tested against a simulated WooCommerce API; not yet against a real store.
-- Verified: typecheck and lint clean; 266 domain unit tests; 249/249 integration tests on local Docker `agp_test` (adds follow-up 3, routing 3, WooCommerce 2).
+- **BI export (A14):** `exportDataset` (results, visibility; 1–365 days; formula-safe CSV; currencies never summed), in-app download and `GET /api/v1/export/{dataset}`. New permission and API scope `export:read` (member and above). A key in `?key=` is accepted only when `export:read` is its only scope; Caddy keeps no access log.
+- Verified: typecheck and lint clean; 268 domain unit tests; 249/249 integration tests on local Docker `agp_test` (adds follow-up 3, routing 3, WooCommerce 2, BI export 2); 251/251 in the latest run.
 
 ## 2. Verified on 2026-12-04
 

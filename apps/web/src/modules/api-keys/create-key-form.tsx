@@ -12,6 +12,7 @@ const SCOPE_HELP: Record<string, string> = {
   "prompt:write": "Add tracked prompts",
   "revenue:read": "AI-attributed revenue",
   "job:read": "Job status",
+  "export:read": "BI export (daily CSV; may go in a URL for Google Sheets)",
 };
 
 /** API-01: create a scoped key; the key is displayed once, in this form, after creation. */

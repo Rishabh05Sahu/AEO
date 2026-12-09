@@ -5,6 +5,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { money, ResultsTable } from "@/modules/revenue/components/results-table";
+import { ExportCard } from "@/modules/revenue/components/export-card";
 import { enableWooOrdersAction, syncOrdersAction } from "@/modules/revenue/order-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { RevenueNav } from "@/modules/revenue/components/revenue-nav";
@@ -112,6 +113,7 @@ export default async function ResultsPage({
           )}
         </CardContent>
       </Card>
+      {can(ctx, "export:read") ? <ExportCard base={base} brandId={brand.id} orgSlug={orgSlug} /> : null}
     </div>
   );
 }

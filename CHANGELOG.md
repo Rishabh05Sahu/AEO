@@ -46,6 +46,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **WooCommerce store orders** (Revenue › Results › Connect WooCommerce orders): the same AI-attributed orders and revenue as Shopify, for WordPress sites with WooCommerce.
   - Reuses the site's WordPress connection (its user must be an Administrator or Shop manager); no new credentials.
   - Sources come from WooCommerce's own order attribution (8.5+). Syncs on demand and daily; last 60 days; unpaid orders skipped, refunds and cancellations excluded.
+- **BI export** (Revenue › Results): daily CSV datasets for Looker Studio, Power BI and Google Sheets.
+  - **Results**: visits, leads, orders and revenue per day, channel and AI assistant. **Visibility**: AI answers collected and brand mentions per day and engine.
+  - Download in the app, or connect live at `/api/v1/export/{results|visibility}?brand=…&days=…` with an API key carrying the new `export:read` scope. Only an export-only key may be put in the URL (for Sheets IMPORTDATA).
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

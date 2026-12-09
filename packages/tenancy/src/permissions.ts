@@ -34,6 +34,8 @@ export const PERMISSIONS = [
   "ads:write",
   "ads:approve",
   "revenue:read",
+  /** A14: daily visibility and results as CSV for BI tools (needs both visibility and revenue access). */
+  "export:read",
   "revenue:manage",
   "api_key:manage",
   "webhook:manage",
@@ -67,6 +69,7 @@ const MEMBER: readonly Permission[] = [
   "sheet:write",
   "ads:write",
   "revenue:read",
+  "export:read",
   "lead:manage",
 ];
 /**
@@ -114,5 +117,6 @@ export const API_SCOPES = [
   "prompt:write",
   "revenue:read",
   "job:read",
+  "export:read",
 ] as const satisfies readonly Permission[];
 export type ApiScope = (typeof API_SCOPES)[number];
