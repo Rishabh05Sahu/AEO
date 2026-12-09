@@ -31,6 +31,7 @@ import { metaCapiRegistration } from "./meta/capi.job";
 import { metaFetchLeadRegistration } from "./meta/fetch-lead.job";
 import { metaSyncDispatcher, metaSyncRegistration } from "./meta/sync-insights.job";
 import { orderSyncDispatcher, syncOrdersRegistration } from "./orders/sync-orders.job";
+import { syncWooOrdersRegistration } from "./orders/woo-sync.job";
 import { weeklyReportDispatcher, weeklyReportRegistration } from "./reports/weekly-report.job";
 import { pushCrmRegistration } from "./leads/push-crm.job";
 import { attributeRegistration } from "./revenue/attribute.job";
@@ -70,6 +71,7 @@ export const JOB_REGISTRATIONS: readonly JobRegistration[] = [
   generateCreativesRegistration,
   syncCatalogRegistration,
   syncOrdersRegistration,
+  syncWooOrdersRegistration,
   weeklyReportRegistration,
   attributeRegistration,
   crmSyncRegistration,

@@ -43,6 +43,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Lead routing** (Revenue › Leads): new website leads go round-robin to chosen salespeople.
   - The owner alone gets the lead email; leads show an Owner column, can be reassigned, and filter by My leads or Unassigned.
   - Only members who can see revenue can own leads; anyone who loses access is skipped.
+- **WooCommerce store orders** (Revenue › Results › Connect WooCommerce orders): the same AI-attributed orders and revenue as Shopify, for WordPress sites with WooCommerce.
+  - Reuses the site's WordPress connection (its user must be an Administrator or Shop manager); no new credentials.
+  - Sources come from WooCommerce's own order attribution (8.5+). Syncs on demand and daily; last 60 days; unpaid orders skipped, refunds and cancellations excluded.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

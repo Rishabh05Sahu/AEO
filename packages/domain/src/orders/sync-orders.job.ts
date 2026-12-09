@@ -15,6 +15,7 @@ import { ShopifyError } from "../content/cms/shopify/client";
 import { ordersPage, type ShopifyOrderPage } from "../content/cms/shopify/order-queries";
 import { shopifyClientFor } from "../content/cms/shopify/token-store";
 import { moneyToMicros, orderSource } from "./journey";
+import { enqueueWooSync, isWooOrdersOn } from "./woo-sync.job";
 
 /** Shopify returns 60 days of orders without read_all_orders; a daily sync re-reads them all. */
 export const ORDER_WINDOW_DAYS = 60;
@@ -40,18 +41,23 @@ function hostOf(url: unknown): string | null {
   }
 }
 
-/** Queues an order sync for a connected Shopify store (brand admins). */
+/** Queues an order sync for a connected Shopify store or WooCommerce site (brand admins). */
 export async function requestOrderSync(ctx: TenantContext, queue: JobQueue, brandId: string, connectionId: string) {
   assertPermission(ctx, "revenue:manage");
-  await withTenant(ctx.organizationId, async (tx) => {
+  const kind = await withTenant(ctx.organizationId, async (tx) => {
     await requireBrand(tx, ctx, brandId);
     const connection = isUuid(connectionId)
-      ? await tx.cmsConnection.findFirst({ where: { id: connectionId, brandId, kind: "shopify" } })
+      ? await tx.cmsConnection.findFirst({
+          where: { id: connectionId, brandId, kind: { in: ["shopify", "wordpress"] } },
+        })
       : null;
-    if (!connection) throw notFound("Shopify connection");
+    if (!connection || (connection.kind === "wordpress" && !isWooOrdersOn(connection.config)))
+      throw notFound("Store connection");
     if (!connection.secret) throw conflict("This store was disconnected; connect it again");
+    return connection.kind;
   });
   const bucket = Math.floor(Date.now() / 60_000);
+  if (kind === "wordpress") return enqueueWooSync(queue, ctx.organizationId, connectionId, `${bucket}`, ctx.userId);
   await enqueueJob(
     queue,
     syncOrdersJob,
@@ -127,29 +133,34 @@ export const syncOrdersRegistration = registerJob(syncOrdersJob, async (job) => 
   return { status: "synced", orders: count, fromAi, truncated };
 });
 
-/** Daily at 04:00 UTC: every connected Shopify store syncs its orders once. */
+/** Daily at 04:00 UTC: every connected Shopify store and WooCommerce site syncs its orders once. */
 export function orderSyncDispatcher(queue: JobQueue) {
   return registerSystemJob(
     { name: "shopify.dispatch-order-syncs", cron: "0 4 * * *", timeoutSeconds: 300 },
     async (log) => {
       const connections = await withScheduler((tx) =>
         tx.cmsConnection.findMany({
-          where: { kind: "shopify", secret: { not: null } },
-          select: { id: true, organizationId: true },
+          where: {
+            secret: { not: null },
+            OR: [{ kind: "shopify" }, { kind: "wordpress", config: { path: ["orders"], equals: "woocommerce" } }],
+          },
+          select: { id: true, kind: true, organizationId: true },
           take: 5000,
         }),
       );
       const day = new Date().toISOString().slice(0, 10);
       for (const c of connections)
-        await enqueueJob(
-          queue,
-          syncOrdersJob,
-          { connectionId: c.id },
-          {
-            organizationId: c.organizationId,
-            idempotencyKey: `${c.id}:orders:${day}`,
-          },
-        );
+        if (c.kind === "wordpress") await enqueueWooSync(queue, c.organizationId, c.id, day);
+        else
+          await enqueueJob(
+            queue,
+            syncOrdersJob,
+            { connectionId: c.id },
+            {
+              organizationId: c.organizationId,
+              idempotencyKey: `${c.id}:orders:${day}`,
+            },
+          );
       if (connections.length) log.info({ stores: connections.length }, "order syncs dispatched");
     },
   );

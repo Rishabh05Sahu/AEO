@@ -132,7 +132,10 @@ export function weeklyReportDispatcher(queue: JobQueue) {
           take: 10_000,
         }),
         tx.cmsConnection.findMany({
-          where: { kind: "shopify", secret: { not: null } },
+          where: {
+            secret: { not: null },
+            OR: [{ kind: "shopify" }, { kind: "wordpress", config: { path: ["orders"], equals: "woocommerce" } }],
+          },
           select: { organizationId: true },
           distinct: ["organizationId"],
           take: 10_000,

@@ -579,7 +579,8 @@ This file lets a new session continue without repeating analysis. Read it first,
 - **Website assistant meeting booking**, **lead score**, **Slack alerts**, **weekly report** (email with revenue to members allowed to see it; in-app alert without).
 - **Instant follow-up email to new leads (C2.2):** brand-written, sent from the brand name with reply-to; off by default; one per address per 30 days, none for spam, 200 per site a day; only a plain first name is merged.
 - **Lead routing (C2.4):** round-robin among chosen members (cursor incremented under the site row lock), owner-only lead email, Owner column with reassignment, My leads / Unassigned filters.
-- Verified: typecheck and lint clean; 263 domain unit tests; integration suite on local Docker `agp_test` (adds follow-up 3, routing 3).
+- **WooCommerce orders (ORD-02):** reuses the WordPress connection (`config.orders = "woocommerce"`), `wc/v3/orders` with WooCommerce order attribution meta, job `woocommerce.sync-orders`, included in the daily order dispatcher and the weekly report. Tested against a simulated WooCommerce API; not yet against a real store.
+- Verified: typecheck and lint clean; 266 domain unit tests; 249/249 integration tests on local Docker `agp_test` (adds follow-up 3, routing 3, WooCommerce 2).
 
 ## 2. Verified on 2026-12-04
 

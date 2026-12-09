@@ -1,6 +1,7 @@
 import { isUuid, notFound } from "@statwide/core";
 import { withTenant } from "@statwide/db";
 import { assertPermission, type TenantContext } from "@statwide/tenancy";
+import { isWooOrdersOn } from "../orders/woo-sync.job";
 import { buildResults, RESULTS_VERSION } from "./results";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -57,10 +58,15 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
         take: MAX_VISITS,
       }),
     ]);
-    const stores = await tx.cmsConnection.findMany({
-      where: { brandId, kind: "shopify", secret: { not: null } },
-      select: { id: true },
+    const connections = await tx.cmsConnection.findMany({
+      where: { brandId, kind: { in: ["shopify", "wordpress"] }, secret: { not: null } },
+      select: { id: true, kind: true, siteUrl: true, config: true },
     });
+    const stores = connections.filter((c) => c.kind === "shopify" || isWooOrdersOn(c.config));
+    // ORD-02: WordPress sites that could sync WooCommerce orders once turned on.
+    const wooCandidates = connections
+      .filter((c) => c.kind === "wordpress" && !isWooOrdersOn(c.config))
+      .map((c) => ({ id: c.id, siteUrl: c.siteUrl }));
     const accounts = await tx.adAccount.findMany({
       where: { id: { in: spend.map((s) => s.accountId) } },
       select: { id: true, platform: true, currency: true },
@@ -88,6 +94,8 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
       days,
       tracking: Boolean(site),
       storeConnections: stores.map((s) => s.id),
+      stores: stores.map((s) => ({ id: s.id, kind: s.kind, siteUrl: s.siteUrl })),
+      wooCandidates,
       visitsCapped: visits.length >= MAX_VISITS,
       version: RESULTS_VERSION,
     };

@@ -7,3 +7,5 @@ export {
   syncOrdersJob,
   syncOrdersRegistration,
 } from "./sync-orders.job";
+export { enableWooOrders, isWooOrdersOn, syncWooOrdersJob, WOO_ORDER_WINDOW_DAYS } from "./woo-sync.job";
+export { wooOrderSource, wooOrderState, type WooOrder } from "./woocommerce";

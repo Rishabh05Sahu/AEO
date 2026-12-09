@@ -36,3 +36,9 @@ No AI provider shares who clicked. Attribution has to come from the client's own
 - Orders whose journey Shopify did not record (POS, drafts, some apps) show as "Not tracked".
 - Shopify's journey reflects Shopify's own session tracking; it can differ slightly from our script's sessions. Both use the same channel rules.
 - ChatGPT Ads spend has no official API; cost per order for it needs a report import (planned).
+
+## Addendum (2026-12-09): WooCommerce orders (ORD-02)
+- A WordPress connection becomes a store when an admin turns on WooCommerce orders (`config.orders = "woocommerce"`). The same application password calls `wc/v3/orders` (WooCommerce accepts WordPress application passwords); the user must be an Administrator or Shop manager.
+- The source is WooCommerce's own order attribution (WooCommerce 8.5+, on by default): `_wc_order_attribution_session_entry`, `_referrer` and `_utm_*` order meta, classified with channel rules v2 as the last visit. Admin-created or unattributed orders are "Not tracked". There is no first-visit data.
+- Counted statuses: processing, completed, on-hold. Cancelled and refunded are stored but excluded. Pending, failed and drafts are skipped. External ids are `woo:<id>` in `store_orders`, so no new table.
+

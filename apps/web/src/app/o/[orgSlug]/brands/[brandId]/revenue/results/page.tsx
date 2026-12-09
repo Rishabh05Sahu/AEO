@@ -5,7 +5,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { money, ResultsTable } from "@/modules/revenue/components/results-table";
-import { syncOrdersAction } from "@/modules/revenue/order-actions";
+import { enableWooOrdersAction, syncOrdersAction } from "@/modules/revenue/order-actions";
 import { ActionButton } from "@/shared/components/action-button";
 import { RevenueNav } from "@/modules/revenue/components/revenue-nav";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
@@ -22,7 +22,7 @@ export default async function ResultsPage({
   const data = await getChannelResults(ctx, brand.id, { days: Number((await searchParams).days) || 30 });
   const base = `/o/${orgSlug}/brands/${brand.id}/revenue`;
   const hasStore = data.storeConnections.length > 0;
-  const showOrders = hasStore || data.totals.orders > 0;
+  const showOrders = hasStore || data.totals.orders > 0 || data.wooCandidates.length > 0;
   const sum = (m: Record<string, bigint>) =>
     Object.entries(m)
       .map(([c, v]) => money(v, c))
@@ -36,10 +36,10 @@ export default async function ResultsPage({
           <CardHeader>
             <CardTitle className="text-base">Store orders from AI assistants</CardTitle>
             <CardDescription>
-              Orders from your connected Shopify store, credited to the source of the visit that placed them
-              (Shopify&apos;s own customer journey, last visit). Ads shown inside an assistant are listed separately,
-              e.g. ChatGPT Ads. Cancelled and test orders are excluded; only order number, date, total and source are
-              stored.
+              Orders from your connected Shopify store or WooCommerce site, credited to the source of the visit that
+              placed them (Shopify&apos;s customer journey or WooCommerce order attribution, last visit). Ads shown
+              inside an assistant are listed separately, e.g. ChatGPT Ads. Cancelled and test orders are excluded; only
+              order number, date, total and source are stored.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -49,13 +49,30 @@ export default async function ResultsPage({
               <strong>{sum(data.totals.aiRevenue)}</strong> (all orders: {sum(data.totals.revenue)}).
             </p>
             {can(ctx, "revenue:manage")
-              ? data.storeConnections.map((id) => (
-                  <ActionButton key={id} action={syncOrdersAction.bind(null, orgSlug, brand.id, id)} variant="outline">
-                    Sync orders now
+              ? data.stores.map((s) => (
+                  <ActionButton
+                    key={s.id}
+                    action={syncOrdersAction.bind(null, orgSlug, brand.id, s.id)}
+                    variant="outline"
+                  >
+                    Sync {s.kind === "wordpress" ? "WooCommerce" : "Shopify"} orders now
                   </ActionButton>
                 ))
               : null}
-            {hasStore ? null : (
+            {can(ctx, "revenue:manage")
+              ? data.wooCandidates.map((c) => (
+                  <div key={c.id} className="space-y-1">
+                    <ActionButton action={enableWooOrdersAction.bind(null, orgSlug, brand.id, c.id)} variant="outline">
+                      Connect WooCommerce orders ({c.siteUrl})
+                    </ActionButton>
+                    <p className="text-muted-foreground">
+                      Uses the WordPress connection; its user must be an Administrator or Shop manager. Sources need
+                      WooCommerce 8.5 or later with order attribution on (the default).
+                    </p>
+                  </div>
+                ))
+              : null}
+            {hasStore || data.wooCandidates.length > 0 ? null : (
               <p className="text-muted-foreground">The store was disconnected; reconnect it to keep orders current.</p>
             )}
           </CardContent>
