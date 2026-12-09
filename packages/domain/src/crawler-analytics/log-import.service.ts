@@ -32,7 +32,7 @@ export async function createLogImport(ctx: TenantContext, queue: JobQueue, brand
 
   await withTenant(ctx.organizationId, async (tx) => {
     await requireBrand(tx, ctx, brandId);
-    if ((await tx.logImport.count({ where: { brandId } })) >= MAX_IMPORTS_PER_BRAND) {
+    if ((await tx.logImport.count({ where: { brandId, drainId: null } })) >= MAX_IMPORTS_PER_BRAND) {
       throw conflict(`This brand already has ${MAX_IMPORTS_PER_BRAND} log uploads; delete old ones first`);
     }
   });

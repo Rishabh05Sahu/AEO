@@ -9,6 +9,7 @@ import { CrawlerAccessCard } from "@/modules/crawler-access/components/crawler-a
 import { runPageInventoryAction, setInventoryScheduleAction } from "@/modules/website/actions";
 import { ContentGapsCard } from "@/modules/website/components/content-gaps-card";
 import { CrawlerActivityCard } from "@/modules/website/components/crawler-activity-card";
+import { LogDrainsCard } from "@/modules/website/components/log-drains-card";
 import { PageInventoryCard } from "@/modules/website/components/page-inventory-card";
 
 export const metadata: Metadata = { title: "Website" };
@@ -42,6 +43,7 @@ export default async function BrandWebsitePage({
         scheduleAction={canWrite ? setInventoryScheduleAction.bind(null, orgSlug, brand.id) : null}
       />
       <CrawlerActivityCard orgSlug={orgSlug} brandId={brand.id} analytics={crawlerAnalytics} canWrite={canWrite} />
+      <LogDrainsCard ctx={ctx} orgSlug={orgSlug} brandId={brand.id} />
       <CrawlerAccessCard
         check={crawlerCheck}
         runAction={canWrite ? runCrawlerAccessCheckAction.bind(null, orgSlug, brand.id) : null}

@@ -7,6 +7,7 @@ import { battlecardRegistration } from "./competitors/battlecards/battlecard.job
 import { extractFactsRegistration } from "./competitors/facts/extract-facts.job";
 import { groupFeaturesRegistration } from "./competitors/features-matrix/group-features.job";
 import { extractPricingRegistration } from "./competitors/pricing/extract-pricing.job";
+import { drainFlushDispatcher } from "./crawler-analytics/drain-flush.job";
 import { processLogRegistration } from "./crawler-analytics/process-log.job";
 import { checkAnswersRegistration } from "./factcheck/check-answers.job";
 import { verifyConnectionRegistration } from "./content/cms/verify-connection.job";
@@ -105,6 +106,7 @@ export function systemJobs(queue: JobQueue): SystemJobRegistration[] {
     metaSyncDispatcher(queue),
     orderSyncDispatcher(queue),
     searchSyncDispatcher(queue),
+    drainFlushDispatcher(queue),
     ga4SyncDispatcher(queue),
     weeklyReportDispatcher(queue),
   ];

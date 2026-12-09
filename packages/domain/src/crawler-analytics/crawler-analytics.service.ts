@@ -33,7 +33,7 @@ export async function getCrawlerAnalytics(ctx: TenantContext, brandId: string) {
   return withTenant(ctx.organizationId, async (tx) => {
     await requireBrand(tx, ctx, brandId);
     const [imports, days, paths, referrals] = await Promise.all([
-      tx.logImport.findMany({ where: { brandId }, orderBy: { createdAt: "desc" }, take: 20 }),
+      tx.logImport.findMany({ where: { brandId, drainId: null }, orderBy: { createdAt: "desc" }, take: 20 }),
       tx.crawlerDay.findMany({ where: { brandId } }),
       tx.crawlerPath.findMany({ where: { brandId } }),
       tx.aiReferral.findMany({ where: { brandId } }),

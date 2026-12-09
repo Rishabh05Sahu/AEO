@@ -21,12 +21,15 @@ model LogImport {
   createdById    String?   @map("created_by_id") @db.Uuid
   createdAt      DateTime  @default(now()) @map("created_at")
   processedAt    DateTime? @map("processed_at")
+  // A8: set when the import is one hour of a log drain rather than an upload.
+  drainId        String?   @map("drain_id") @db.Uuid
 
   organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand        Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
   crawlerDays  CrawlerDay[]
   crawlerPaths CrawlerPath[]
   referrals    AiReferral[]
+  drain        LogDrain?     @relation(fields: [drainId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, brandId, createdAt(sort: Desc)])
   @@map("log_imports")
@@ -88,4 +91,50 @@ model AiReferral {
 
   @@index([organizationId, brandId, day])
   @@map("ai_referrals")
+}
+
+// A8: a secret per-brand URL that a host pushes request logs to (Vercel, Cloudflare Logpush, JSON).
+model LogDrain {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  name           String
+  // sha256 of the URL token; the token is shown once.
+  tokenHash      String    @unique @map("token_hash")
+  prefix         String
+  // Vercel's verification value, echoed as x-vercel-verify when set.
+  verifyCode     String?   @map("verify_code")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  lastReceivedAt DateTime? @map("last_received_at")
+  // Requests received, and those kept (AI crawlers and AI referrals).
+  receivedTotal  Int       @default(0) @map("received_total")
+  keptTotal      Int       @default(0) @map("kept_total")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand           @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  batches      LogDrainBatch[]
+  imports      LogImport[]
+
+  @@index([organizationId, brandId])
+  @@map("log_drains")
+}
+
+// Kept requests of one push, as combined-format lines in storage, until their hour is processed.
+model LogDrainBatch {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  drainId        String   @map("drain_id") @db.Uuid
+  hour           DateTime
+  storageKey     String   @map("storage_key")
+  lines          Int
+  bytes          Int
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  drain        LogDrain     @relation(fields: [drainId], references: [id], onDelete: Cascade)
+
+  @@index([drainId, hour])
+  @@map("log_drain_batches")
 }

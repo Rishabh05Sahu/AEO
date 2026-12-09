@@ -18,6 +18,7 @@ model Brand {
   googleConnection       GoogleConnection?
   searchQueries          SearchQuery[]
   ga4Traffic             Ga4Traffic[]
+  logDrains              LogDrain[]
   prompts                Prompt[]
   promptRuns             PromptRun[]
   promptSuggestions      PromptSuggestion[]

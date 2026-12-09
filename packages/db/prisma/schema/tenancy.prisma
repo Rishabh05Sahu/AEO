@@ -17,6 +17,8 @@ model Organization {
   googleConnections       GoogleConnection[]
   searchQueries           SearchQuery[]
   ga4Traffic              Ga4Traffic[]
+  logDrains               LogDrain[]
+  logDrainBatches         LogDrainBatch[]
   brands                  Brand[]
   competitors             Competitor[]
   prompts                 Prompt[]

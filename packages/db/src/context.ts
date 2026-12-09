@@ -18,7 +18,8 @@ type ContextKey =
   | "app.tracking_key"
   | "app.api_key_hash"
   | "app.meta_page"
-  | "app.report_token_hash";
+  | "app.report_token_hash"
+  | "app.drain_token_hash";
 
 function runWithSettings<T>(settings: [ContextKey, string][], fn: (tx: Tx) => Promise<T>) {
   return getDb().$transaction(
@@ -142,4 +143,13 @@ export async function withApiKeyHash<T>(keyHash: string, fn: (tx: Tx) => Promise
 export async function withReportToken<T>(tokenHash: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
   if (!SHA256_HEX.test(tokenHash)) throw validationFailed("Invalid report link");
   return runWithSettings([["app.report_token_hash", tokenHash]], fn);
+}
+
+/**
+ * Log-drain context (A8): unlocks reading the single drain whose token hash matches, so a push
+ * can learn its organization and brand. The caller hashes the token from the URL.
+ */
+export async function withDrainToken<T>(tokenHash: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  if (!SHA256_HEX.test(tokenHash)) throw validationFailed("Invalid log drain");
+  return runWithSettings([["app.drain_token_hash", tokenHash]], fn);
 }

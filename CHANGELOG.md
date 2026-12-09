@@ -61,6 +61,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Google Analytics 4 import** (Revenue › Results): connect GA4 on the same Google connection (read-only, incremental consent) and see GA4 sessions and key events from each AI assistant next to the visits our script tracked on the same days.
   - GA4 session source and medium are classified with the same channel rules (e.g. chatgpt.com / referral = ChatGPT, chatgpt.com / cpc = ChatGPT Ads). Last 28 days; on demand and daily. The two measurements are shown side by side, never merged.
 - **Claude and Perplexity answer engines** (ADR 0046): prompts are monitored on Claude (with web search) and Perplexity Sonar as soon as their API keys are set, with citations, search queries and the model that answered.
+- **Live AI crawler data through log drains** (Website): create a secret drain URL and let Vercel log drains, Cloudflare Logpush (HTTP) or any JSON source push request logs continuously, instead of uploading files.
+  - Only AI crawler requests and AI-referred visits are kept; everything else, including other visitors' IP addresses, is discarded on arrival.
+  - Every finished hour runs through the same pipeline as uploads (IP verification against published ranges, then the raw lines are deleted); aggregates are kept 90 days. Gzip bodies and Vercel's verification header are supported; at most 5 drains per brand and 20 MB of kept requests per drain and hour.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed
