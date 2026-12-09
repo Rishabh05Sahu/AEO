@@ -22,6 +22,15 @@ No AI provider shares who clicked. Attribution has to come from the client's own
 - **Sync** on demand (Results › Sync orders now, `revenue:manage`) and daily at 04:00 UTC through a system dispatcher. A scheduler read-only policy on `cms_connections` lists connected stores.
 - **Results v2:** orders, revenue by currency and cost per order per source. Totals include orders, AI orders, revenue and AI revenue. Currencies are never added together.
 
+- **Conversion screen (CNV-01):** Revenue › Conversion joins per-engine visibility (answers we collected) with per-assistant results (visits, leads, orders, revenue).
+  - Engines map to assistants: openai → ChatGPT, gemini → Gemini.
+  - The two halves are measured differently, so they are shown side by side, never multiplied into a modelled figure.
+  - It needs `visibility:read` and `revenue:read`, so members and above can see it; viewers cannot.
+- **Meeting booking (CNV-02):** an optional https booking URL per tracking site.
+  - It is returned with an assistant reply only when the assistant offers a hand-off.
+  - The widget sets it as an attribute, never as HTML, and opens it with `noopener`.
+  - Each click is recorded as the conversion `meeting_booking`.
+
 ## Consequences
 - Existing Shopify connections must be reconnected to grant `read_orders`. The Shopify app version must declare `read_orders`, and Shopify requires the protected-customer-data access request for order data.
 - Orders whose journey Shopify did not record (POS, drafts, some apps) show as "Not tracked".

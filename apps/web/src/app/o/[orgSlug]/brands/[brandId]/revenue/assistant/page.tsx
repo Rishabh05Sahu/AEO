@@ -56,6 +56,14 @@ export default async function AssistantPage({ params }: PageProps<"/o/[orgSlug]/
                     placeholder="Hi! Ask me anything about {brand}."
                     maxLength={200}
                   />
+                  <FormField
+                    name="bookingUrl"
+                    label="Booking link (optional): shown as Book a meeting when the assistant hands a visitor to sales"
+                    defaultValue={data.site.assistantBookingUrl ?? ""}
+                    placeholder="https://calendly.com/your-team/demo"
+                    type="url"
+                    maxLength={500}
+                  />
                 </ActionForm>
               ) : (
                 <p>Assistant is {data.site.assistantEnabled ? "on" : "off"}.</p>

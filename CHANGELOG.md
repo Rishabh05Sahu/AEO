@@ -10,6 +10,12 @@ All notable changes are recorded here. Format based on Keep a Changelog.
   - Sources come from Shopify's own customer journey, so no extra script is needed.
   - Syncs on demand and daily; covers the last 60 days.
   - No customer data is stored.
+- **Conversion screen** (Revenue › Conversion): one funnel per AI assistant. The four steps are mentioned in AI answers → visits → leads and orders → revenue.
+  - Ads inside assistants are shown in their own columns.
+  - Visibility and outcomes are shown side by side, never combined into an estimate.
+- **Book a meeting from the website assistant.** Set an https booking link (Calendly, Google appointments) on Revenue › Assistant.
+  - When the assistant hands a visitor to sales, the chat shows a Book a meeting button.
+  - Each click is recorded as the conversion `meeting_booking`.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

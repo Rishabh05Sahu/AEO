@@ -65,6 +65,7 @@ describe("website assistant (LEAD-05)", () => {
       enabled: true,
       brandName: "Acme",
       greeting: "Hello from Acme",
+      bookingUrl: null,
     });
     await expect(getAssistantConfig({ k: key, u: "https://evil.test/" }, null)).rejects.toMatchObject({
       code: "FORBIDDEN",
@@ -89,6 +90,24 @@ describe("website assistant (LEAD-05)", () => {
     // Another site's conversation id is not continued; a new conversation starts.
     const other = await ask("Hi", "00000000-0000-7000-8000-000000000999");
     expect(other.conversationId).not.toBe(first.conversationId);
+  });
+
+  it("offers the https booking link only when handing off to sales (CNV-02)", async () => {
+    await expect(
+      updateAssistantSettings(org.ctx, brandId, { enabled: true, bookingUrl: "http://calendly.com/acme" }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true, bookingUrl: "https://calendly.com/acme/demo" });
+    expect(await getAssistantConfig({ k: key, u: `${ORIGIN}/` }, ORIGIN)).toMatchObject({
+      bookingUrl: "https://calendly.com/acme/demo",
+    });
+    expect(await ask("Can I export data?")).toMatchObject({ offerContact: false, bookingUrl: null });
+    next = { reply: "I can connect you with the team.", cites: [], offerContact: true };
+    expect(await ask("Can I get a demo?")).toMatchObject({
+      offerContact: true,
+      bookingUrl: "https://calendly.com/acme/demo",
+    });
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true, bookingUrl: "" });
+    expect(await ask("Demo please")).toMatchObject({ offerContact: true, bookingUrl: null });
   });
 
   it("blocks invented numbers and links, and falls back without budget", async () => {

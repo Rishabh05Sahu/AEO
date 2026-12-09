@@ -10,6 +10,7 @@ import {
 } from "@statwide/domain/content";
 import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
 import { requestOrderSync } from "@statwide/domain/orders";
+import { getConversion } from "@statwide/domain/conversion";
 import { getChannelResults } from "@statwide/domain/results";
 import { executeDelivery } from "@statwide/jobs";
 import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
@@ -160,6 +161,33 @@ describe("store orders attributed to AI assistants (ORD-01)", () => {
       aiRevenue: { INR: 3_499_000_000n },
       revenue: { INR: 4_749_000_000n },
     });
+  });
+
+  it("shows the conversion funnel per assistant, with ChatGPT Ads apart (CNV-01)", async () => {
+    const connection = await connect(org.ctx, brandId, "snitch.myshopify.com");
+    await run((q) => requestOrderSync(org.ctx, q, brandId, connection.id));
+    const funnel = await getConversion(org.ctx, brandId, { days: 30 });
+    expect(funnel.assistants.find((a) => a.assistant === "ChatGPT")).toMatchObject({
+      orders: 1,
+      adOrders: 1,
+      revenue: { INR: 1_499_000_000n },
+      adRevenue: { INR: 2_000_000_000n },
+      answers: 0,
+      mentionRate: null,
+    });
+    expect(funnel.totals).toMatchObject({ orders: 2, revenue: { INR: 3_499_000_000n } });
+    // Members see revenue; viewers do not (revenue:read starts at member).
+    const member = await seedUser("Funnel member");
+    await seedMembership(org.organizationId, member.id, "member");
+    const memberFunnel = await getConversion(await resolveTenantById(member.id, org.organizationId), brandId);
+    expect(memberFunnel.totals.orders).toBe(2);
+    const viewer = await seedUser("Funnel viewer");
+    await seedMembership(org.organizationId, viewer.id, "viewer");
+    await expect(getConversion(await resolveTenantById(viewer.id, org.organizationId), brandId)).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    const other = await createTenant("Other funnel org");
+    await expect(getConversion(other.ctx, brandId)).rejects.toBeTruthy();
   });
 
   it("enforces permissions and tenancy", async () => {

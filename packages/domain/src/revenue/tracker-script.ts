@@ -11,6 +11,9 @@
  *   history is linked). Password, payment, id-number and token fields are never read.
  * - LEAD-05: with data-assistant on the script tag, a chat widget appears when the brand enabled
  *   the website assistant. Replies are rendered as text (never HTML) inside a shadow root.
+ * - CNV-02: when the assistant offers a hand-off and the brand set an https booking link, a
+ *   "Book a meeting" link opens it in a new tab; the click is recorded as conversion
+ *   "meeting_booking".
  */
 export function trackerScript(endpoint: string, leadEndpoint?: string): string {
   const leads = leadEndpoint ?? endpoint.replace(/\/api\/t$/, "/api/leads");
@@ -139,7 +142,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       "<style>" +
       ".b{position:fixed;right:20px;bottom:20px;z-index:2147483000;border:0;border-radius:24px;padding:12px 18px;background:#111;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}" +
       ".p{position:fixed;right:20px;bottom:76px;z-index:2147483000;width:min(360px,calc(100vw - 40px));max-height:70vh;display:flex;flex-direction:column;background:#fff;color:#111;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15);font:14px/1.45 system-ui,sans-serif}" +
-      ".p[hidden],.l[hidden]{display:none}.h{padding:12px 14px;font-weight:600;border-bottom:1px solid #eee}.m{flex:1;overflow:auto;padding:12px 14px}" +
+      ".p[hidden],.l[hidden],.k[hidden]{display:none}.k{display:block;margin:0 10px 8px;padding:8px 12px;border-radius:6px;background:#1f4fb8;color:#fff;text-align:center;text-decoration:none;font-weight:600}.h{padding:12px 14px;font-weight:600;border-bottom:1px solid #eee}.m{flex:1;overflow:auto;padding:12px 14px}" +
       ".m div{margin:0 0 10px;padding:8px 10px;border-radius:8px;white-space:pre-wrap}.v{background:#f1f1f1;margin-left:30px!important}.a{background:#eef4ff;margin-right:30px!important}" +
       "form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}input{flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;font:inherit}" +
       "form button{border:0;border-radius:6px;padding:8px 12px;background:#111;color:#fff;font:inherit;cursor:pointer}.n{font-size:11px;color:#666;padding:0 14px 8px}" +
@@ -147,10 +150,17 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       "<button class='b' type='button'>Chat</button>" +
       "<div class='p' role='dialog' hidden><div class='h'></div><div class='m' aria-live='polite'></div>" +
       "<form class='l' hidden><input type='email' required aria-label='Your email' placeholder='Your email'><button>Send</button></form>" +
+      "<a class='k' hidden target='_blank' rel='noopener noreferrer'>Book a meeting</a>" +
       "<form class='f'><input required maxlength='500' aria-label='Your question' placeholder='Ask a question'><button>Send</button></form>" +
       "<div class='n'>AI assistant. Answers come from the company's published information.</div></div>";
     var q = function (sel) { return root.querySelector(sel); };
-    var panel = q(".p"), log = q(".m"), ask = q(".f"), leave = q(".l"), conversation = null, last = "";
+    var panel = q(".p"), log = q(".m"), ask = q(".f"), leave = q(".l"), book = q(".k"), conversation = null, last = "";
+    function offerBooking(url) {
+      if (typeof url !== "string" || url.indexOf("https://") !== 0) return;
+      book.setAttribute("href", url);
+      book.hidden = false;
+    }
+    book.addEventListener("click", function () { send("conversion", { n: "meeting_booking" }); });
     q(".h").textContent = cfg.brandName;
     panel.setAttribute("aria-label", "Chat with " + cfg.brandName);
     function add(kind, text) {
@@ -176,7 +186,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
           if (!res.ok) { add("a", "Sorry, I can't answer right now. Leave your email and the team will reply."); leave.hidden = false; return; }
           conversation = res.j.conversationId;
           add("a", res.j.reply);
-          if (res.j.offerContact) leave.hidden = false;
+          if (res.j.offerContact) { leave.hidden = false; offerBooking(res.j.bookingUrl); }
         })
         .catch(function () { add("a", "Sorry, something went wrong."); });
     });

@@ -16,7 +16,12 @@ export async function updateAssistantAction(
   return runAction("revenue.assistant_settings", async () => {
     const enabled = form.get("enabled") === "on";
     const greeting = form.get("greeting");
-    await updateAssistantSettings(ctx, brandId, { enabled, greeting: typeof greeting === "string" ? greeting : "" });
+    const bookingUrl = form.get("bookingUrl");
+    await updateAssistantSettings(ctx, brandId, {
+      enabled,
+      greeting: typeof greeting === "string" ? greeting : "",
+      bookingUrl: typeof bookingUrl === "string" ? bookingUrl.trim() : "",
+    });
     revalidatePath(`/o/${orgSlug}/brands/${brandId}/revenue/assistant`);
     return enabled ? "Assistant enabled" : "Assistant turned off";
   });

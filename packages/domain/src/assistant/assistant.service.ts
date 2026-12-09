@@ -50,6 +50,7 @@ async function siteFor(key: string, pageUrl: string, origin: string | null) {
         allowedHosts: true,
         assistantEnabled: true,
         assistantGreeting: true,
+        assistantBookingUrl: true,
       },
     }),
   );
@@ -74,6 +75,7 @@ export async function getAssistantConfig(input: { k: string; u: string }, origin
     enabled: site.assistantEnabled,
     brandName: site.brand.name,
     greeting: (site.assistantGreeting?.trim() || DEFAULT_GREETING).replaceAll("{brand}", site.brand.name),
+    bookingUrl: site.assistantBookingUrl,
   };
 }
 
@@ -168,12 +170,27 @@ export async function askAssistant(raw: unknown, meta: { origin: string | null; 
     });
     return created.id;
   });
-  return { conversationId, reply: answer.reply, offerContact: answer.offerContact };
+  return {
+    conversationId,
+    reply: answer.reply,
+    offerContact: answer.offerContact,
+    bookingUrl: answer.offerContact ? site.assistantBookingUrl : null,
+  };
 }
 
 export const assistantSettingsSchema = z.object({
   enabled: z.boolean(),
   greeting: z.string().trim().max(200).optional(),
+  /** CNV-02: https only; empty clears it. */
+  bookingUrl: z
+    .union([
+      z.literal(""),
+      z
+        .url()
+        .max(500)
+        .refine((u) => u.startsWith("https://"), "Use an https:// link"),
+    ])
+    .optional(),
 });
 
 export async function updateAssistantSettings(ctx: TenantContext, brandId: string, raw: unknown) {
@@ -185,13 +202,17 @@ export async function updateAssistantSettings(ctx: TenantContext, brandId: strin
     if (!site) throw notFound("Tracking site");
     await tx.trackingSite.update({
       where: { id: site.id },
-      data: { assistantEnabled: input.enabled, assistantGreeting: input.greeting || null },
+      data: {
+        assistantEnabled: input.enabled,
+        assistantGreeting: input.greeting || null,
+        assistantBookingUrl: input.bookingUrl || null,
+      },
     });
     await recordAudit(tx, ctx, {
       action: "revenue.assistant_settings",
       targetType: "tracking_site",
       targetId: site.id,
-      metadata: { enabled: input.enabled },
+      metadata: { enabled: input.enabled, booking: Boolean(input.bookingUrl) },
     });
   });
 }
@@ -208,7 +229,7 @@ export async function getAssistantOverview(ctx: TenantContext, brandId: string) 
     if (!brand) throw notFound("Brand");
     const site = await tx.trackingSite.findFirst({
       where: { organizationId: ctx.organizationId, brandId },
-      select: { assistantEnabled: true, assistantGreeting: true, publicKey: true },
+      select: { assistantEnabled: true, assistantGreeting: true, assistantBookingUrl: true, publicKey: true },
     });
     const [claims, conversations] = await Promise.all([
       tx.brandClaim.count({ where: { brandId, isActive: true } }),

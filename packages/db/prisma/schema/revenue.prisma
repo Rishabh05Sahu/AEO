@@ -4,20 +4,22 @@
 // REV-01: one tracking site per brand. The public key is embedded in the customer's pages; it can
 // only add events for this site, from the allowed hosts.
 model TrackingSite {
-  id                String   @id @default(uuid(7)) @db.Uuid
-  organizationId    String   @map("organization_id") @db.Uuid
-  brandId           String   @unique @map("brand_id") @db.Uuid
-  publicKey         String   @unique @map("public_key")
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  organizationId      String   @map("organization_id") @db.Uuid
+  brandId             String   @unique @map("brand_id") @db.Uuid
+  publicKey           String   @unique @map("public_key")
   // Hostnames allowed to send events (exact or subdomain), e.g. ["acme.com"].
-  allowedHosts      String[] @map("allowed_hosts")
+  allowedHosts        String[] @map("allowed_hosts")
   // Random per-site salt: emails are stored only as sha256(salt + normalized email).
-  identitySalt      String   @map("identity_salt")
-  lookbackDays      Int      @default(90) @map("lookback_days")
+  identitySalt        String   @map("identity_salt")
+  lookbackDays        Int      @default(90) @map("lookback_days")
   // LEAD-05 website assistant: off until an admin enables it.
-  assistantEnabled  Boolean  @default(false) @map("assistant_enabled")
-  assistantGreeting String?  @map("assistant_greeting")
-  createdById       String?  @map("created_by_id") @db.Uuid
-  createdAt         DateTime @default(now()) @map("created_at")
+  assistantEnabled    Boolean  @default(false) @map("assistant_enabled")
+  assistantGreeting   String?  @map("assistant_greeting")
+  // CNV-02: https booking page (Calendly, Google appointment schedule…) offered when the assistant hands off to sales.
+  assistantBookingUrl String?  @map("assistant_booking_url")
+  createdById         String?  @map("created_by_id") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at")
 
   organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand         Brand                   @relation(fields: [brandId], references: [id], onDelete: Cascade)

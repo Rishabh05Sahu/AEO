@@ -220,4 +220,13 @@ describe("identity and script", () => {
   it("serves syntactically valid JavaScript", () => {
     expect(() => new Script(trackerScript("https://app.example/api/t"))).not.toThrow();
   });
+
+  it("offers only https booking links, opened safely, and counts the click (CNV-02)", () => {
+    const js = trackerScript("https://app.example/api/t");
+    expect(js).toContain(`url.indexOf("https://") !== 0`);
+    expect(js).toContain(`rel='noopener noreferrer'`);
+    expect(js).toContain(`n: "meeting_booking"`);
+    // The link is set as an attribute, never injected as HTML.
+    expect(js).toContain(`book.setAttribute("href", url)`);
+  });
 });
