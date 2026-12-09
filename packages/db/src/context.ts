@@ -17,7 +17,8 @@ type ContextKey =
   | "app.shopify_shop"
   | "app.tracking_key"
   | "app.api_key_hash"
-  | "app.meta_page";
+  | "app.meta_page"
+  | "app.report_token_hash";
 
 function runWithSettings<T>(settings: [ContextKey, string][], fn: (tx: Tx) => Promise<T>) {
   return getDb().$transaction(
@@ -132,4 +133,13 @@ export async function withTrackingKey<T>(publicKey: string, fn: (tx: Tx) => Prom
 export async function withApiKeyHash<T>(keyHash: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
   if (!SHA256_HEX.test(keyHash)) throw validationFailed("Invalid API key");
   return runWithSettings([["app.api_key_hash", keyHash]], fn);
+}
+
+/**
+ * Client-report context (A17): unlocks reading the single report link whose token hash matches, so
+ * a public report page can learn its organization and brand. The caller hashes the link token.
+ */
+export async function withReportToken<T>(tokenHash: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  if (!SHA256_HEX.test(tokenHash)) throw validationFailed("Invalid report link");
+  return runWithSettings([["app.report_token_hash", tokenHash]], fn);
 }

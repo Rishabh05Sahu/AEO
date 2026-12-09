@@ -14,6 +14,7 @@ model Brand {
 
   organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   competitors            Competitor[]
+  reportLinks            ReportLink[]
   prompts                Prompt[]
   promptRuns             PromptRun[]
   promptSuggestions      PromptSuggestion[]

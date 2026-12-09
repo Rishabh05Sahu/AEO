@@ -39,6 +39,8 @@ export const PERMISSIONS = [
   "revenue:manage",
   "api_key:manage",
   "webhook:manage",
+  /** A17: share a brand's report outside the organization by link, and set its white-label look. */
+  "report:share",
   /** Change a lead's status (sales follow-up). */
   "lead:manage",
   /** Plans and payment: owners only (OWNER has every permission). */
@@ -89,6 +91,7 @@ const ADMIN: readonly Permission[] = [
   "revenue:manage",
   "api_key:manage",
   "webhook:manage",
+  "report:share",
 ];
 const OWNER: readonly Permission[] = PERMISSIONS;
 

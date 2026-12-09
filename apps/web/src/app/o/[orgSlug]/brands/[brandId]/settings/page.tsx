@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { deleteBrandAction, updateBrandAction } from "@/modules/brands/actions";
 import { BrandForm } from "@/modules/brands/components/brand-form";
 import { loadBrand } from "@/modules/brands/load-brand";
+import { ReportLinksCard } from "@/modules/client-reports/report-links-card";
 import { ConfirmActionButton } from "@/shared/components/confirm-action-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 
@@ -21,6 +22,7 @@ export default async function BrandSettingsPage({ params }: PageProps<"/o/[orgSl
         defaults={brand}
         readOnly={!canWrite}
       />
+      {can(ctx, "report:share") ? <ReportLinksCard ctx={ctx} orgSlug={orgSlug} brandId={brand.id} /> : null}
       {canWrite ? (
         <Card className="max-w-xl border-destructive/40">
           <CardHeader>

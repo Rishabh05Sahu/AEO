@@ -49,6 +49,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **BI export** (Revenue › Results): daily CSV datasets for Looker Studio, Power BI and Google Sheets.
   - **Results**: visits, leads, orders and revenue per day, channel and AI assistant. **Visibility**: AI answers collected and brand mentions per day and engine.
   - Download in the app, or connect live at `/api/v1/export/{results|visibility}?brand=…&days=…` with an API key carrying the new `export:read` scope. Only an export-only key may be put in the URL (for Sheets IMPORTDATA).
+- **White-label client report links** (Brand › Settings; branding in Settings › Organization): agencies share a read-only page of a brand's AI visibility for the last 30 days, under their own name, colour and logo, with no login.
+  - Optional AI visits, leads, orders and revenue. Never shows AI answers, prompts, contacts or settings; not indexed; no referrer.
+  - Links can expire, are revocable, record when they were last viewed, and stop working when their creator leaves or loses access. Only a hash of the link is stored. Admins and owners only (`report:share`).
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

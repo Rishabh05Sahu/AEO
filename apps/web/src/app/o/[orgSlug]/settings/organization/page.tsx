@@ -1,5 +1,6 @@
 import { can } from "@statwide/tenancy";
 import type { Metadata } from "next";
+import { ReportBrandingCard } from "@/modules/client-reports/branding-card";
 import { deleteOrganizationAction, updateOrganizationAction } from "@/modules/organizations/actions";
 import { DataAndDeletion } from "@/modules/organizations/components/data-and-deletion";
 import { OrganizationSettingsForm } from "@/modules/organizations/components/organization-settings-form";
@@ -21,6 +22,7 @@ export default async function OrganizationSettingsPage({ params }: PageProps<"/o
         slug={ctx.organizationSlug}
         readOnly={!can(ctx, "org:update")}
       />
+      {can(ctx, "report:share") ? <ReportBrandingCard ctx={ctx} orgSlug={orgSlug} /> : null}
       {can(ctx, "org:delete") ? (
         <DataAndDeletion
           orgSlug={orgSlug}

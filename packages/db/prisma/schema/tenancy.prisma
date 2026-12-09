@@ -1,13 +1,18 @@
 // Tenancy. Every customer-owned table references organizations(id) and is protected by RLS (ADR 0005).
 
 model Organization {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  name      String
-  slug      String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id            String   @id @default(uuid(7)) @db.Uuid
+  name          String
+  slug          String   @unique
+  // A17 white-label: name, colour and logo shown on client report links instead of the product's.
+  reportName    String?  @map("report_name")
+  reportColor   String?  @map("report_color")
+  reportLogoUrl String?  @map("report_logo_url")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   memberships             Membership[]
+  reportLinks             ReportLink[]
   brands                  Brand[]
   competitors             Competitor[]
   prompts                 Prompt[]
@@ -154,4 +159,28 @@ model Invitation {
 
   @@index([organizationId, createdAt(sort: Desc)])
   @@map("invitations")
+}
+
+// A17: a read-only, white-label report of one brand, shared by link. Only the token's hash is kept.
+model ReportLink {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  brandId        String    @map("brand_id") @db.Uuid
+  name           String
+  tokenHash      String    @unique @map("token_hash")
+  // First characters, to recognise a link in lists.
+  prefix         String
+  includeRevenue Boolean   @default(false) @map("include_revenue")
+  // The report shows what this member may see; it stops working if they leave or lose access.
+  createdById    String    @map("created_by_id") @db.Uuid
+  expiresAt      DateTime? @map("expires_at")
+  revokedAt      DateTime? @map("revoked_at")
+  lastViewedAt   DateTime? @map("last_viewed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, brandId])
+  @@map("report_links")
 }
