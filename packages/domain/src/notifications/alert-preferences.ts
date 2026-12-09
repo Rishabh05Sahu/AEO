@@ -14,6 +14,7 @@ export const ALERT_KINDS = [
   { kind: "workflow.notify", label: "A workflow sends a notification" },
   { kind: "ads.alert", label: "Ad recommendations and budget change results" },
   { kind: "competitor.ads_new", label: "A competitor starts new ads (Meta Ad Library, EU/UK)" },
+  { kind: "report.weekly", label: "Weekly report: AI visibility, visits, leads, orders and revenue (Mondays)" },
   {
     kind: "lead.captured",
     label: "A new lead comes in from your website form (sales email to members with revenue access)",

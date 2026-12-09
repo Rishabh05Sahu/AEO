@@ -1,0 +1,39 @@
+name: Uptime
+
+# D5: checks the live app every 10 minutes from outside the server. A failed run makes GitHub email
+# the repository's watchers (Settings > Notifications > Actions), so an outage is noticed even when
+# the server itself is down. Runs only on the default branch; no secrets are used.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Health endpoint answers ok over HTTPS
+        run: |
+          for attempt in 1 2 3; do
+            body=$(curl -fsS --max-time 15 https://aeo.statwide.com/api/health) && echo "$body" | grep -q '"status":"ok"' && { echo "up: $body"; exit 0; }
+            echo "attempt $attempt failed"; sleep 20
+          done
+          echo "::error::aeo.statwide.com/api/health did not answer ok after 3 attempts"
+          exit 1
+      - name: Certificate is valid for at least 14 more days
+        run: |
+          end=$(echo | openssl s_client -connect aeo.statwide.com:443 -servername aeo.statwide.com 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+          echo "certificate expires in $days days ($end)"
+          if [ "$days" -lt 14 ]; then echo "::error::TLS certificate expires in $days days"; exit 1; fi
+      - name: Public pages load
+        run: |
+          for path in / /pricing /sign-in /terms /privacy; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://aeo.statwide.com$path")
+            echo "$path $code"
+            [ "$code" = 200 ] || { echo "::error::$path returned $code"; exit 1; }
+          done

@@ -25,6 +25,15 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Slack alerts:** a webhook endpoint can use the Slack format with a Slack incoming-webhook URL.
   - Alerts arrive as Slack messages with a link back, e.g. new leads, brand dropped from an answer, competitor changes.
   - Text from visitors is escaped, so it cannot mention @channel or inject links.
+- **Weekly report** (Mondays 03:00 UTC).
+  - Members with revenue access get an email per organization: for each brand, the AI mention rate and the visits, leads, orders and revenue from AI assistants over the last 7 days.
+  - Everyone gets an in-app alert, which also goes to webhooks and Slack, without revenue figures.
+  - Switch it off in alert preferences. It runs for organizations with monitoring or a connected store.
+- **Uptime monitoring:** a GitHub Actions check runs every 10 minutes.
+  - It checks the health endpoint, a TLS certificate with at least 14 days left, and the public pages.
+  - A failed run emails the repository's watchers.
+- **Email through Resend in production:** SMTP over TLS with a sending-only API key, from `no-reply@statwide.com`, for password reset, verification, invitations, lead alerts and weekly reports.
+  - Sending starts once the domain's DNS records are verified.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

@@ -90,3 +90,40 @@ export function leadAlertEmail(
     "You get this email because lead alerts are on in your alert preferences.",
   );
 }
+
+export interface WeeklyBrandSummary {
+  name: string;
+  /** Share of collected AI answers that mention the brand, 0..1, or null without answers. */
+  mentionRate: number | null;
+  answers: number;
+  visits: number;
+  leads: number;
+  orders: number;
+  /** Pre-formatted, e.g. "INR 63,000.00" or "none". */
+  revenue: string;
+}
+
+/** A16: Monday summary of the last 7 days, one block per brand. */
+export function weeklyReportEmail(
+  to: string,
+  input: { organizationName: string; brands: WeeklyBrandSummary[]; url: string },
+): EmailMessage {
+  const pct = (v: number | null) => `${Math.round((v ?? 0) * 100)}%`;
+  const lines = [
+    `Your ${PRODUCT()} weekly report for ${input.organizationName} (last 7 days).`,
+    ...input.brands.flatMap((b) => [
+      b.answers > 0
+        ? `${b.name}: mentioned in ${pct(b.mentionRate)} of ${b.answers} AI answers.`
+        : `${b.name}: no AI answers collected this week (run monitoring or turn on automatic monitoring).`,
+      `From AI assistants: ${b.visits} visits, ${b.leads} leads, ${b.orders} orders, revenue ${b.revenue}.`,
+    ]),
+    "Visibility is measured from the AI answers we collected; visits, leads and orders on your site and store.",
+  ];
+  return message(
+    to,
+    `${PRODUCT()} weekly report: ${input.organizationName}`,
+    lines,
+    { label: "Open the conversion view", url: input.url },
+    "You get this email because weekly reports are on in your alert preferences.",
+  );
+}
