@@ -60,6 +60,7 @@ All notable changes are recorded here. Format based on Keep a Changelog.
   - Top 5,000 queries of the last settled 28 days; on demand and daily. Tokens encrypted; a revoked token asks to reconnect. Needs `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` on the server.
 - **Google Analytics 4 import** (Revenue › Results): connect GA4 on the same Google connection (read-only, incremental consent) and see GA4 sessions and key events from each AI assistant next to the visits our script tracked on the same days.
   - GA4 session source and medium are classified with the same channel rules (e.g. chatgpt.com / referral = ChatGPT, chatgpt.com / cpc = ChatGPT Ads). Last 28 days; on demand and daily. The two measurements are shown side by side, never merged.
+- **Claude and Perplexity answer engines** (ADR 0046): prompts are monitored on Claude (with web search) and Perplexity Sonar as soon as their API keys are set, with citations, search queries and the model that answered.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

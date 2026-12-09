@@ -28,7 +28,9 @@ import { GeminiFactExtractor } from "./gemini/gemini-facts";
 import { GeminiPricingExtractor } from "./gemini/gemini-pricing";
 import { GeminiSentimentAnalyzer } from "./gemini/gemini-sentiment";
 import { GeminiSuggester } from "./gemini/gemini-suggester";
+import { ClaudeAdapter } from "./anthropic/anthropic-adapter";
 import { OpenAiAdapter } from "./openai/openai-adapter";
+import { PerplexityAdapter } from "./perplexity/perplexity-adapter";
 import type { BattlecardWriter } from "./battlecards/types";
 import type { ContentWriter } from "./content/types";
 import type { AnalystModel } from "./analyst/types";
@@ -46,6 +48,10 @@ import type { AnswerEngineAdapter, EngineCapabilities } from "./types";
 const DEFAULT_OPENAI_MODEL = "gpt-5.4-mini";
 /** Fast, inexpensive and available on the free tier; override with GEMINI_MONITOR_MODEL. */
 const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+/** Claude with web search; override with CLAUDE_MONITOR_MODEL. */
+const DEFAULT_CLAUDE_MODEL = "claude-opus-5-5";
+/** Perplexity's search-grounded model; override with PERPLEXITY_MONITOR_MODEL. */
+const DEFAULT_PERPLEXITY_MODEL = "sonar";
 
 let override: Map<string, AnswerEngineAdapter> | undefined;
 
@@ -81,6 +87,16 @@ export function getConfiguredEngines(): Map<string, AnswerEngineAdapter> {
   if (googleKey) {
     const model = process.env.GEMINI_MONITOR_MODEL || DEFAULT_GEMINI_MODEL;
     engines.set("gemini", new GeminiAdapter({ apiKey: googleKey, model }));
+  }
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
+  if (anthropicKey) {
+    const model = process.env.CLAUDE_MONITOR_MODEL || DEFAULT_CLAUDE_MODEL;
+    engines.set("anthropic", new ClaudeAdapter({ apiKey: anthropicKey, model }));
+  }
+  const perplexityKey = process.env.PERPLEXITY_API_KEY;
+  if (perplexityKey) {
+    const model = process.env.PERPLEXITY_MONITOR_MODEL || DEFAULT_PERPLEXITY_MODEL;
+    engines.set("perplexity", new PerplexityAdapter({ apiKey: perplexityKey, model }));
   }
   if (process.env.ANSWER_ENGINE_FIXTURES === "1") engines.set("fixture", new FixtureAdapter());
   return restrictTo(engines, process.env.ANSWER_ENGINES);

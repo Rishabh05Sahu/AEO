@@ -25,6 +25,9 @@ export { GeminiPricingExtractor } from "./gemini/gemini-pricing";
 export { GeminiSentimentAnalyzer } from "./gemini/gemini-sentiment";
 export { GeminiSuggester } from "./gemini/gemini-suggester";
 export { OpenAiAdapter } from "./openai/openai-adapter";
+export { ClaudeAdapter } from "./anthropic/anthropic-adapter";
+export { normalizeClaudeResponse } from "./anthropic/normalize";
+export { normalizePerplexityResponse, PerplexityAdapter } from "./perplexity/perplexity-adapter";
 export {
   getConfiguredEngines,
   getEngineCapabilities,
