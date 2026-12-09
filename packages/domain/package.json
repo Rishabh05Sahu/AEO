@@ -39,6 +39,7 @@
     "./reports": "./src/reports/index.ts",
     "./exports": "./src/exports/index.ts",
     "./client-reports": "./src/client-reports/index.ts",
+    "./whatsapp": "./src/whatsapp/index.ts",
     "./results": "./src/results/index.ts",
     "./assistant": "./src/assistant/index.ts",
     "./meta": "./src/meta/index.ts"

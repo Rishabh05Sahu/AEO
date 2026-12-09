@@ -118,6 +118,8 @@ model NotificationPreference {
   disabledKinds  String[] @default([]) @map("disabled_kinds")
   // Brands whose alerts the member does not want.
   mutedBrandIds  String[] @default([]) @map("muted_brand_ids") @db.Uuid
+  // C2.4: the member's WhatsApp number for lead alerts (E.164); null: no WhatsApp alerts.
+  whatsappNumber String?  @map("whatsapp_number")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -125,4 +127,25 @@ model NotificationPreference {
 
   @@unique([organizationId, userId])
   @@map("notification_preferences")
+}
+
+// C2.4: the organization's WhatsApp Business (Cloud API) number for lead alerts. Token encrypted.
+model WhatsappConnection {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  organizationId   String   @unique @map("organization_id") @db.Uuid
+  phoneNumberId    String   @map("phone_number_id")
+  secret           String
+  // An approved utility template with four body variables (brand, headline, name, page).
+  templateName     String   @map("template_name")
+  templateLanguage String   @map("template_language")
+  // active | error
+  status           String   @default("active")
+  statusMessage    String?  @map("status_message")
+  createdById      String?  @map("created_by_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_connections")
 }

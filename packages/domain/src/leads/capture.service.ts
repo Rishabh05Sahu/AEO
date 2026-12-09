@@ -8,6 +8,7 @@ import { attributeJob, SESSION_GAP_MS } from "../revenue/revenue.schema";
 import { parseInput } from "../shared/parse-input";
 import { followUpJob } from "./follow-up";
 import { nextLeadOwner } from "./routing";
+import { whatsappLeadAlertJob } from "../whatsapp/alert.job";
 import { DUPLICATE_WINDOW_MS, notifySalesJob, pushCrmJob, submitLeadSchema, type AiTouch } from "./leads.schema";
 import { pagePath, sanitizeFields } from "./sanitize";
 
@@ -150,7 +151,14 @@ export async function recordLead(
         where: { id: duplicate.id },
         data: { ...given, fields: { ...(duplicate.fields as Record<string, string>), ...details.fields } },
       });
-      return { status: "updated" as const, leadId: duplicate.id, knownContact, push: false, capi: false };
+      return {
+        status: "updated" as const,
+        leadId: duplicate.id,
+        knownContact,
+        push: false,
+        capi: false,
+        whatsapp: false,
+      };
     }
     const capi = await tx.adPlatformConnection.count({
       where: { brandId: site.brandId, platform: "meta", capiEnabled: true, secret: { not: null } },
@@ -201,6 +209,7 @@ export async function recordLead(
       knownContact,
       push: lead.crmStatus === "pending",
       capi: lead.metaEventStatus === "pending",
+      whatsapp: (await tx.whatsappConnection.count({ where: { organizationId: site.organizationId } })) > 0,
     };
   });
 
@@ -215,6 +224,14 @@ export async function recordLead(
           idempotencyKey: `lead:${result.leadId}`,
         },
       );
+      if (result.whatsapp) {
+        await enqueueJob(
+          meta.queue,
+          whatsappLeadAlertJob,
+          { leadId: result.leadId },
+          { organizationId: site.organizationId, idempotencyKey: `lead-whatsapp:${result.leadId}` },
+        );
+      }
       if (site.followUpEnabled) {
         await enqueueJob(
           meta.queue,

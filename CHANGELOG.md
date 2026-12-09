@@ -52,6 +52,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **White-label client report links** (Brand › Settings; branding in Settings › Organization): agencies share a read-only page of a brand's AI visibility for the last 30 days, under their own name, colour and logo, with no login.
   - Optional AI visits, leads, orders and revenue. Never shows AI answers, prompts, contacts or settings; not indexed; no referrer.
   - Links can expire, are revocable, record when they were last viewed, and stop working when their creator leaves or loses access. Only a hash of the link is stored. Admins and owners only (`report:share`).
+- **WhatsApp lead alerts** (Settings › Alerts): a WhatsApp message the moment a lead arrives, through the organization's own WhatsApp Business (Cloud API) number and an approved template.
+  - Goes to the same people as the lead email (the owner only when routing is on), to members who added their own number.
+  - Only brand, source, first name and page are sent; email and phone stay in the app. The access token is stored encrypted; a refused token is shown on the settings page.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

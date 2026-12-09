@@ -25,6 +25,7 @@ import { generateCreativesRegistration } from "./ads/generate-creatives.job";
 import { adSyncDispatcher, syncCompetitorAdsRegistration } from "./ads/sync-competitor-ads.job";
 import { syncCatalogRegistration } from "./content/cms/shopify/catalog";
 import { followUpRegistration } from "./leads/follow-up";
+import { whatsappLeadAlertRegistration } from "./whatsapp/alert.job";
 import { notifySalesRegistration } from "./leads/notify-sales.job";
 import { metaAudienceRegistration } from "./meta/audience.job";
 import { metaCapiRegistration } from "./meta/capi.job";
@@ -79,6 +80,7 @@ export const JOB_REGISTRATIONS: readonly JobRegistration[] = [
   deliverRegistration,
   notifySalesRegistration,
   followUpRegistration,
+  whatsappLeadAlertRegistration,
   pushCrmRegistration,
   metaSyncRegistration,
   metaCapiRegistration,

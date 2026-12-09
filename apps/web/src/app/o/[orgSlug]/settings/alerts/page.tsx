@@ -3,6 +3,7 @@ import { ALERT_KINDS, getMyAlertPreferences } from "@statwide/domain/notificatio
 import type { Metadata } from "next";
 import { AlertPreferencesForm } from "@/modules/notifications/components/alert-preferences-form";
 import { updateAlertPreferencesAction } from "@/modules/notifications/preferences-actions";
+import { WhatsAppCard } from "@/modules/whatsapp/whatsapp-card";
 import { requireTenant } from "@/server/tenant";
 import { PageHeader } from "@/shared/components/page-header";
 
@@ -35,6 +36,7 @@ export default async function AlertPreferencesPage({ params }: PageProps<"/o/[or
         description="Your personal choices for this organization. Other members are not affected."
       />
       <AlertPreferencesForm action={action} kinds={kinds} brands={brandOptions} />
+      <WhatsAppCard ctx={ctx} orgSlug={orgSlug} />
     </>
   );
 }

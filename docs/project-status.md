@@ -582,7 +582,8 @@ This file lets a new session continue without repeating analysis. Read it first,
 - **WooCommerce orders (ORD-02):** reuses the WordPress connection (`config.orders = "woocommerce"`), `wc/v3/orders` with WooCommerce order attribution meta, job `woocommerce.sync-orders`, included in the daily order dispatcher and the weekly report. Tested against a simulated WooCommerce API; not yet against a real store.
 - **BI export (A14):** `exportDataset` (results, visibility; 1–365 days; formula-safe CSV; currencies never summed), in-app download and `GET /api/v1/export/{dataset}`. New permission and API scope `export:read` (member and above). A key in `?key=` is accepted only when `export:read` is its only scope; Caddy keeps no access log.
 - **White-label client reports (A17):** `report_links` (RLS by tenant, plus `app.report_token_hash` context that can read only the matching link), organization report name/colour/logo, public `/r/{token}` page rendered as the link's creator (summary figures only), permission `report:share` (admin and owner).
-- Verified: typecheck and lint clean; 268 domain unit tests; 249/249 integration tests on local Docker `agp_test` (adds follow-up 3, routing 3, WooCommerce 2, BI export 2, client reports 3); 254/254 in the latest run.
+- **WhatsApp lead alerts (C2.4):** `whatsapp_connections` (one per organization, token encrypted, RLS), `notification_preferences.whatsapp_number`, job `leads.whatsapp-alert` sending a 4-variable template through the Graph API; recipients shared with the lead email (`leadAlertRecipients`). Tested against a simulated Cloud API; needs a real WhatsApp Business number, an approved template and a system-user token to go live.
+- Verified: typecheck and lint clean; 268 domain unit tests; 249/249 integration tests on local Docker `agp_test` (adds follow-up 3, routing 3, WooCommerce 2, BI export 2, client reports 3, WhatsApp 3); 257/257 in the latest run.
 
 ## 2. Verified on 2026-12-04
 

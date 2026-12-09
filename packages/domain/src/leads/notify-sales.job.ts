@@ -1,9 +1,8 @@
 import { createLogger } from "@statwide/core";
 import { withTenant } from "@statwide/db";
 import { registerJob } from "@statwide/jobs";
-import { roleHasPermission } from "@statwide/tenancy";
 import { leadAlertEmail, sendEmail } from "../email";
-import { shouldNotify } from "../notifications/alert-preferences";
+import { leadAlertRecipients } from "./alert-recipients";
 import { notifySalesJob } from "./leads.schema";
 import { pagePath } from "./sanitize";
 
@@ -27,25 +26,7 @@ export const notifySalesRegistration = registerJob(notifySalesJob, async ({ orga
       include: { brand: { select: { name: true } } },
     });
     if (!lead || lead.status === "spam") return null;
-    const [members, preferences] = await Promise.all([
-      tx.membership.findMany({
-        where: { organizationId },
-        select: { role: true, user: { select: { id: true, email: true } } },
-      }),
-      tx.notificationPreference.findMany({
-        where: { organizationId },
-        select: { userId: true, disabledKinds: true, mutedBrandIds: true },
-      }),
-    ]);
-    const prefs = new Map(preferences.map((p) => [p.userId, p]));
-    const canSee = members.filter((m) => roleHasPermission(m.role, "revenue:read"));
-    // C2.4: a routed lead goes to its owner only (assigned work, so alert preferences do not apply).
-    const owner = lead.assignedUserId ? canSee.find((m) => m.user.id === lead.assignedUserId) : undefined;
-    const recipients = owner
-      ? [owner.user.email]
-      : canSee
-          .filter((m) => shouldNotify(prefs.get(m.user.id), "lead.captured", lead.brandId))
-          .map((m) => m.user.email);
+    const recipients = (await leadAlertRecipients(tx, organizationId, lead)).map((r) => r.email);
     const org = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { slug: true } });
     return { lead, recipients, slug: org.slug };
   });
