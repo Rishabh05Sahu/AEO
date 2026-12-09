@@ -578,7 +578,8 @@ This file lets a new session continue without repeating analysis. Read it first,
 - **Conversion screen** (visibility → visits → leads and orders → revenue, per assistant) with **landing pages for AI visitors**.
 - **Website assistant meeting booking**, **lead score**, **Slack alerts**, **weekly report** (email with revenue to members allowed to see it; in-app alert without).
 - **Instant follow-up email to new leads (C2.2):** brand-written, sent from the brand name with reply-to; off by default; one per address per 30 days, none for spam, 200 per site a day; only a plain first name is merged.
-- Verified: typecheck and lint clean; 263 domain unit tests; 244/244 integration tests on local Docker `agp_test`.
+- **Lead routing (C2.4):** round-robin among chosen members (cursor incremented under the site row lock), owner-only lead email, Owner column with reassignment, My leads / Unassigned filters.
+- Verified: typecheck and lint clean; 263 domain unit tests; integration suite on local Docker `agp_test` (adds follow-up 3, routing 3).
 
 ## 2. Verified on 2026-12-04
 
@@ -619,10 +620,11 @@ Database: `.env` points at Neon (project "ai aeo", Singapore, Postgres 18.7). Al
 - **Email** needs an SMTP provider in production. Until `AUTH_REQUIRE_EMAIL_VERIFICATION=on`, the email-match check on invitations relies on the link being kept private. Alerts are not emailed yet.
 - **Earlier limits still apply:** auth rate limiting is per instance; local storage only (S3 comes with the larger AWS setup); no Terraform (single server per ADR 0036); slugs are immutable.
 - **Account deletion** (a user, not an organization) is on request, not self-service.
+- **Flaky test:** `integration/prompt-discovery.test.ts` › "never re-proposes reviewed suggestions" failed once in a full run on 2026-12-09 and passed in two isolated reruns. Not investigated yet.
 - **Flaky test:** `integration/analyst.test.ts` › prompt-injection suite failed once in five full runs on 2026-12-04 and passed in every other run, including three isolated runs. Not investigated yet.
 
 ## 4. Next milestones
-0. **Phase 16 next:** GA4 import; Perplexity and Claude engines (keys needed); Google AI Overviews via a licensed provider; lead routing and WhatsApp alerts; WooCommerce, Salesforce and Zoho connectors; SSO and agency white-label.
+0. **Phase 16 next:** GA4 import (needs a Google Cloud OAuth client with Analytics read access); Perplexity and Claude engines (keys needed); Google AI Overviews via a licensed provider; WhatsApp lead alerts; WooCommerce, Salesforce and Zoho connectors; SSO and agency white-label.
 1. **OpenAI live verification** once credits exist (replace the synthetic fixture with a real one).
 2. **Email delivery** for alerts, invitations, password reset and verification once a provider is chosen (preferences are in place).
 3. **A search-grounded engine whose terms allow monitoring** (e.g. Perplexity API; check its terms first) or a licensed data source.

@@ -40,6 +40,8 @@ model Lead {
   metaEventError  String?   @map("meta_event_error")
   // C2.2: when the brand's follow-up email went to this lead (null: not sent).
   followUpSentAt  DateTime? @map("follow_up_sent_at")
+  // C2.4: the salesperson who owns this lead (routing or by hand); null: unassigned.
+  assignedUserId  String?   @map("assigned_user_id") @db.Uuid
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
@@ -48,12 +50,14 @@ model Lead {
   site          TrackingSite            @relation(fields: [siteId], references: [id], onDelete: Cascade)
   visitor       TrackedVisitor?         @relation(fields: [visitorId], references: [id], onDelete: SetNull)
   session       TrackedSession?         @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  assignedUser  User?                   @relation("LeadAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
   conversations AssistantConversation[]
 
   @@unique([siteId, externalId])
   @@index([organizationId, brandId, createdAt])
   @@index([siteId, identityHash])
   @@index([siteId, followUpSentAt])
+  @@index([organizationId, assignedUserId])
   @@map("leads")
 }
 

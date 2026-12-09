@@ -7,6 +7,7 @@ import { identityHash, normalizeEmail } from "../revenue/identity";
 import { attributeJob, SESSION_GAP_MS } from "../revenue/revenue.schema";
 import { parseInput } from "../shared/parse-input";
 import { followUpJob } from "./follow-up";
+import { nextLeadOwner } from "./routing";
 import { DUPLICATE_WINDOW_MS, notifySalesJob, pushCrmJob, submitLeadSchema, type AiTouch } from "./leads.schema";
 import { pagePath, sanitizeFields } from "./sanitize";
 
@@ -101,6 +102,8 @@ export async function recordLead(
         identitySalt: true,
         lookbackDays: true,
         followUpEnabled: true,
+        routingEnabled: true,
+        routingUserIds: true,
       },
     }),
   );
@@ -163,6 +166,7 @@ export async function recordLead(
         ...details,
         ...touch,
         identityHash: hash,
+        assignedUserId: await nextLeadOwner(tx, site),
         crmStatus: push > 0 ? "pending" : null,
         metaEventStatus: capi > 0 ? "pending" : null,
         createdAt: now,

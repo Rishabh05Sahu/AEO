@@ -1,6 +1,12 @@
 "use server";
 
-import { deleteLead, updateFollowUpSettings, updateLeadStatus } from "@statwide/domain/leads";
+import {
+  assignLead,
+  deleteLead,
+  updateFollowUpSettings,
+  updateLeadRouting,
+  updateLeadStatus,
+} from "@statwide/domain/leads";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { getJobQueue } from "@/server/job-queue";
@@ -59,5 +65,37 @@ export async function updateFollowUpAction(
     });
     revalidatePath(leadsPath(orgSlug, brandId));
     return enabled ? "Follow-up email on" : "Follow-up email saved (off)";
+  });
+}
+
+export async function assignLeadAction(
+  orgSlug: string,
+  brandId: string,
+  leadId: string,
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("lead.assign", async () => {
+    const userId = form.get("userId");
+    await assignLead(ctx, leadId, typeof userId === "string" ? userId : "");
+    revalidatePath(leadsPath(orgSlug, brandId));
+    return "Owner saved";
+  });
+}
+
+export async function updateRoutingAction(
+  orgSlug: string,
+  brandId: string,
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("lead.routing", async () => {
+    const enabled = form.get("enabled") === "on";
+    const userIds = form.getAll("userIds").filter((v): v is string => typeof v === "string");
+    await updateLeadRouting(ctx, brandId, { enabled, userIds });
+    revalidatePath(leadsPath(orgSlug, brandId));
+    return enabled ? "Lead routing on" : "Lead routing off";
   });
 }

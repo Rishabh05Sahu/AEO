@@ -23,6 +23,10 @@ model TrackingSite {
   followUpSubject     String?  @map("follow_up_subject")
   followUpBody        String?  @map("follow_up_body")
   followUpReplyTo     String?  @map("follow_up_reply_to")
+  // C2.4: round-robin lead routing among these members (order kept); cursor counts assignments.
+  routingEnabled      Boolean  @default(false) @map("routing_enabled")
+  routingUserIds      String[] @default([]) @map("routing_user_ids") @db.Uuid
+  routingCursor       Int      @default(0) @map("routing_cursor")
   createdById         String?  @map("created_by_id") @db.Uuid
   createdAt           DateTime @default(now()) @map("created_at")
 

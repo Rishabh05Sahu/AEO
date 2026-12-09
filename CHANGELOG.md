@@ -40,6 +40,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Instant follow-up email to new leads** (Revenue › Leads). The brand writes the subject and message; each new website lead gets it within a minute, from the brand's name, with replies going to the brand's inbox.
   - `{first_name}` is filled only from a plain first name, so a form cannot put links into the email; the booking link (Assistant tab) is added as a button.
   - Anti-abuse: off by default, one automatic email per address every 30 days, none for spam leads, at most 200 per site a day.
+- **Lead routing** (Revenue › Leads): new website leads go round-robin to chosen salespeople.
+  - The owner alone gets the lead email; leads show an Owner column, can be reassigned, and filter by My leads or Unassigned.
+  - Only members who can see revenue can own leads; anyone who loses access is skipped.
 - **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
 
 ### Changed

@@ -12,6 +12,7 @@ model User {
   sessions                Session[]
   accounts                Account[]
   memberships             Membership[]
+  assignedLeads           Lead[]                   @relation("LeadAssignee")
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
 

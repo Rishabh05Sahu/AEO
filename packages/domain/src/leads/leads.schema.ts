@@ -39,6 +39,8 @@ export type SubmitLeadInput = z.infer<typeof submitLeadSchema>;
 export const leadFilterSchema = z.object({
   aiTouch: z.enum(AI_TOUCHES).optional(),
   status: z.enum(LEAD_STATUSES).optional(),
+  /** C2.4: "me" = leads I own, "none" = unassigned. */
+  owner: z.enum(["me", "none"]).optional(),
   days: z.coerce.number().int().min(1).max(365).default(90),
 });
 

@@ -23,3 +23,4 @@ export {
   getFollowUpSettings,
   updateFollowUpSettings,
 } from "./follow-up";
+export { assignLead, getLeadRouting, leadRoutingSchema, MAX_ROUTING_MEMBERS, updateLeadRouting } from "./routing";

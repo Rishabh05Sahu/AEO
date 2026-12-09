@@ -29,6 +29,8 @@ const leadSelect = {
   crmStatus: true,
   crmError: true,
   createdAt: true,
+  assignedUserId: true,
+  assignedUser: { select: { name: true } },
 } as const;
 
 /** LEAD-02: the brand's leads, newest first, with counts by AI involvement for the period. */
@@ -45,6 +47,8 @@ export async function listLeads(ctx: TenantContext, brandId: string, rawFilter: 
           ...base,
           ...(filter.aiTouch ? { aiTouch: filter.aiTouch } : {}),
           ...(filter.status ? { status: filter.status } : {}),
+          ...(filter.owner === "me" ? { assignedUserId: ctx.userId } : {}),
+          ...(filter.owner === "none" ? { assignedUserId: null } : {}),
         },
         orderBy: { createdAt: "desc" },
         take: LIST_LIMIT,

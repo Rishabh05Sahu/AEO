@@ -1,4 +1,4 @@
-import { AI_TOUCHES, getFollowUpSettings, listLeads } from "@statwide/domain/leads";
+import { AI_TOUCHES, getFollowUpSettings, getLeadRouting, listLeads } from "@statwide/domain/leads";
 import { can } from "@statwide/tenancy";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
@@ -6,6 +6,7 @@ import { forbidden } from "next/navigation";
 import { loadBrand } from "@/modules/brands/load-brand";
 import { FollowUpCard } from "@/modules/revenue/components/follow-up-card";
 import { LeadsTable } from "@/modules/revenue/components/leads-table";
+import { RoutingCard } from "@/modules/revenue/components/routing-card";
 import { RevenueNav } from "@/modules/revenue/components/revenue-nav";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 
@@ -26,13 +27,16 @@ export default async function LeadsPage({
     ...(typeof query.ai === "string" && (AI_TOUCHES as readonly string[]).includes(query.ai)
       ? { aiTouch: query.ai }
       : {}),
+    ...(query.owner === "me" || query.owner === "none" ? { owner: query.owner } : {}),
   };
-  const [{ leads, counts }, followUp] = await Promise.all([
+  const [{ leads, counts }, followUp, routing] = await Promise.all([
     listLeads(ctx, brand.id, filter),
     getFollowUpSettings(ctx, brand.id),
+    getLeadRouting(ctx, brand.id),
   ]);
   const base = `/o/${orgSlug}/brands/${brand.id}/revenue`;
   const filterHref = (ai?: string) => `${base}/leads${ai ? `?ai=${ai}` : ""}` as Route;
+  const ownerHref = (owner: string) => `${base}/leads?owner=${owner}` as Route;
   const exportHref = `${base}/leads/export${filter.aiTouch ? `?ai=${filter.aiTouch}` : ""}`;
 
   return (
@@ -52,7 +56,7 @@ export default async function LeadsPage({
           <nav className="flex flex-wrap gap-2 text-sm" aria-label="Filter leads">
             <Link
               href={filterHref()}
-              aria-current={!filter.aiTouch ? "page" : undefined}
+              aria-current={!filter.aiTouch && !filter.owner ? "page" : undefined}
               className="rounded-md border px-2 py-0.5 aria-[current=page]:bg-muted"
             >
               All
@@ -67,6 +71,16 @@ export default async function LeadsPage({
                 {TOUCH_LABEL[t]} ({counts[t]})
               </Link>
             ))}
+            {(["me", "none"] as const).map((o) => (
+              <Link
+                key={o}
+                href={ownerHref(o)}
+                aria-current={filter.owner === o ? "page" : undefined}
+                className="rounded-md border px-2 py-0.5 aria-[current=page]:bg-muted"
+              >
+                {o === "me" ? "My leads" : "Unassigned"}
+              </Link>
+            ))}
             <a href={exportHref} className="ml-auto rounded-md border px-2 py-0.5" download>
               Download CSV
             </a>
@@ -77,9 +91,17 @@ export default async function LeadsPage({
             leads={leads}
             canUpdate={can(ctx, "lead:manage")}
             canDelete={can(ctx, "revenue:manage")}
+            owners={routing.owners}
           />
         </CardContent>
       </Card>
+      <RoutingCard
+        orgSlug={orgSlug}
+        brandId={brand.id}
+        site={routing.site}
+        owners={routing.owners}
+        canManage={can(ctx, "revenue:manage")}
+      />
       <FollowUpCard orgSlug={orgSlug} brandId={brand.id} settings={followUp} canManage={can(ctx, "revenue:manage")} />
       <Card>
         <CardHeader>

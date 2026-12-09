@@ -4,7 +4,7 @@ import { SelectForm } from "@/shared/components/select-form";
 import { Badge } from "@/shared/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { formatDateTime } from "@/shared/utilities/format";
-import { deleteLeadAction, updateLeadStatusAction } from "../lead-actions";
+import { assignLeadAction, deleteLeadAction, updateLeadStatusAction } from "../lead-actions";
 
 interface LeadRow {
   id: string;
@@ -25,6 +25,8 @@ interface LeadRow {
   score: number;
   temperature: "hot" | "warm" | "cold";
   reasons: string[];
+  assignedUserId: string | null;
+  assignedUser: { name: string } | null;
 }
 
 const TEMPERATURE_STYLE = {
@@ -61,6 +63,8 @@ export function LeadsTable(props: {
   leads: LeadRow[];
   canUpdate: boolean;
   canDelete: boolean;
+  /** Members who can own leads (C2.4). */
+  owners: { id: string; name: string }[];
 }) {
   if (props.leads.length === 0) return <p className="text-sm text-muted-foreground">No leads in this period.</p>;
   return (
@@ -72,6 +76,7 @@ export function LeadsTable(props: {
           <TableHead>Contact</TableHead>
           <TableHead>Source</TableHead>
           <TableHead>Form and page</TableHead>
+          <TableHead>Owner</TableHead>
           <TableHead>Status</TableHead>
         </TableRow>
       </TableHeader>
@@ -101,6 +106,32 @@ export function LeadsTable(props: {
             <TableCell className="align-top text-xs">
               {lead.formName ? <div>{lead.formName}</div> : null}
               <div className="text-muted-foreground">{path(lead.pageUrl)}</div>
+            </TableCell>
+            <TableCell className="align-top text-sm">
+              {props.canUpdate ? (
+                <SelectForm
+                  action={assignLeadAction.bind(null, props.orgSlug, props.brandId, lead.id)}
+                  name="userId"
+                  label={`Owner of ${lead.email}`}
+                  hideLabel
+                  options={[
+                    { value: "", label: "Unassigned" },
+                    ...props.owners.map((o) => ({ value: o.id, label: o.name })),
+                    ...(lead.assignedUserId && !props.owners.some((o) => o.id === lead.assignedUserId)
+                      ? [
+                          {
+                            value: lead.assignedUserId,
+                            label: `${lead.assignedUser?.name ?? "Former member"} (no access)`,
+                          },
+                        ]
+                      : []),
+                  ]}
+                  defaultValue={lead.assignedUserId ?? ""}
+                  submitLabel="Assign"
+                />
+              ) : (
+                (lead.assignedUser?.name ?? "Unassigned")
+              )}
             </TableCell>
             <TableCell className="space-y-2 align-top">
               {props.canUpdate ? (

@@ -38,10 +38,14 @@ export const notifySalesRegistration = registerJob(notifySalesJob, async ({ orga
       }),
     ]);
     const prefs = new Map(preferences.map((p) => [p.userId, p]));
-    const recipients = members
-      .filter((m) => roleHasPermission(m.role, "revenue:read"))
-      .filter((m) => shouldNotify(prefs.get(m.user.id), "lead.captured", lead.brandId))
-      .map((m) => m.user.email);
+    const canSee = members.filter((m) => roleHasPermission(m.role, "revenue:read"));
+    // C2.4: a routed lead goes to its owner only (assigned work, so alert preferences do not apply).
+    const owner = lead.assignedUserId ? canSee.find((m) => m.user.id === lead.assignedUserId) : undefined;
+    const recipients = owner
+      ? [owner.user.email]
+      : canSee
+          .filter((m) => shouldNotify(prefs.get(m.user.id), "lead.captured", lead.brandId))
+          .map((m) => m.user.email);
     const org = await tx.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { slug: true } });
     return { lead, recipients, slug: org.slug };
   });
@@ -58,7 +62,7 @@ export const notifySalesRegistration = registerJob(notifySalesJob, async ({ orga
     const result = await sendEmail(
       leadAlertEmail(to, {
         brandName: lead.brand.name,
-        headline: headline(lead),
+        headline: lead.assignedUserId ? `${headline(lead)}, assigned to you` : headline(lead),
         lead,
         source,
         page: pagePath(lead.pageUrl),
