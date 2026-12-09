@@ -1,0 +1,37 @@
+// ORD-01: store orders with the traffic source of the visits that led to them (Shopify's own
+// customer journey: first and last visit). No customer data is stored: no name, email, address or
+// line items. Money is exact micros in the order's shop currency.
+model StoreOrder {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  brandId        String   @map("brand_id") @db.Uuid
+  connectionId   String   @map("connection_id") @db.Uuid
+  // The platform's id, e.g. gid://shopify/Order/123, and its display name, e.g. #1001.
+  externalId     String   @map("external_id")
+  name           String
+  orderedAt      DateTime @map("ordered_at")
+  currency       String
+  totalMicros    BigInt   @map("total_micros")
+  cancelled      Boolean  @default(false)
+  // Visit that converted (last) and the one that started the journey (first); channel rules as tracked sessions.
+  channel        String
+  aiEngine       String?  @map("ai_engine")
+  firstChannel   String?  @map("first_channel")
+  firstAiEngine  String?  @map("first_ai_engine")
+  utmSource      String?  @map("utm_source")
+  utmMedium      String?  @map("utm_medium")
+  utmCampaign    String?  @map("utm_campaign")
+  referrerHost   String?  @map("referrer_host")
+  landingPath    String?  @map("landing_path")
+  // False when Shopify had no journey for the order (e.g. POS, draft orders, or not yet computed).
+  journeyKnown   Boolean  @default(false) @map("journey_known")
+  rulesVersion   String   @map("rules_version")
+  syncedAt       DateTime @map("synced_at")
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   CmsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, externalId])
+  @@index([organizationId, brandId, orderedAt])
+  @@map("store_orders")
+}

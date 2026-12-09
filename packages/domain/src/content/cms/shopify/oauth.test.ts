@@ -27,7 +27,7 @@ describe("Shopify OAuth helpers", () => {
     expect(url.origin + url.pathname).toBe("https://acme.myshopify.com/admin/oauth/authorize");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: "cid",
-      scope: "write_content,read_products",
+      scope: "write_content,read_products,read_orders",
       redirect_uri: "https://app.example/cb",
       state: "n1",
     });

@@ -15,7 +15,20 @@ interface Article {
  * Like Shopify since 2026 it only issues expiring offline tokens (`expiring=1`, form-encoded):
  * access tokens expire after `expires_in` and refresh tokens rotate on every refresh.
  */
-export function fakeShopify(shop: string, options: { products?: number; blogs?: number } = {}) {
+export interface FakeOrder {
+  id: string;
+  name: string;
+  createdAt: string;
+  cancelledAt?: string | null;
+  test?: boolean;
+  totalPriceSet: { shopMoney: { amount: string; currencyCode: string } };
+  customerJourneySummary: Record<string, unknown> | null;
+}
+
+export function fakeShopify(
+  shop: string,
+  options: { products?: number; blogs?: number; orders?: FakeOrder[]; grantOrders?: boolean } = {},
+) {
   const name = shop.split(".")[0];
   let generation = 0;
   let token = "";
@@ -29,7 +42,7 @@ export function fakeShopify(shop: string, options: { products?: number; blogs?: 
     accessValid = true;
     return {
       access_token: token,
-      scope: "write_content,read_products",
+      scope: options.grantOrders === false ? "write_content,read_products" : "write_content,read_products,read_orders",
       expires_in: 3600,
       refresh_token: refreshToken,
       refresh_token_expires_in: 7776000,
@@ -50,6 +63,7 @@ export function fakeShopify(shop: string, options: { products?: number; blogs?: 
     },
   }));
   let nextId = 1;
+  const ordersQueries: string[] = [];
   const view = (a: Article) => ({
     id: a.id,
     handle: a.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -124,6 +138,16 @@ export function fakeShopify(shop: string, options: { products?: number; blogs?: 
       return json(200, { data: { articleUpdate: { article: view(article), userErrors: [] } } });
     }
     if (query.includes("RecentArticles")) return json(200, { data: { articles: { nodes: articles.map(view) } } });
+    if (query.includes("query Orders")) {
+      const all = options.orders ?? [];
+      const start = variables.after ? Number(variables.after) : 0;
+      const page = all.slice(start, start + 100);
+      const end = start + page.length;
+      ordersQueries.push(String(variables.q));
+      return json(200, {
+        data: { orders: { nodes: page, pageInfo: { hasNextPage: end < all.length, endCursor: String(end) } } },
+      });
+    }
     if (query.includes("Products")) {
       const start = variables.after ? Number(variables.after) : 0;
       const page = products.slice(start, start + 100);
@@ -154,5 +178,7 @@ export function fakeShopify(shop: string, options: { products?: number; blogs?: 
     },
     articles,
     products,
+    /** The `query` filter of each orders request (e.g. "created_at:>=2026-10-10"). */
+    ordersQueries,
   };
 }

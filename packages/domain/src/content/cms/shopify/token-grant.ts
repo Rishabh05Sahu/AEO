@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CmsHttp } from "../cms-http";
 import { ShopifyError } from "./client";
-import { SHOPIFY_SCOPES, type ShopifyAppConfig } from "./oauth";
+import { SHOPIFY_OPTIONAL_SCOPES, SHOPIFY_SCOPES, type ShopifyAppConfig } from "./oauth";
 
 /**
  * Expiring offline tokens (required by Shopify since 2026): the access token lives about an hour
@@ -62,7 +62,10 @@ export async function exchangeCode(http: CmsHttp, app: ShopifyAppConfig, shop: s
     now,
   );
   const missing = SHOPIFY_SCOPES.filter(
-    (s) => !tokens.scopes.includes(s) && !tokens.scopes.includes(s.replace("read_", "write_")),
+    (s) =>
+      !SHOPIFY_OPTIONAL_SCOPES.includes(s) &&
+      !tokens.scopes.includes(s) &&
+      !tokens.scopes.includes(s.replace("read_", "write_")),
   );
   if (missing.length) throw new ShopifyError(`Shopify did not grant: ${missing.join(", ")}`, false);
   return tokens;

@@ -3,7 +3,7 @@
  * lead where spend is known. Pure; the service loads the rows. Money stays in micros per currency
  * and is never added across currencies.
  */
-export const RESULTS_VERSION = "results-v1";
+export const RESULTS_VERSION = "results-v2";
 
 export type PaidPlatform = "google_ads" | "meta" | "linkedin";
 
@@ -19,6 +19,16 @@ export interface LeadRow {
   status: string;
   sessionUtmSource: string | null;
   sessionReferrerHost: string | null;
+}
+/** A store order (ORD-01) with the source of the visit that led to it. Cancelled orders are skipped. */
+export interface OrderRow {
+  channel: string;
+  aiEngine: string | null;
+  utmSource: string | null;
+  referrerHost: string | null;
+  currency: string;
+  totalMicros: bigint;
+  cancelled: boolean;
 }
 export interface SpendRow {
   platform: string;
@@ -36,11 +46,16 @@ export interface ResultRow {
   /** Leads marked qualified or won. */
   qualified: number;
   won: number;
+  /** Store orders and their revenue by currency (micros), from a connected store. */
+  orders: number;
+  revenue: Record<string, bigint>;
   /** Spend by currency (micros); empty for unpaid sources. */
   spend: Record<string, bigint>;
   /** Present only when spend is in one currency and there are leads. */
   costPerLeadMicros: bigint | null;
   costPerWonMicros: bigint | null;
+  /** Spend per order, when spend is in one currency and there are orders. */
+  costPerOrderMicros: bigint | null;
   currency: string | null;
 }
 
@@ -88,9 +103,17 @@ function keyFor(channel: string, aiEngine: string | null, utmSource: string | nu
 
 const GROUP_ORDER = { ai: 0, paid: 1, organic: 2, other: 3 };
 
-export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spend: SpendRow[] }): {
+export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spend: SpendRow[]; orders?: OrderRow[] }): {
   rows: ResultRow[];
-  totals: { visits: number; leads: number; aiLeads: number };
+  totals: {
+    visits: number;
+    leads: number;
+    aiLeads: number;
+    orders: number;
+    aiOrders: number;
+    revenue: Record<string, bigint>;
+    aiRevenue: Record<string, bigint>;
+  };
 } {
   const rows = new Map<string, ResultRow>();
   const row = (k: ReturnType<typeof keyFor>) => {
@@ -102,9 +125,12 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
         leads: 0,
         qualified: 0,
         won: 0,
+        orders: 0,
+        revenue: {},
         spend: {},
         costPerLeadMicros: null,
         costPerWonMicros: null,
+        costPerOrderMicros: null,
         currency: null,
       };
       rows.set(k.key, r);
@@ -118,6 +144,16 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
     r.leads++;
     if (l.status === "qualified" || l.status === "won") r.qualified++;
     if (l.status === "won") r.won++;
+  }
+  const revenue: Record<string, bigint> = {};
+  const aiRevenue: Record<string, bigint> = {};
+  for (const o of input.orders ?? []) {
+    if (o.cancelled) continue;
+    const r = row(keyFor(o.channel, o.aiEngine, o.utmSource, o.referrerHost));
+    r.orders++;
+    r.revenue[o.currency] = (r.revenue[o.currency] ?? 0n) + o.totalMicros;
+    revenue[o.currency] = (revenue[o.currency] ?? 0n) + o.totalMicros;
+    if (r.group === "ai") aiRevenue[o.currency] = (aiRevenue[o.currency] ?? 0n) + o.totalMicros;
   }
   for (const s of input.spend) {
     const platform = s.platform as PaidPlatform;
@@ -133,9 +169,11 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
     r.currency = currency;
     r.costPerLeadMicros = r.leads > 0 ? total / BigInt(r.leads) : null;
     r.costPerWonMicros = r.won > 0 ? total / BigInt(r.won) : null;
+    r.costPerOrderMicros = r.orders > 0 ? total / BigInt(r.orders) : null;
   }
   const sorted = [...rows.values()].sort(
-    (a, b) => GROUP_ORDER[a.group] - GROUP_ORDER[b.group] || b.leads - a.leads || b.visits - a.visits,
+    (a, b) =>
+      GROUP_ORDER[a.group] - GROUP_ORDER[b.group] || b.orders - a.orders || b.leads - a.leads || b.visits - a.visits,
   );
   return {
     rows: sorted,
@@ -143,6 +181,10 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
       visits: input.visits.length,
       leads: sorted.reduce((n, r) => n + r.leads, 0),
       aiLeads: sorted.filter((r) => r.group === "ai").reduce((n, r) => n + r.leads, 0),
+      orders: sorted.reduce((n, r) => n + r.orders, 0),
+      aiOrders: sorted.filter((r) => r.group === "ai").reduce((n, r) => n + r.orders, 0),
+      revenue,
+      aiRevenue,
     },
   };
 }

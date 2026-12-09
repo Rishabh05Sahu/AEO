@@ -14,9 +14,11 @@ const GROUP_LABEL = {
   other: "Other sources",
 } as const;
 
-export function ResultsTable({ rows }: { rows: ResultRow[] }) {
+export { money };
+
+export function ResultsTable({ rows, showOrders = false }: { rows: ResultRow[]; showOrders?: boolean }) {
   if (rows.length === 0)
-    return <p className="text-sm text-muted-foreground">No visits, leads or ad spend in this period.</p>;
+    return <p className="text-sm text-muted-foreground">No visits, leads, orders or ad spend in this period.</p>;
   // A group heading goes before the first row of each group.
   const firstOfGroup = new Set(
     rows.filter((r, i) => i === 0 || GROUP_LABEL[rows[i - 1]!.group] !== GROUP_LABEL[r.group]).map((r) => r.key),
@@ -30,9 +32,16 @@ export function ResultsTable({ rows }: { rows: ResultRow[] }) {
           <TableHead className="text-right">Leads</TableHead>
           <TableHead className="text-right">Qualified</TableHead>
           <TableHead className="text-right">Won</TableHead>
+          {showOrders ? (
+            <>
+              <TableHead className="text-right">Orders</TableHead>
+              <TableHead className="text-right">Revenue</TableHead>
+            </>
+          ) : null}
           <TableHead className="text-right">Ad spend</TableHead>
           <TableHead className="text-right">Cost per lead</TableHead>
           <TableHead className="text-right">Cost per won</TableHead>
+          {showOrders ? <TableHead className="text-right">Cost per order</TableHead> : null}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -42,7 +51,10 @@ export function ResultsTable({ rows }: { rows: ResultRow[] }) {
           if (firstOfGroup.has(r.key)) {
             out.push(
               <TableRow key={`g-${heading}`}>
-                <TableCell colSpan={8} className="bg-muted/50 text-xs font-medium text-muted-foreground uppercase">
+                <TableCell
+                  colSpan={showOrders ? 11 : 8}
+                  className="bg-muted/50 text-xs font-medium text-muted-foreground uppercase"
+                >
                   {heading}
                 </TableCell>
               </TableRow>,
@@ -56,6 +68,16 @@ export function ResultsTable({ rows }: { rows: ResultRow[] }) {
               <TableCell className="text-right tabular-nums">{r.leads.toLocaleString("en-US")}</TableCell>
               <TableCell className="text-right tabular-nums">{r.qualified.toLocaleString("en-US")}</TableCell>
               <TableCell className="text-right tabular-nums">{r.won.toLocaleString("en-US")}</TableCell>
+              {showOrders ? (
+                <>
+                  <TableCell className="text-right tabular-nums">{r.orders.toLocaleString("en-US")}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {Object.entries(r.revenue)
+                      .map(([c, m]) => money(m, c))
+                      .join(" + ") || "—"}
+                  </TableCell>
+                </>
+              ) : null}
               <TableCell className="text-right tabular-nums">
                 {r.group === "paid" && spend.length > 0
                   ? spend.map(([c, m]) => money(m, c)).join(" + ")
@@ -69,6 +91,11 @@ export function ResultsTable({ rows }: { rows: ResultRow[] }) {
               <TableCell className="text-right tabular-nums">
                 {r.costPerWonMicros !== null && r.currency ? money(r.costPerWonMicros, r.currency) : "—"}
               </TableCell>
+              {showOrders ? (
+                <TableCell className="text-right tabular-nums">
+                  {r.costPerOrderMicros !== null && r.currency ? money(r.costPerOrderMicros, r.currency) : "—"}
+                </TableCell>
+              ) : null}
             </TableRow>,
           );
           return out;

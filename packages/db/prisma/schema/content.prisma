@@ -149,6 +149,7 @@ model CmsConnection {
   brand        Brand                @relation(fields: [brandId], references: [id], onDelete: Cascade)
   publications ContentPublication[]
   products     CatalogProduct[]
+  orders       StoreOrder[]
 
   @@index([organizationId, brandId])
   @@map("cms_connections")

@@ -40,6 +40,7 @@ const TABLES = [
   "answer_sentiments",
   "prompt_embeddings",
   "competitor_suggestions",
+  "store_orders",
   "catalog_products",
   "ad_change_requests",
   "ad_campaign_days",

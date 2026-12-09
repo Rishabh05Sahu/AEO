@@ -4,7 +4,9 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { loadBrand } from "@/modules/brands/load-brand";
-import { ResultsTable } from "@/modules/revenue/components/results-table";
+import { money, ResultsTable } from "@/modules/revenue/components/results-table";
+import { syncOrdersAction } from "@/modules/revenue/order-actions";
+import { ActionButton } from "@/shared/components/action-button";
 import { RevenueNav } from "@/modules/revenue/components/revenue-nav";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 
@@ -19,10 +21,46 @@ export default async function ResultsPage({
   if (!can(ctx, "revenue:read")) forbidden();
   const data = await getChannelResults(ctx, brand.id, { days: Number((await searchParams).days) || 30 });
   const base = `/o/${orgSlug}/brands/${brand.id}/revenue`;
+  const hasStore = data.storeConnections.length > 0;
+  const showOrders = hasStore || data.totals.orders > 0;
+  const sum = (m: Record<string, bigint>) =>
+    Object.entries(m)
+      .map(([c, v]) => money(v, c))
+      .join(" + ") || "none";
 
   return (
     <div className="space-y-6">
       <RevenueNav base={base} current="results" />
+      {showOrders ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Store orders from AI assistants</CardTitle>
+            <CardDescription>
+              Orders from your connected Shopify store, credited to the source of the visit that placed them
+              (Shopify&apos;s own customer journey, last visit). Ads shown inside an assistant are listed separately,
+              e.g. ChatGPT Ads. Cancelled and test orders are excluded; only order number, date, total and source are
+              stored.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <p aria-label="AI order summary">
+              Last {data.days} days: <strong>{data.totals.aiOrders.toLocaleString("en-US")}</strong> of{" "}
+              {data.totals.orders.toLocaleString("en-US")} orders came from AI assistants, worth{" "}
+              <strong>{sum(data.totals.aiRevenue)}</strong> (all orders: {sum(data.totals.revenue)}).
+            </p>
+            {can(ctx, "revenue:manage")
+              ? data.storeConnections.map((id) => (
+                  <ActionButton key={id} action={syncOrdersAction.bind(null, orgSlug, brand.id, id)} variant="outline">
+                    Sync orders now
+                  </ActionButton>
+                ))
+              : null}
+            {hasStore ? null : (
+              <p className="text-muted-foreground">The store was disconnected; reconnect it to keep orders current.</p>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center gap-3 text-base">
@@ -50,8 +88,8 @@ export default async function ResultsPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {data.tracking ? (
-            <ResultsTable rows={data.rows} />
+          {data.tracking || showOrders ? (
+            <ResultsTable rows={data.rows} showOrders={showOrders} />
           ) : (
             <p className="text-sm text-muted-foreground">Set up the tracking script on the Attribution tab first.</p>
           )}

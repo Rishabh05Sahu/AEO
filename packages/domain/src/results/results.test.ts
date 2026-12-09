@@ -53,6 +53,6 @@ describe("channel results", () => {
     // Two currencies: never blended, so no cost per lead.
     expect(by["paid:google_ads"]).toMatchObject({ leads: 0, currency: null, costPerLeadMicros: null });
     expect(rows.map((r) => r.group)).toEqual(["ai", "paid", "paid", "organic"]);
-    expect(totals).toEqual({ visits: 4, leads: 4, aiLeads: 1 });
+    expect(totals).toEqual({ visits: 4, leads: 4, aiLeads: 1, orders: 0, aiOrders: 0, revenue: {}, aiRevenue: {} });
   });
 });

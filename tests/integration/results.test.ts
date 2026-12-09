@@ -67,7 +67,7 @@ describe("results by source (RES-01)", () => {
       costPerLeadMicros: 3_000_000_000n,
     });
     expect(by.search).toMatchObject({ visits: 1, leads: 0 });
-    expect(data.totals).toEqual({ visits: 4, leads: 3, aiLeads: 1 });
+    expect(data.totals).toMatchObject({ visits: 4, leads: 3, aiLeads: 1, orders: 0 });
   });
 
   it("is limited to members with revenue access and to the organization", async () => {

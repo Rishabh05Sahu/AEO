@@ -21,7 +21,7 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
   const sinceDay = new Date(since.toISOString().slice(0, 10));
   return withTenant(ctx.organizationId, async (tx) => {
     const site = await tx.trackingSite.findFirst({ where: { brandId }, select: { id: true } });
-    const [visits, leads, spend] = await Promise.all([
+    const [visits, leads, spend, orders] = await Promise.all([
       site
         ? tx.trackedSession.findMany({
             where: { siteId: site.id, startedAt: { gte: since } },
@@ -43,7 +43,24 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
         where: { day: { gte: sinceDay }, account: { brandId } },
         _sum: { costMicros: true },
       }),
+      tx.storeOrder.findMany({
+        where: { brandId, orderedAt: { gte: since } },
+        select: {
+          channel: true,
+          aiEngine: true,
+          utmSource: true,
+          referrerHost: true,
+          currency: true,
+          totalMicros: true,
+          cancelled: true,
+        },
+        take: MAX_VISITS,
+      }),
     ]);
+    const stores = await tx.cmsConnection.findMany({
+      where: { brandId, kind: "shopify", secret: { not: null } },
+      select: { id: true },
+    });
     const accounts = await tx.adAccount.findMany({
       where: { id: { in: spend.map((s) => s.accountId) } },
       select: { id: true, platform: true, currency: true },
@@ -51,6 +68,7 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
     const byId = new Map(accounts.map((a) => [a.id, a]));
     const result = buildResults({
       visits,
+      orders,
       leads: leads.map((l) => ({
         channel: l.channel,
         aiEngine: l.aiEngine,
@@ -69,6 +87,7 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
       ...result,
       days,
       tracking: Boolean(site),
+      storeConnections: stores.map((s) => s.id),
       visitsCapped: visits.length >= MAX_VISITS,
       version: RESULTS_VERSION,
     };

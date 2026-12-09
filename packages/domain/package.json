@@ -34,6 +34,7 @@
     "./billing": "./src/billing/index.ts",
     "./email": "./src/email/index.ts",
     "./leads": "./src/leads/index.ts",
+    "./orders": "./src/orders/index.ts",
     "./results": "./src/results/index.ts",
     "./assistant": "./src/assistant/index.ts",
     "./meta": "./src/meta/index.ts"

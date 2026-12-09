@@ -12,6 +12,29 @@ const visit = (pageUrl: string, referrer: string | null = null) =>
   classifyVisit({ pageUrl, referrer, siteHosts: site });
 
 describe("channel classification", () => {
+  it("keeps ads shown inside an AI assistant apart from organic AI traffic", () => {
+    expect(visit("https://acme.com/?utm_source=chatgpt.com&utm_medium=cpc", "https://chatgpt.com/")).toMatchObject({
+      channel: "ai",
+      aiEngine: "ChatGPT Ads",
+    });
+    expect(visit("https://acme.com/?utm_source=chatgpt&utm_medium=paid_ai")).toMatchObject({
+      channel: "ai",
+      aiEngine: "ChatGPT Ads",
+    });
+    expect(visit("https://acme.com/?gclid=abc", "https://www.perplexity.ai/")).toMatchObject({
+      aiEngine: "Perplexity Ads",
+    });
+    // Organic: no paid signal, even with campaign tags.
+    expect(visit("https://acme.com/?utm_source=chatgpt.com&utm_campaign=launch")).toMatchObject({
+      aiEngine: "ChatGPT",
+    });
+    // Paid but not from an assistant stays an ordinary paid visit.
+    expect(visit("https://acme.com/?utm_source=google&utm_medium=cpc")).toMatchObject({
+      channel: "paid",
+      aiEngine: null,
+    });
+  });
+
   it("recognises AI assistants by referrer or by utm_source", () => {
     expect(visit("https://acme.com/pricing", "https://chatgpt.com/")).toMatchObject({
       channel: "ai",

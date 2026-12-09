@@ -2,6 +2,20 @@
 
 All notable changes are recorded here. Format based on Keep a Changelog.
 
+## [Unreleased] — Sales and conversion, phase 1 (2026-12-09)
+
+### Added
+
+- **Store orders from AI assistants** (ADR 0045). Connect Shopify and Results shows orders and revenue per source, e.g. "ChatGPT: 42 orders, INR 63,000", with cost per order where ad spend is known.
+  - Sources come from Shopify's own customer journey, so no extra script is needed.
+  - Syncs on demand and daily; covers the last 60 days.
+  - No customer data is stored.
+- **ChatGPT Ads (and other assistant ads) as their own source.** Ad clicks inside an AI assistant are no longer counted as organic AI traffic (channel rules v2).
+
+### Changed
+
+- Shopify now also requests `read_orders`. It is optional: stores without it still connect, and the order sync asks them to reconnect.
+
 ## [Unreleased] — Renamed to Statwide (2026-12-08)
 
 ### Changed

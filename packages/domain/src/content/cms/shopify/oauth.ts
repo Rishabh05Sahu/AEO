@@ -1,7 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Publish blog articles, and read products for the catalog (shopping visibility). */
-export const SHOPIFY_SCOPES = ["write_content", "read_products"] as const;
+export const SHOPIFY_SCOPES = ["write_content", "read_products", "read_orders"] as const;
+/** Requested but not required: without read_orders the store connects and only order sync is unavailable. */
+export const SHOPIFY_OPTIONAL_SCOPES: readonly string[] = ["read_orders"];
 
 export interface ShopifyAppConfig {
   clientId: string;

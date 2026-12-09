@@ -4,8 +4,11 @@ import { aiSourceForHost } from "../crawler-analytics/classify";
  * Traffic channel of a visit, from its referrer and landing URL. Rules are versioned: a session
  * keeps the version that classified it. Known blind spot: Google AI Overviews and AI Mode send
  * google.com as referrer, so those visits count as search.
+ * v2: an AI visit that also carries a paid signal (an ad click id or a paid utm_medium) is an ad
+ * shown inside the assistant, e.g. ChatGPT Ads; its engine becomes "<engine> Ads" so paid and
+ * organic AI traffic are never counted together.
  */
-export const CHANNEL_RULES_VERSION = "channels-v1";
+export const CHANNEL_RULES_VERSION = "channels-v2";
 
 export const CHANNELS = ["ai", "search", "social", "paid", "email", "referral", "direct"] as const;
 export type Channel = (typeof CHANNELS)[number];
@@ -90,10 +93,11 @@ export function classifyVisit(input: { pageUrl: string; referrer: string | null;
     (referrerHost && aiSourceForHost(referrerHost)) ||
     (source && (aiSourceForHost(source.replace(/^https?:\/\//, "").split("/")[0]!) ?? AI_UTM_NAMES[source])) ||
     null;
-  if (aiEngine) return { ...base, channel: "ai", aiEngine };
+  const paidSignal = CLICK_IDS.some((id) => q.has(id)) || Boolean(utmMedium && PAID_MEDIUMS.test(utmMedium));
+  if (aiEngine) return { ...base, channel: "ai", aiEngine: paidSignal ? `${aiEngine} Ads` : aiEngine };
 
   const result = (channel: Channel): Classified => ({ ...base, channel, aiEngine: null });
-  if (CLICK_IDS.some((id) => q.has(id)) || (utmMedium && PAID_MEDIUMS.test(utmMedium))) return result("paid");
+  if (paidSignal) return result("paid");
   if (utmMedium === "email" || utmMedium === "newsletter") return result("email");
   if (referrerHost) {
     if (SEARCH.some((r) => r.test(referrerHost))) return result("search");

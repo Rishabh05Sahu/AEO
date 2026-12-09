@@ -29,6 +29,7 @@ import { metaAudienceRegistration } from "./meta/audience.job";
 import { metaCapiRegistration } from "./meta/capi.job";
 import { metaFetchLeadRegistration } from "./meta/fetch-lead.job";
 import { metaSyncDispatcher, metaSyncRegistration } from "./meta/sync-insights.job";
+import { orderSyncDispatcher, syncOrdersRegistration } from "./orders/sync-orders.job";
 import { pushCrmRegistration } from "./leads/push-crm.job";
 import { attributeRegistration } from "./revenue/attribute.job";
 import { crmSyncRegistration } from "./revenue/hubspot/sync.job";
@@ -66,6 +67,7 @@ export const JOB_REGISTRATIONS: readonly JobRegistration[] = [
   syncCompetitorAdsRegistration,
   generateCreativesRegistration,
   syncCatalogRegistration,
+  syncOrdersRegistration,
   attributeRegistration,
   crmSyncRegistration,
   rescanRegistration,
@@ -89,6 +91,7 @@ export function systemJobs(queue: JobQueue): SystemJobRegistration[] {
     webhookDispatcher(queue),
     adSyncDispatcher(queue),
     metaSyncDispatcher(queue),
+    orderSyncDispatcher(queue),
   ];
 }
 
