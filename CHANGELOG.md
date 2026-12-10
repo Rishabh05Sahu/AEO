@@ -68,6 +68,8 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 
 ### Changed
 
+- Production database moved from Neon to Postgres on the application server (ADR 0047) after Neon's free quota stopped the site. Daily backups; the old Neon data can be imported once Neon accepts connections again.
+
 - Deploys run on the server, detached from the SSH session, and are followed with short retried connections: a dropped home connection no longer interrupts a build. Migrations retry while the database wakes; only one rollout runs at a time; build cache is pruned.
 
 - Shopify now also requests `read_orders`. It is optional: stores without it still connect, and the order sync asks them to reconnect.

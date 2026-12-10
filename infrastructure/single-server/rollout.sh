@@ -26,8 +26,16 @@ if docker image inspect agp:current >/dev/null 2>&1; then docker tag agp:current
 echo "== building"
 docker build --progress=plain -t agp:current src
 compose() { docker compose --env-file compose.env -f compose.yml "$@"; }
+echo "== database"
+# One-time switch from Neon to the local Postgres (ADR 0047); does nothing once switched.
+./use-local-postgres.sh
+compose up -d --wait postgres
+# Daily compressed dump at 02:30 UTC, 14 kept (the disk itself is also snapshotted).
+mkdir -p /opt/agp/backups
+cron_line='30 2 * * * docker exec agp-postgres-1 pg_dump -U agp_owner -Fc agp > /opt/agp/backups/agp-$(date -u +\%F).dump 2>/dev/null && find /opt/agp/backups -name "agp-*.dump" -mtime +14 -delete'
+( crontab -l 2>/dev/null | grep -v 'agp-postgres-1 pg_dump' || true; echo "$cron_line" ) | crontab -
 echo "== migrating"
-# The database (Neon) may be waking from suspend: retry before giving up.
+# The database may still be starting: retry before giving up.
 for attempt in 1 2 3 4; do
   if compose run --rm -T migrate </dev/null; then break; fi
   [ "$attempt" -lt 4 ] || { echo "migration failed after $attempt attempts"; finish failed; }

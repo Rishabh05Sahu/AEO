@@ -38,13 +38,14 @@ upload() {
   scp "${OPTS[@]}" -q "$ARCHIVE" "ubuntu@$HOST:/opt/agp/incoming/$ID.tgz" &&
     scp "${OPTS[@]}" -q "$ROOT/infrastructure/single-server/compose.yml" \
       "$ROOT/infrastructure/single-server/Caddyfile" "$ROOT/infrastructure/single-server/rollout.sh" \
-      "ubuntu@$HOST:/opt/agp/" &&
+      "$ROOT/infrastructure/single-server/use-local-postgres.sh" "ubuntu@$HOST:/opt/agp/" &&
+    scp "${OPTS[@]}" -q -r "$ROOT/infrastructure/single-server/postgres-init" "ubuntu@$HOST:/opt/agp/" &&
     [ "$(remote "sha256sum /opt/agp/incoming/$ID.tgz | cut -d' ' -f1")" = "$SUM" ]
 }
 retry upload
 
 echo "starting rollout $ID on $HOST (runs on the server; safe if this connection drops)"
-retry remote "cd /opt/agp && sed -i 's/\r$//' rollout.sh && chmod +x rollout.sh && (nohup setsid ./rollout.sh $ID >/dev/null 2>&1 < /dev/null &) && sleep 2 && test -f deploys/$ID.log && echo started"
+retry remote "cd /opt/agp && sed -i 's/\r$//' rollout.sh use-local-postgres.sh postgres-init/*.sh && chmod +x rollout.sh use-local-postgres.sh postgres-init/*.sh && (nohup setsid ./rollout.sh $ID >/dev/null 2>&1 < /dev/null &) && sleep 2 && test -f deploys/$ID.log && echo started"
 
 # Follow the server-side log until the status file appears (up to 30 minutes).
 shown=0

@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-09 · Current phase: **Phase 16: sales and conversion. Live at https://aeo.statwide.com (AWS Mumbai single server, Neon Singapore). Email via Resend waits on DNS records for statwide.com**_
+_Last updated: 2026-12-09 · Current phase: **Phase 16: sales and conversion. Live at https://aeo.statwide.com (AWS Mumbai single server, Postgres on the same server since 2026-12-10, ADR 0047). Email via Resend waits on DNS records for statwide.com**_
 
 This file lets a new session continue without repeating analysis. Read it first, then [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -572,6 +572,12 @@ This file lets a new session continue without repeating analysis. Read it first,
 ### Phase 15 exit: deployed (2026-12-08)
 - Product renamed to **Statwide** (ADR 0044). Single server in AWS ap-south-1 (Elastic IP 15.252.26.28; Docker Compose web, worker, Caddy) at `aeo.statwide.com`; database Neon `statwide-prod` (Singapore). Deploy with `infrastructure/single-server/deploy.sh 15.252.26.28`; see [deployment.md](operations/deployment.md).
 - Shopify app version with `read_orders` released; HubSpot app connected; uptime check in GitHub Actions every 10 minutes.
+
+### Incident 2026-12-10: Neon free quota exhausted, site down
+- Neon refused all queries ("exceeded the quota"): the pg-boss worker polls every few seconds, so the free compute never suspended. Health returned 503 until the switch.
+- Fixed by moving production to Postgres 18 on the application server (ADR 0047): `agp_app` NOBYPASSRLS, 53 migrations, 108 RLS tables, port not published, secrets mode 600, daily `pg_dump` 02:30 UTC (14 kept; verified restorable). The previous Neon data (test and demo accounts) is not imported yet: Neon must accept connections first (monthly reset or a short upgrade); the URLs are kept on the server as `NEON_DATABASE_URL` / `NEON_DATABASE_APP_URL`.
+- Deploys now run detached on the server (`rollout.sh`), followed with retried SSH calls; scripts keep LF endings (a CRLF shebang silently stopped the first detached rollout).
+- Gap found: the GitHub uptime check never ran, because the repository is not pushed; the outage was not alerted.
 
 ### Phase 16, milestone 1: sales and conversion (2026-12-09)
 - **Store orders** attributed to AI assistants from Shopify's customer journey; **ChatGPT Ads** as its own source (channel rules v2) with report import for spend; Results v2 with orders, revenue and cost per order (ADR 0045).
