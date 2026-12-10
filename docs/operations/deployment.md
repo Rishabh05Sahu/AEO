@@ -29,7 +29,7 @@ The server moved from AWS Sydney to an existing, separate AWS account in **Mumba
 4. **Server files:**
    - `/opt/agp/.env.production`, from `env.production.example`, mode 600;
    - `/opt/agp/compose.env` containing `APP_DOMAIN=aeo.statwide.com`.
-5. **Deploy:** `infrastructure/single-server/deploy.sh <ip>`. It migrates, starts web, worker and Caddy, and waits for health.
+5. **Deploy:** `infrastructure/single-server/deploy.sh <ip>`. It uploads the source (checksum-verified, retried), then starts `rollout.sh` **on the server, detached** from the SSH session: build, migrate (retried while Neon wakes), start web, worker and Caddy, wait for health, prune build cache above 3 GB. `deploy.sh` follows the server log (`/opt/agp/deploys/<id>.log`) with short retried SSH calls, so a dropped connection never interrupts a deploy. A lock lets only one rollout run at a time. If the migration fails, the running containers are left untouched.
 6. **Smoke test:**
    - `https://aeo.statwide.com/api/health`;
    - sign-up, then the verification email;
