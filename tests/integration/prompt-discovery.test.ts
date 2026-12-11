@@ -25,8 +25,10 @@ import { recordingQueue } from "../setup/recording-queue";
 
 const registration = JOB_REGISTRATIONS.find((r) => r.definition.name === "prompts.discover")!;
 const requests: string[][] = [];
+const languages: (string | undefined)[] = [];
 const suggester = new FixtureSuggester((request) => {
   requests.push(request.existingPrompts);
+  languages.push(request.language);
   return [
     { text: "Best product analytics tools for startups?", intent: "category", rationale: "Early research." },
     { text: "Is Acme worth it for funnels?", intent: "problem", rationale: "Branded." },
@@ -48,6 +50,7 @@ async function discover() {
 beforeEach(async () => {
   await resetDatabase();
   requests.length = 0;
+  languages.length = 0;
   setPromptSuggesterOverride(suggester);
   org = await createTenant("Discovery Org");
   brandId = (await createBrand(org.ctx, { name: "Acme", domain: "acme.com" })).id;
@@ -164,5 +167,25 @@ describe("prompt discovery", () => {
       tx.promptSuggestion.updateMany({ where: { id: first!.id }, data: { status: "dismissed" } }),
     );
     expect(moved.count).toBe(0);
+  });
+});
+
+describe("prompt languages (A7)", () => {
+  it("tracks prompts per language, suggests in that language and keeps it on accept", async () => {
+    const hindi = await createPrompt(org.ctx, brandId, { text: "सबसे अच्छा एनालिटिक्स टूल कौन सा है?", country: "in", language: "HI" });
+    expect(hindi).toMatchObject({ country: "IN", language: "hi" });
+    // Same text in another market is a separate prompt; unknown languages are refused.
+    await expect(
+      createPrompt(org.ctx, brandId, { text: "Best analytics tools?", language: "xx" }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    expect((await listPrompts(org.ctx, brandId)).find((p) => p.text === "Best analytics tools?")?.language).toBe("en");
+
+    queue.sent.length = 0;
+    await requestPromptSuggestions(org.ctx, queue, brandId, { category: "analytics", country: "IN", language: "pt-br" });
+    for (const envelope of queue.sent) await executeDelivery(registration, envelope, { retryCount: 0, retryLimit: 2 });
+    expect(languages).toEqual(["Portuguese (Brazil)"]);
+    const [first] = (await getPromptDiscovery(org.ctx, brandId)).pending;
+    expect(first).toMatchObject({ country: "IN", language: "pt-BR" });
+    expect(await acceptPromptSuggestion(org.ctx, first!.id)).toMatchObject({ country: "IN", language: "pt-BR" });
   });
 });

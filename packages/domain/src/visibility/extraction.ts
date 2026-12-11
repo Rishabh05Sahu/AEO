@@ -32,9 +32,14 @@ function termsFor(entity: TrackedEntity): string[] {
   return [...new Set(terms.map((term) => term.trim()).filter((term) => term.length >= MIN_TERM_LENGTH))];
 }
 
+// Scripts written without spaces between words: a neighbouring character there is not part of the
+// same word, so "Acmeは" and "使用Acme的" still mention Acme (A7).
+const NO_SPACE_SCRIPTS = String.raw`\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}`;
+const WORD_CHAR = String.raw`(?:(?![${NO_SPACE_SCRIPTS}])[\p{L}\p{N}\p{M}])`;
+
 function findOccurrences(text: string, term: string): { index: number; match: string }[] {
-  // Letters/digits must not touch the term on either side ("Acme" ≠ "Acmesoft").
-  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(term)}(?![\\p{L}\\p{N}])`, "giu");
+  // Letters, digits and combining marks must not touch the term ("Acme" ≠ "Acmesoft").
+  const pattern = new RegExp(`(?<!${WORD_CHAR})${escapeRegExp(term)}(?!${WORD_CHAR})`, "giu");
   return [...text.matchAll(pattern)].map((match) => ({ index: match.index, match: match[0] }));
 }
 

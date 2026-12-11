@@ -24,11 +24,13 @@ export function buildSuggestionInstruction(request: SuggestionRequest): string {
     `Product category: ${request.category}`,
     `Known competitors: ${competitors}`,
     `Buyer market (ISO country): ${request.country}`,
+    `Question language: ${request.language ?? "English"}`,
     ``,
     `Write ${request.count} distinct questions a potential buyer in that market would type into an AI assistant while researching this category.`,
     `Rules:`,
     `- Never mention "${request.brandName}" or its website.`,
-    `- Write naturally, as a buyer would ask, in one sentence of at most 25 words.`,
+    `- Write every question in ${request.language ?? "English"}, naturally, as a buyer in that market would ask, in one sentence of at most 25 words.`,
+    `- Write the rationales in English.`,
     `- Mix these intents:\n- ${INTENT_GUIDE}`,
     request.competitors.length
       ? `- Comparison and alternatives questions may only name the known competitors.`

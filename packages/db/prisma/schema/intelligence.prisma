@@ -29,6 +29,8 @@ model Prompt {
   text           String
   // ISO 3166-1 alpha-2 country used as the approximate user location.
   country        String   @default("US")
+  // ISO 639-1 language the prompt is written in (A7), e.g. "en", "hi", "pt-BR".
+  language       String   @default("en")
   isActive       Boolean  @default(true) @map("is_active")
   topicId        String?  @map("topic_id") @db.Uuid
   // A person chose this prompt's topic (or "no topic"); automatic grouping leaves it alone.
@@ -108,6 +110,7 @@ model PromptSuggestion {
   jobRunId       String                 @map("job_run_id") @db.Uuid
   text           String
   country        String
+  language       String                 @default("en")
   intent         String
   rationale      String
   engine         String

@@ -1,3 +1,4 @@
+import { languageLabel } from "@statwide/domain/languages";
 import type { PromptDiscovery } from "@statwide/domain/prompts";
 import { acceptSuggestionAction, dismissSuggestionAction, requestSuggestionsAction } from "../discovery-actions";
 import { ActionButton } from "@/shared/components/action-button";
@@ -78,7 +79,9 @@ export function PromptDiscoveryCard({
                   <p className="text-xs text-muted-foreground">{suggestion.rationale}</p>
                   <div className="flex flex-wrap gap-1.5">
                     <Badge variant="secondary">{INTENT_LABELS[suggestion.intent] ?? suggestion.intent}</Badge>
-                    <Badge variant="outline">{suggestion.country}</Badge>
+                    <Badge variant="outline">
+                      {suggestion.country} · {languageLabel(suggestion.language)}
+                    </Badge>
                     <Badge variant="outline">
                       {suggestion.engine === "fixture" ? "Synthetic test data" : `AI-suggested · ${suggestion.model}`}
                     </Badge>

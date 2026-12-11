@@ -36,7 +36,7 @@ export async function insertPrompt(
   tx: Tx,
   ctx: TenantContext,
   brandId: string,
-  data: { text: string; country: string },
+  data: { text: string; country: string; language?: string },
 ): Promise<Prompt> {
   await assertActivePromptCapacity(tx, ctx.organizationId);
   const prompt = await tx.prompt.create({ data: { ...data, organizationId: ctx.organizationId, brandId } });

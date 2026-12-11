@@ -2,6 +2,19 @@
 
 All notable changes are recorded here. Format based on Keep a Changelog.
 
+## [Unreleased] — Gap closure, phase 17 (2026-12-11)
+
+### Added
+
+- **Multi-language tracking** (A7). Each prompt has a language as well as a country (33 languages).
+  - The question is sent to the AI exactly as written; the language labels it.
+  - Prompt suggestions are written in the chosen language (rationales stay in English).
+  - Visibility › By market: mention rate, share of voice, position and leading competitor per country and language, shown once you track more than one market.
+
+### Fixed
+
+- Brand and competitor names are now found in Japanese, Chinese and Thai answers, which put no spaces between words ("Acmeは…" was missed before).
+
 ## [Unreleased] — Sales and conversion, phase 1 (2026-12-09)
 
 ### Added

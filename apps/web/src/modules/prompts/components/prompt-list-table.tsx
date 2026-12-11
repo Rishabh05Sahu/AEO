@@ -1,4 +1,5 @@
 import type { Prompt } from "@statwide/db";
+import { languageLabel } from "@statwide/domain/languages";
 import type { TopicSummary } from "@statwide/domain/prompts";
 import { deletePromptAction, setPromptActiveAction } from "@/modules/prompts/actions";
 import { movePromptAction } from "@/modules/prompts/topic-actions";
@@ -33,7 +34,7 @@ export function PromptListTable({ orgSlug, brandId, prompts, topics, canWrite }:
           <TableRow>
             <TableHead>Prompt</TableHead>
             <TableHead>Topic</TableHead>
-            <TableHead>Country</TableHead>
+            <TableHead>Market</TableHead>
             <TableHead>Status</TableHead>
             {canWrite ? <TableHead className="text-right">Actions</TableHead> : null}
           </TableRow>
@@ -62,7 +63,9 @@ export function PromptListTable({ orgSlug, brandId, prompts, topics, canWrite }:
                   <p className="pt-1 text-xs text-muted-foreground">Now: {topicName.get(prompt.topicId)}</p>
                 ) : null}
               </TableCell>
-              <TableCell>{prompt.country}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                {prompt.country} · {languageLabel(prompt.language)}
+              </TableCell>
               <TableCell>
                 <Badge variant={prompt.isActive ? "secondary" : "outline"}>
                   {prompt.isActive ? "Active" : "Paused"}

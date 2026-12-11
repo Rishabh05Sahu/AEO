@@ -12,6 +12,7 @@
     "./jobs": "./src/jobs.ts",
     "./competitors": "./src/competitors/index.ts",
     "./prompts": "./src/prompts/index.ts",
+    "./languages": "./src/prompts/languages.ts",
     "./visibility": "./src/visibility/index.ts",
     "./usage": "./src/usage/index.ts",
     "./invitations": "./src/invitations/index.ts",

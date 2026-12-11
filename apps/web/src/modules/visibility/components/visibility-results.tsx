@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { EngineTable } from "./engine-table";
 import { EntityTable } from "./entity-table";
+import { MarketTable } from "./market-table";
 import { MetricCards } from "./metric-cards";
 import { PromptTable } from "./prompt-table";
 import { TopDomains } from "./top-domains";
@@ -43,6 +44,14 @@ export function VisibilityResults({ overview }: { overview: VisibilityOverview }
       >
         <EngineTable engines={overview.engines} />
       </Section>
+      {overview.markets.length > 1 ? (
+        <Section
+          title="By market"
+          description="Each country and language separately: buyers in each market see different answers."
+        >
+          <MarketTable markets={overview.markets} />
+        </Section>
+      ) : null}
       {overview.topics.length > 0 ? (
         <Section
           title="Visibility by topic"

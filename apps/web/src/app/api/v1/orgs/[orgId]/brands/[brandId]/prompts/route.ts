@@ -12,7 +12,7 @@ export async function GET(request: Request, { params }: Context) {
   );
 }
 
-/** Adds a prompt `{ text, country? }`. Scope: prompt:write. */
+/** Adds a prompt `{ text, country?, language? }`. Scope: prompt:write. */
 export async function POST(request: Request, { params }: Context) {
   const { orgId, brandId } = await params;
   return handleOrgRequest(request, orgId, async ({ tenant, requestId }) =>

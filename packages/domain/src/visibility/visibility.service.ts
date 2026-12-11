@@ -5,6 +5,7 @@ import type { JobQueue } from "@statwide/jobs";
 import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { requireBrand } from "../brands/brand.service";
 import { computeEngineVisibility, type EngineVisibility } from "./engine-metrics";
+import { computeMarketVisibility, type MarketVisibility } from "./market-metrics";
 import { computeVisibility, type VisibilityMetrics } from "./metrics";
 import { computePromptVisibility, type PromptSnapshotEvidence, type PromptVisibility } from "./prompt-metrics";
 import { computeTopicVisibility, type TopicVisibility } from "./topic-metrics";
@@ -33,6 +34,8 @@ export interface VisibilityOverview extends VisibilityMetrics {
   /** Empty until prompts are grouped into topics. */
   topics: TopicVisibility[];
   engines: EngineVisibility[];
+  /** Per country × language; one row when every prompt is in the same market. */
+  markets: MarketVisibility[];
 }
 
 type MentionRow = { competitorId: string | null; position: number };
@@ -63,7 +66,7 @@ export function getVisibilityOverview(
       tx.competitor.findMany({ where: { brandId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
       tx.prompt.findMany({
         where: { brandId },
-        select: { id: true, text: true, topic: { select: { id: true, name: true } } },
+        select: { id: true, text: true, country: true, language: true, topic: { select: { id: true, name: true } } },
       }),
       tx.answerSnapshot.findMany({
         where: { brandId, collectedAt: { gte: since } },
@@ -94,6 +97,7 @@ export function getVisibilityOverview(
       prompts: promptRows,
       topics: computeTopicVisibility(evidence, prompts),
       engines: computeEngineVisibility(snapshots, brand.name),
+      markets: computeMarketVisibility(snapshots, prompts, entities),
     };
   });
 }

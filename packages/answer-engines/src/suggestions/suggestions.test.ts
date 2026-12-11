@@ -30,6 +30,14 @@ describe("buildSuggestionInstruction", () => {
     expect(text).toContain("- best product analytics tools for B2B SaaS startups");
     expect(text).toContain("may only name the known competitors");
     expect(text).toContain("Do not claim how often");
+    expect(text).toContain("Write every question in English");
+  });
+
+  it("asks for questions in the prompt language, rationales in English (A7)", () => {
+    const text = buildSuggestionInstruction({ ...request, country: "IN", language: "Hindi" });
+    expect(text).toContain("Question language: Hindi");
+    expect(text).toContain("Write every question in Hindi");
+    expect(text).toContain("Write the rationales in English.");
   });
 
   it("omits the existing-questions section when there are none", () => {

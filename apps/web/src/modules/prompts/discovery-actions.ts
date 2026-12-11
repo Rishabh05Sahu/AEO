@@ -20,6 +20,7 @@ export async function requestSuggestionsAction(
     await requestPromptSuggestions(ctx, getJobQueue(), brandId, {
       category: form.get("category"),
       country: form.get("country") || undefined,
+      language: form.get("language") || undefined,
     });
     revalidatePath(`${brandPath(orgSlug, brandId)}/prompts`);
     return "Generating suggestions…";

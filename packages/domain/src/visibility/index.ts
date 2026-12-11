@@ -2,6 +2,7 @@ export { diffAnswers, type AnswerDiff, type ChangeKind } from "./change-detectio
 export { describeChange, type ChangeDescription, type ChangeTone } from "./describe-change";
 export { classifyCitations, extractMentions, type TrackedEntity } from "./extraction";
 export { computeEngineVisibility, type EngineVisibility } from "./engine-metrics";
+export { computeMarketVisibility, type MarketVisibility } from "./market-metrics";
 export { computeVisibility, type VisibilityMetrics } from "./metrics";
 export { computePromptVisibility, type PromptVisibility } from "./prompt-metrics";
 export { computeTopicVisibility, type TopicVisibility } from "./topic-metrics";

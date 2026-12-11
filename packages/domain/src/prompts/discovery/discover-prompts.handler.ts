@@ -9,10 +9,11 @@ import { NonRetryableJobError, registerJob, type JobContext } from "@statwide/jo
 import { tenantKey } from "@statwide/storage";
 import { ANSWER_ENGINE_CALL, recordUsage, remainingAnswerEngineCalls } from "../../usage";
 import { loadRawAnswer, saveRawAnswer } from "../../visibility/raw-answer-store";
+import { languageLabel } from "../languages";
 import { discoverPromptsJob, SUGGESTIONS_PER_RUN, type DiscoveryOutput } from "./discovery.schema";
 import { filterSuggestions } from "./filter-suggestions";
 
-type Ctx = JobContext<{ brandId: string; category: string; country: string }>;
+type Ctx = JobContext<{ brandId: string; category: string; country: string; language: string }>;
 
 /** Calls the model once per run; a retry reuses the stored response instead of paying again. */
 async function collect(ctx: Ctx, suggester: PromptSuggester, request: SuggestionRequest) {
@@ -80,6 +81,7 @@ export const discoverPromptsRegistration = registerJob(discoverPromptsJob, async
     competitors: brand.competitors.map((c) => c.name),
     existingPrompts: knownTexts,
     country: input.country,
+    language: languageLabel(input.language),
     count: SUGGESTIONS_PER_RUN,
   });
   const { prompts } = parse(suggester, raw);
@@ -94,6 +96,7 @@ export const discoverPromptsRegistration = registerJob(discoverPromptsJob, async
         brandId: brand.id,
         jobRunId: ctx.jobRunId,
         country: input.country,
+        language: input.language,
         engine: raw.engine,
         model: raw.model,
       })),

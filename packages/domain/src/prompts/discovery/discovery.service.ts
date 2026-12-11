@@ -94,6 +94,7 @@ export async function acceptPromptSuggestion(ctx: TenantContext, suggestionId: s
       const prompt = await insertPrompt(tx, ctx, suggestion.brandId, {
         text: suggestion.text,
         country: suggestion.country,
+        language: suggestion.language,
       });
       await decide(tx, ctx, suggestionId, { status: "accepted", promptId: prompt.id });
       return prompt;

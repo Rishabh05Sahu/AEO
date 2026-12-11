@@ -77,6 +77,24 @@ _Last updated 2026-11-29. Phases are sequential by default; later phases may ove
 - **Scope:** agency workspaces, SSO/SCIM, custom roles, data export/deletion/retention; Terraform for ECS Fargate (web, workers, scheduler), RDS PostgreSQL (Multi-AZ, PITR), SQS driver, EventBridge schedules, S3 + CloudFront, WAF, Secrets Manager, KMS, CloudWatch dashboards/alarms, OpenTelemetry.
 - **Exit:** infrastructure reproducible from Terraform; restore drill passes; load test meets NFRs.
 
+## Phase 17 — Gap closure vs Profound and the sales layer (planned 2026-12-11)
+Order: items that need no outside account first; each ships with tests, docs and a deploy.
+
+| Step | Item | Scope | Outside dependency |
+| --- | --- | --- | --- |
+| 1 | A7 Multi-language tracking | `language` per prompt (BCP 47); engines asked to answer in it; filter and column; suggestions per language | none |
+| 2 | C1.7 Store events from the tracking script | `statwide.track('add_to_cart' / 'begin_checkout' / 'purchase', …)`; purchases become orders (source `tracker`) in Results; funnel steps per assistant | none |
+| 3 | A16 PDF reports | PDF of the client report and of the weekly report; scheduled emails attach it | none (email needs Resend DNS) |
+| 4 | WhatsApp instant follow-up | C2.2 follow-up sent as an approved WhatsApp template when the lead left a phone number | WhatsApp Business number + template |
+| 5 | C2.5 E-commerce chat | Website assistant recommends catalog products (Shopify/WooCommerce), links with add-to-cart permalinks | none |
+| 6 | C2.6 AI-visitor retargeting | Meta website custom audience by rule (AI-assistant referral or UTM) minus purchasers, through the brand's pixel | client's Meta pixel |
+| 7 | C3.2 Salesforce and Zoho CRM | OAuth, read-only contact/deal sync into attribution, lead push | developer orgs to verify live |
+| 8 | C3.1 Google Ads and C3.4 LinkedIn Ads live | Daily spend sync into Results (replaces file import); Google offline conversion upload | Google Ads developer token; LinkedIn Marketing API approval |
+| 9 | A17 Agency mode | Agency dashboard across client organizations; client reports on the agency's own domain (Caddy on-demand TLS, verified by DNS) | agency DNS |
+| 10 | Billing live | Already built on Paddle (BIL-01..03); verify in sandbox, then live | Paddle account and keys |
+
+Ops alongside: off-server backup copies and an external uptime alert.
+
 ## First production-ready milestone
 **Definition:** Phase 2 complete **plus** a minimal AWS deployment (ECS Fargate web + workers, RDS PostgreSQL with backups, S3, Secrets Manager, CloudWatch logs/alarms, WAF in front of the app) **plus** a security review (threat model walkthrough, tenant-isolation suite green against the deployed database role, dependency audit, auth/session review, SSRF review). Only then may real customers be onboarded. AWS items pulled forward from Phase 15 as needed.
 

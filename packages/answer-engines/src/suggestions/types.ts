@@ -16,6 +16,8 @@ export interface SuggestionRequest {
   existingPrompts: string[];
   /** ISO 3166-1 alpha-2 market the buyer is in. */
   country: string;
+  /** Language to write the questions in, by name (e.g. "Hindi"); English when absent. */
+  language?: string;
   count: number;
 }
 

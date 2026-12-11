@@ -16,7 +16,11 @@ export async function createPromptAction(
 ): Promise<ActionState> {
   const ctx = await requireTenant(orgSlug);
   return runAction("prompt.create", async () => {
-    await createPrompt(ctx, brandId, { text: form.get("text"), country: form.get("country") || undefined });
+    await createPrompt(ctx, brandId, {
+      text: form.get("text"),
+      country: form.get("country") || undefined,
+      language: form.get("language") || undefined,
+    });
     revalidatePath(brandPath(orgSlug, brandId), "layout");
     return "Prompt added";
   });
