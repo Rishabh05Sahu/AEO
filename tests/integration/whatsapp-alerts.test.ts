@@ -3,7 +3,8 @@ import { createBrand } from "@statwide/domain/brands";
 import { setCmsHttpOverride, type CmsRequest } from "@statwide/domain/content";
 import { setEmailTransportOverride } from "@statwide/domain/email";
 import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
-import { recordLead, updateLeadRouting } from "@statwide/domain/leads";
+import { recordLead, updateFollowUpSettings, updateLeadRouting } from "@statwide/domain/leads";
+import { whatsappNumber } from "@statwide/domain/whatsapp";
 import { createTrackingSite } from "@statwide/domain/revenue";
 import { connectWhatsApp, getWhatsApp, setMyWhatsAppNumber } from "@statwide/domain/whatsapp";
 import { executeDelivery } from "@statwide/jobs";
@@ -140,5 +141,58 @@ describe("WhatsApp lead alerts (C2.4)", () => {
     await expect(
       connectWhatsApp(org.ctx, { phoneNumberId: "1098765432", accessToken: TOKEN, templateName: "Bad Name" }),
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+});
+
+describe("WhatsApp follow-up to new leads (C2.2)", () => {
+  const lead = (email: string, opts: { wa?: boolean; phone?: string } = {}) =>
+    recordLead(
+      { k: key, u: `${ORIGIN}/demo`, email, name: "Priya Sharma", phone: opts.phone ?? "+91 98765-43210", wa: opts.wa },
+      { origin: ORIGIN, queue },
+    );
+  const followUps = () => sent.filter((r) => (r.body.template as { name: string }).name === "lead_follow_up");
+
+  it("sends the approved template only to opted-in leads with an international number, once per number", async () => {
+    await connect();
+    await updateFollowUpSettings(org.ctx, brandId, { enabled: false, whatsappTemplate: "lead_follow_up", whatsappLanguage: "en_US" });
+    await lead("priya@buyer.test", { wa: true });
+    await lead("nooptin@buyer.test");
+    await lead("local@buyer.test", { wa: true, phone: "98765 43210" });
+    await drain();
+    expect(followUps()).toHaveLength(1);
+    expect(followUps()[0]!.body).toMatchObject({
+      to: "919876543210",
+      template: {
+        name: "lead_follow_up",
+        language: { code: "en_US" },
+        components: [{ type: "body", parameters: [{ text: "Priya" }, { text: "Acme" }] }],
+      },
+    });
+    // The same number again within 30 days: no second message.
+    await lead("priya.again@buyer.test", { wa: true });
+    await drain();
+    expect(followUps()).toHaveLength(1);
+    expect(await getOwnerDb().lead.count({ where: { whatsappOptIn: true } })).toBe(3);
+  });
+
+  it("does nothing when the template is off or WhatsApp is not connected", async () => {
+    await updateFollowUpSettings(org.ctx, brandId, { enabled: false, whatsappTemplate: "lead_follow_up" });
+    await lead("a@buyer.test", { wa: true });
+    await drain();
+    await connect();
+    await updateFollowUpSettings(org.ctx, brandId, { enabled: false, whatsappTemplate: "" });
+    await lead("b@buyer.test", { wa: true, phone: "+44 7700 900123" });
+    await drain();
+    expect(followUps()).toHaveLength(0);
+    await expect(
+      updateFollowUpSettings(org.ctx, brandId, { enabled: false, whatsappTemplate: "Bad Name" }),
+    ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("normalizes numbers without guessing a country", () => {
+    expect(whatsappNumber("+91 98765-43210")).toBe("+919876543210");
+    expect(whatsappNumber("0044 (7700) 900.123")).toBe("+447700900123");
+    expect(whatsappNumber("98765 43210")).toBeNull();
+    expect(whatsappNumber(null)).toBeNull();
   });
 });

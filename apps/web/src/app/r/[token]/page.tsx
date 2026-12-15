@@ -2,11 +2,14 @@ import { getSharedReport, type SharedReport } from "@statwide/domain/client-repo
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { PrintButton } from "./print-button";
 
 export const dynamic = "force-dynamic";
 
 const load = cache((token: string) => getSharedReport(token));
 const pct = (v: number) => `${Math.round(v * 100)}%`;
+// A16: A4/Letter output keeps the brand colours and never splits a table row or section.
+const PRINT_CSS = `@page { margin: 14mm } @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact } section, tr, li { break-inside: avoid } }`;
 const ENGINE: Record<string, string> = {
   openai: "ChatGPT",
   gemini: "Gemini",
@@ -64,7 +67,8 @@ export default async function SharedReportPage({ params }: PageProps<"/r/[token]
   const others = report.entities.filter((e) => !e.isBrand).sort((a, b) => b.mentionRate - a.mentionRate);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 px-4 py-10 text-neutral-900">
+    <main className="mx-auto max-w-4xl space-y-8 px-4 py-10 text-neutral-900 print:max-w-none print:px-0 print:py-0">
+      <style>{PRINT_CSS}</style>
       <header className="flex items-center gap-4 border-b-4 pb-4" style={{ borderColor: accent }}>
         {report.branding.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- external agency logo, https only
@@ -83,6 +87,9 @@ export default async function SharedReportPage({ params }: PageProps<"/r/[token]
           <p className="text-sm text-neutral-500">
             Last {report.days} days, from the AI answers collected for tracked questions.
           </p>
+        </div>
+        <div className="ml-auto">
+          <PrintButton />
         </div>
       </header>
 

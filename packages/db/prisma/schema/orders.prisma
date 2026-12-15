@@ -5,7 +5,11 @@ model StoreOrder {
   id             String   @id @default(uuid(7)) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   brandId        String   @map("brand_id") @db.Uuid
-  connectionId   String   @map("connection_id") @db.Uuid
+  // Exactly one origin: a store connection, or (C1.7) the tracking site the page reported it to.
+  connectionId   String?  @map("connection_id") @db.Uuid
+  siteId         String?  @map("site_id") @db.Uuid
+  // store | tracker (reported by the page, not verified by a store)
+  source         String   @default("store")
   // The platform's id, e.g. gid://shopify/Order/123, and its display name, e.g. #1001.
   externalId     String   @map("external_id")
   name           String
@@ -28,10 +32,12 @@ model StoreOrder {
   rulesVersion   String   @map("rules_version")
   syncedAt       DateTime @map("synced_at")
 
-  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  connection   CmsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   CmsConnection? @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  site         TrackingSite?  @relation(fields: [siteId], references: [id], onDelete: Cascade)
 
   @@unique([connectionId, externalId])
+  @@unique([siteId, externalId])
   @@index([organizationId, brandId, orderedAt])
   @@map("store_orders")
 }

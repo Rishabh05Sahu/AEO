@@ -62,6 +62,8 @@ export async function updateFollowUpAction(
       subject: text("subject"),
       body: text("body"),
       replyTo: text("replyTo").trim(),
+      whatsappTemplate: text("whatsappTemplate").trim(),
+      whatsappLanguage: text("whatsappLanguage").trim(),
     });
     revalidatePath(leadsPath(orgSlug, brandId));
     return enabled ? "Follow-up email on" : "Follow-up email saved (off)";

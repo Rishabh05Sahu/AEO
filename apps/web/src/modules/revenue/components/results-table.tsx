@@ -20,6 +20,9 @@ export function ResultsTable({ rows, showOrders = false }: { rows: ResultRow[]; 
   if (rows.length === 0)
     return <p className="text-sm text-muted-foreground">No visits, leads, orders or ad spend in this period.</p>;
   // A group heading goes before the first row of each group.
+  // C1.7: cart and checkout columns appear once the website reports store steps.
+  const showSteps = rows.some((r) => r.cartVisits > 0 || r.checkoutVisits > 0);
+  const columns = 8 + (showOrders ? 3 : 0) + (showSteps ? 2 : 0);
   const firstOfGroup = new Set(
     rows.filter((r, i) => i === 0 || GROUP_LABEL[rows[i - 1]!.group] !== GROUP_LABEL[r.group]).map((r) => r.key),
   );
@@ -29,6 +32,12 @@ export function ResultsTable({ rows, showOrders = false }: { rows: ResultRow[]; 
         <TableRow>
           <TableHead>Source</TableHead>
           <TableHead className="text-right">Visits</TableHead>
+          {showSteps ? (
+            <>
+              <TableHead className="text-right">Added to cart</TableHead>
+              <TableHead className="text-right">Checkout</TableHead>
+            </>
+          ) : null}
           <TableHead className="text-right">Leads</TableHead>
           <TableHead className="text-right">Qualified</TableHead>
           <TableHead className="text-right">Won</TableHead>
@@ -52,7 +61,7 @@ export function ResultsTable({ rows, showOrders = false }: { rows: ResultRow[]; 
             out.push(
               <TableRow key={`g-${heading}`}>
                 <TableCell
-                  colSpan={showOrders ? 11 : 8}
+                  colSpan={columns}
                   className="bg-muted/50 text-xs font-medium text-muted-foreground uppercase"
                 >
                   {heading}
@@ -65,6 +74,12 @@ export function ResultsTable({ rows, showOrders = false }: { rows: ResultRow[]; 
             <TableRow key={r.key} aria-label={`${r.label} results`}>
               <TableCell className="font-medium">{r.label}</TableCell>
               <TableCell className="text-right tabular-nums">{r.visits.toLocaleString("en-US")}</TableCell>
+              {showSteps ? (
+                <>
+                  <TableCell className="text-right tabular-nums">{r.cartVisits.toLocaleString("en-US")}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.checkoutVisits.toLocaleString("en-US")}</TableCell>
+                </>
+              ) : null}
               <TableCell className="text-right tabular-nums">{r.leads.toLocaleString("en-US")}</TableCell>
               <TableCell className="text-right tabular-nums">{r.qualified.toLocaleString("en-US")}</TableCell>
               <TableCell className="text-right tabular-nums">{r.won.toLocaleString("en-US")}</TableCell>

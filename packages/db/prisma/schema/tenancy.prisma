@@ -183,10 +183,18 @@ model ReportLink {
   revokedAt      DateTime? @map("revoked_at")
   lastViewedAt   DateTime? @map("last_viewed_at")
   createdAt      DateTime  @default(now()) @map("created_at")
+  // A16 scheduled delivery: the token sealed for the email, its recipients and cadence.
+  tokenSealed    String?   @map("token_sealed")
+  recipients     String[]  @default([])
+  // weekly | monthly; null = not scheduled.
+  frequency      String?
+  nextSendAt     DateTime? @map("next_send_at")
+  lastSentAt     DateTime? @map("last_sent_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, brandId])
+  @@index([nextSendAt])
   @@map("report_links")
 }

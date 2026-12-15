@@ -77,6 +77,12 @@ export function TrackingCard(props: {
           When a visitor signs up, call <code>agp.identify(email)</code> so their visits join the CRM lead (only a
           salted hash is stored), and <code>agp.track(&quot;signup&quot;)</code> to count a conversion.
         </p>
+        <p className="text-muted-foreground">
+          Online store without Shopify or WooCommerce? Call <code>agp.cart(49.5, &quot;USD&quot;)</code> when a product
+          is added, <code>agp.checkout(49.5, &quot;USD&quot;)</code> when checkout starts, and{" "}
+          <code>agp.purchase(&#123; orderId: &quot;1001&quot;, value: 49.5, currency: &quot;USD&quot; &#125;)</code> on
+          the order confirmation page. Each order id is counted once and credited to the visit it happened in.
+        </p>
         {props.canManage ? (
           <ActionForm
             action={updateSiteAction.bind(null, props.orgSlug, props.brandId)}

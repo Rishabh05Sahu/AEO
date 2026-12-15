@@ -11,6 +11,9 @@
  *   history is linked). Password, payment, id-number and token fields are never read.
  * - LEAD-05: with data-assistant on the script tag, a chat widget appears when the brand enabled
  *   the website assistant. Replies are rendered as text (never HTML) inside a shadow root.
+ * - C1.7: agp.cart(value, currency), agp.checkout(value, currency) and
+ *   agp.purchase({ orderId, value, currency }) report store steps for sites without a connected
+ *   store; a purchase becomes an order attributed to this visit (one per order id).
  * - CNV-02: when the assistant offers a hand-off and the brand set an https booking link, a
  *   "Book a meeting" link opens it in a new tab; the click is recorded as conversion
  *   "meeting_booking".
@@ -50,6 +53,15 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
     post(endpoint, event);
   }
 
+  function commerce(name, value, currency, orderId) {
+    var extra = { n: name };
+    var amount = Number(value);
+    if (value != null && isFinite(amount) && amount >= 0) extra.v = amount;
+    if (typeof currency === "string" && /^[A-Za-z]{3}$/.test(currency)) extra.c = currency;
+    if (orderId) extra.o = orderId;
+    send("commerce", extra);
+  }
+
   var SKIP = /pass(word)?|pwd|secret|token|csrf|xsrf|captcha|card|cvv|cvc|iban|account.?number|routing|ssn|aadhaar|pan.?(no|number|card)|passport/i;
   function lead(data) {
     if (!data || typeof data.email !== "string" || data.email.indexOf("@") < 1) return;
@@ -59,6 +71,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       if (data[f] != null && data[f] !== "") payload[f] = String(data[f]).slice(0, f === "message" ? 5000 : 254);
     });
     if (data.form) payload.f = String(data.form).slice(0, 100);
+    if (data.whatsappOptIn === true) payload.wa = true;
     if (data.fields && typeof data.fields === "object") {
       var extra = {}, count = 0;
       for (var n in data.fields) {
@@ -81,6 +94,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       if (name === "agp_hp") { out.hp = el.value; continue; }
       if (/^(password|file|submit|button|reset|image|hidden)$/.test(type) || SKIP.test(name) || SKIP.test(el.autocomplete || "")) continue;
       if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      if (/^whatsapp.?opt.?in$/i.test(name)) { out.whatsappOptIn = true; continue; }
       var value = (el.value || "").trim();
       if (!value) continue;
       var lower = name.toLowerCase();
@@ -210,7 +224,13 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
   window.agp = {
     identify: function (email) { if (typeof email === "string" && email.indexOf("@") > 0) send("identify", { e: email }); },
     track: function (name) { send("conversion", { n: String(name || "conversion").slice(0, 100) }); },
-    lead: lead
+    lead: lead,
+    cart: function (value, currency) { commerce("add_to_cart", value, currency); },
+    checkout: function (value, currency) { commerce("begin_checkout", value, currency); },
+    purchase: function (order) {
+      if (!order || order.orderId == null) return;
+      commerce("purchase", order.value, order.currency, String(order.orderId).slice(0, 100));
+    }
   };
   page();
 })();

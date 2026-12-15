@@ -9,6 +9,7 @@ import { parseInput } from "../shared/parse-input";
 import { followUpJob } from "./follow-up";
 import { nextLeadOwner } from "./routing";
 import { whatsappLeadAlertJob } from "../whatsapp/alert.job";
+import { whatsappFollowUpJob } from "../whatsapp/follow-up.job";
 import { DUPLICATE_WINDOW_MS, notifySalesJob, pushCrmJob, submitLeadSchema, type AiTouch } from "./leads.schema";
 import { pagePath, sanitizeFields } from "./sanitize";
 
@@ -103,6 +104,7 @@ export async function recordLead(
         identitySalt: true,
         lookbackDays: true,
         followUpEnabled: true,
+        followUpWhatsappTemplate: true,
         routingEnabled: true,
         routingUserIds: true,
       },
@@ -121,6 +123,7 @@ export async function recordLead(
     email,
     name: input.name || null,
     phone: input.phone || null,
+    whatsappOptIn: input.wa === true && Boolean(input.phone),
     company: input.company || null,
     message: input.message || null,
     fields: sanitizeFields(input.fields),
@@ -230,6 +233,14 @@ export async function recordLead(
           whatsappLeadAlertJob,
           { leadId: result.leadId },
           { organizationId: site.organizationId, idempotencyKey: `lead-whatsapp:${result.leadId}` },
+        );
+      }
+      if (details.whatsappOptIn && site.followUpWhatsappTemplate) {
+        await enqueueJob(
+          meta.queue,
+          whatsappFollowUpJob,
+          { leadId: result.leadId },
+          { organizationId: site.organizationId, idempotencyKey: `lead-wa-follow-up:${result.leadId}` },
         );
       }
       if (site.followUpEnabled) {

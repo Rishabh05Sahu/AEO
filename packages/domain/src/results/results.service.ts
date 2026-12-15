@@ -26,7 +26,14 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
       site
         ? tx.trackedSession.findMany({
             where: { siteId: site.id, startedAt: { gte: since } },
-            select: { channel: true, aiEngine: true, utmSource: true, referrerHost: true },
+            select: {
+              channel: true,
+              aiEngine: true,
+              utmSource: true,
+              referrerHost: true,
+              cartAdds: true,
+              checkouts: true,
+            },
             take: MAX_VISITS,
           })
         : [],
@@ -54,6 +61,7 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
           currency: true,
           totalMicros: true,
           cancelled: true,
+          source: true,
         },
         take: MAX_VISITS,
       }),
@@ -96,6 +104,8 @@ export async function getChannelResults(ctx: TenantContext, brandId: string, opt
       storeConnections: stores.map((s) => s.id),
       stores: stores.map((s) => ({ id: s.id, kind: s.kind, siteUrl: s.siteUrl })),
       wooCandidates,
+      // C1.7: orders the website reported itself (no store connected), labelled as such.
+      trackerOrders: orders.some((o) => o.source === "tracker"),
       visitsCapped: visits.length >= MAX_VISITS,
       version: RESULTS_VERSION,
     };

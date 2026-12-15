@@ -33,6 +33,8 @@ export const submitLeadSchema = z.object({
   message: text(5000),
   fields: z.record(z.string().max(100), z.unknown()).optional(),
   hp: z.string().max(500).optional(),
+  // The visitor ticked a WhatsApp opt-in (a checkbox named whatsapp_opt_in, or agp.lead({ whatsappOptIn })).
+  wa: z.boolean().optional(),
 });
 export type SubmitLeadInput = z.infer<typeof submitLeadSchema>;
 

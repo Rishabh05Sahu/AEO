@@ -10,6 +10,20 @@ All notable changes are recorded here. Format based on Keep a Changelog.
   - The question is sent to the AI exactly as written; the language labels it.
   - Prompt suggestions are written in the chosen language (rationales stay in English).
   - Visibility › By market: mention rate, share of voice, position and leading competitor per country and language, shown once you track more than one market.
+- **Store events from the tracking script** (C1.7), for online stores without Shopify or WooCommerce.
+  - `agp.cart(value, currency)`, `agp.checkout(value, currency)` and `agp.purchase({ orderId, value, currency })`.
+  - Results gains "Added to cart" and "Checkout" visit columns per source.
+  - A purchase becomes an order credited to the visit it happened in, with the first visit kept. Each order id counts once, and a replay never changes its value.
+  - When a store is connected, its own orders stay authoritative: a reported purchase then counts only as a conversion.
+  - These orders are labelled as reported by the website, since no store verifies them.
+- **Scheduled client reports and PDF** (A16).
+  - Each client report link can be emailed weekly (Mondays) or monthly (1st), 06:00 UTC, to up to 10 client addresses.
+  - The email is white-label: the agency's report name as sender, replies go to the person who made the link, and the product is never named. It carries the headline figures and the link.
+  - "Download PDF" on the report page prints it with your colours (A4/Letter, no split rows), so any language renders.
+  - Links created before this release can't be emailed (their token was never stored); create a new link.
+- **Instant follow-up on WhatsApp** (C2.2). Next to the follow-up email, the brand can name an approved WhatsApp template (variables: first name, brand).
+  - It goes only to leads who tick a checkbox named `whatsapp_opt_in` (or `agp.lead({ whatsappOptIn: true })`) and give a number with country code, as WhatsApp's rules require. No country is guessed.
+  - Same limits as the email: one per number in 30 days, 200 per site a day, never to spam.
 
 ### Fixed
 

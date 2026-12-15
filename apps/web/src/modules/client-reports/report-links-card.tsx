@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatDateTime } from "@/shared/utilities/format";
 import { createReportLinkAction, revokeReportLinkAction } from "./actions";
 import { CreateReportLinkForm } from "./create-link-form";
+import { ReportScheduleForm } from "./schedule-form";
 
 /** A17: read-only client report links for one brand, under the organization's report branding. */
 export async function ReportLinksCard({
@@ -26,7 +27,8 @@ export async function ReportLinksCard({
         <CardDescription>
           A read-only page with this brand&apos;s AI visibility for the last 30 days, under your report name, colour and
           logo (Settings › Organization). No login needed: anyone with the link can view it until it expires or you
-          revoke it. It never shows AI answers, prompts, contacts or settings.
+          revoke it. It never shows AI answers, prompts, contacts or settings. Each link can also be emailed to your
+          client weekly or monthly, and the page prints to PDF with your branding.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -48,7 +50,8 @@ export async function ReportLinksCard({
             <TableBody>
               {links.map((l) => {
                 const expired = l.expiresAt !== null && l.expiresAt <= new Date();
-                return (
+                const live = !l.revokedAt && !expired;
+                return [
                   <TableRow key={l.id}>
                     <TableCell>
                       {l.name}
@@ -75,8 +78,15 @@ export async function ReportLinksCard({
                         </ActionButton>
                       )}
                     </TableCell>
-                  </TableRow>
-                );
+                  </TableRow>,
+                  live && l.schedulable ? (
+                    <TableRow key={`${l.id}-emails`}>
+                      <TableCell colSpan={5} className="bg-muted/30">
+                        <ReportScheduleForm orgSlug={orgSlug} brandId={brandId} link={l} />
+                      </TableCell>
+                    </TableRow>
+                  ) : null,
+                ];
               })}
             </TableBody>
           </Table>

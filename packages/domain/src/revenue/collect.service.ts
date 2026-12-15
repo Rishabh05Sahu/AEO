@@ -5,6 +5,28 @@ import { parseInput } from "../shared/parse-input";
 import { CHANNEL_RULES_VERSION, classifyVisit, namesSource, type Classified } from "./channel";
 import { identityHash } from "./identity";
 import { attributeJob, collectSchema, SESSION_GAP_MS } from "./revenue.schema";
+import { recordTrackerPurchase } from "./tracker-order";
+
+const SESSION_SELECT = {
+  id: true,
+  channel: true,
+  aiEngine: true,
+  utmSource: true,
+  utmMedium: true,
+  utmCampaign: true,
+  referrerHost: true,
+  landingPath: true,
+} as const;
+type SessionRow = {
+  id: string;
+  channel: string;
+  aiEngine: string | null;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  referrerHost: string | null;
+  landingPath: string;
+};
 
 const allowed = (host: string, hosts: string[]) => {
   const h = host.toLowerCase().replace(/^www\./, "");
@@ -28,7 +50,12 @@ const sameSource = (
 export async function recordTrackingEvent(
   raw: unknown,
   meta: { origin: string | null; queue?: JobQueue; now?: Date },
-): Promise<{ kind: "pageview" | "identify" | "conversion"; sessionId?: string }> {
+): Promise<{
+  kind: "pageview" | "identify" | "conversion" | "commerce";
+  sessionId?: string;
+  /** C1.7 purchases only. */
+  order?: "recorded" | "duplicate" | "store_connected";
+}> {
   const input = parseInput(collectSchema, raw);
   const now = meta.now ?? new Date();
   const site = await withTrackingKey(input.k, (tx) =>
@@ -78,9 +105,16 @@ export async function recordTrackingEvent(
     });
     const expired = !last || now.getTime() - last.lastEventAt.getTime() > SESSION_GAP_MS;
     const newSource = input.t === "pageview" && last !== null && namesSource(visit) && !sameSource(last, visit);
-    const counts = { pageviews: input.t === "pageview" ? 1 : 0, conversions: input.t === "conversion" ? 1 : 0 };
+    const purchase = input.t === "commerce" && input.n === "purchase";
+    const counts = {
+      pageviews: input.t === "pageview" ? 1 : 0,
+      conversions: input.t === "conversion" || purchase ? 1 : 0,
+      cartAdds: input.t === "commerce" && input.n === "add_to_cart" ? 1 : 0,
+      checkouts: input.t === "commerce" && input.n === "begin_checkout" ? 1 : 0,
+    };
+    let session: SessionRow;
     if (expired || newSource) {
-      const session = await tx.trackedSession.create({
+      session = await tx.trackedSession.create({
         data: {
           organizationId: site.organizationId,
           siteId: site.id,
@@ -91,19 +125,36 @@ export async function recordTrackingEvent(
           rulesVersion: CHANNEL_RULES_VERSION,
           ...counts,
         },
-        select: { id: true },
+        select: SESSION_SELECT,
       });
-      return { kind: input.t, known: false, sessionId: session.id };
+    } else {
+      session = await tx.trackedSession.update({
+        where: { id: last.id },
+        data: {
+          lastEventAt: now,
+          pageviews: { increment: counts.pageviews },
+          conversions: { increment: counts.conversions },
+          cartAdds: { increment: counts.cartAdds },
+          checkouts: { increment: counts.checkouts },
+        },
+        select: SESSION_SELECT,
+      });
     }
-    await tx.trackedSession.update({
-      where: { id: last.id },
-      data: {
-        lastEventAt: now,
-        pageviews: { increment: counts.pageviews },
-        conversions: { increment: counts.conversions },
-      },
-    });
-    return { kind: input.t, known: false, sessionId: last.id };
+    const order =
+      purchase && input.o && input.v !== undefined && input.c
+        ? await recordTrackerPurchase(tx, {
+            organizationId: site.organizationId,
+            brandId: site.brandId,
+            siteId: site.id,
+            visitorId: visitor.id,
+            session,
+            orderId: input.o,
+            value: input.v,
+            currency: input.c,
+            now,
+          })
+        : undefined;
+    return { kind: input.t, known: false, sessionId: session.id, order };
   });
 
   if (result.known && meta.queue) {
@@ -118,5 +169,5 @@ export async function recordTrackingEvent(
       },
     );
   }
-  return { kind: result.kind, sessionId: result.sessionId };
+  return { kind: result.kind, sessionId: result.sessionId, order: result.order };
 }

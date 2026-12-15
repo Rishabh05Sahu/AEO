@@ -1,6 +1,11 @@
 "use server";
 
-import { createReportLink, revokeReportLink, updateReportBranding } from "@statwide/domain/client-reports";
+import {
+  createReportLink,
+  revokeReportLink,
+  setReportSchedule,
+  updateReportBranding,
+} from "@statwide/domain/client-reports";
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/server/action-state";
 import { requireTenant } from "@/server/tenant";
@@ -40,6 +45,27 @@ export async function revokeReportLinkAction(orgSlug: string, brandId: string, l
     await revokeReportLink(ctx, linkId);
     revalidatePath(settingsPath(orgSlug, brandId));
     return "Link revoked";
+  });
+}
+
+/** A16: weekly or monthly emails of a report link to client recipients, or off. */
+export async function setReportScheduleAction(
+  orgSlug: string,
+  brandId: string,
+  linkId: string,
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("report.schedule", async () => {
+    const frequency = text(form, "frequency");
+    await setReportSchedule(
+      ctx,
+      linkId,
+      frequency === "off" ? { frequency } : { frequency, recipients: text(form, "recipients") },
+    );
+    revalidatePath(settingsPath(orgSlug, brandId));
+    return frequency === "off" ? "Emails turned off" : "Emails scheduled";
   });
 }
 

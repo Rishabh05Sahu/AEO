@@ -7,3 +7,4 @@ export {
   setMyWhatsAppNumber,
   whatsappConnectionSchema,
 } from "./whatsapp.service";
+export { whatsappFollowUpJob, whatsappNumber } from "./follow-up.job";

@@ -4,36 +4,40 @@
 // REV-01: one tracking site per brand. The public key is embedded in the customer's pages; it can
 // only add events for this site, from the allowed hosts.
 model TrackingSite {
-  id                  String   @id @default(uuid(7)) @db.Uuid
-  organizationId      String   @map("organization_id") @db.Uuid
-  brandId             String   @unique @map("brand_id") @db.Uuid
-  publicKey           String   @unique @map("public_key")
+  id                       String   @id @default(uuid(7)) @db.Uuid
+  organizationId           String   @map("organization_id") @db.Uuid
+  brandId                  String   @unique @map("brand_id") @db.Uuid
+  publicKey                String   @unique @map("public_key")
   // Hostnames allowed to send events (exact or subdomain), e.g. ["acme.com"].
-  allowedHosts        String[] @map("allowed_hosts")
+  allowedHosts             String[] @map("allowed_hosts")
   // Random per-site salt: emails are stored only as sha256(salt + normalized email).
-  identitySalt        String   @map("identity_salt")
-  lookbackDays        Int      @default(90) @map("lookback_days")
+  identitySalt             String   @map("identity_salt")
+  lookbackDays             Int      @default(90) @map("lookback_days")
   // LEAD-05 website assistant: off until an admin enables it.
-  assistantEnabled    Boolean  @default(false) @map("assistant_enabled")
-  assistantGreeting   String?  @map("assistant_greeting")
+  assistantEnabled         Boolean  @default(false) @map("assistant_enabled")
+  assistantGreeting        String?  @map("assistant_greeting")
   // CNV-02: https booking page (Calendly, Google appointment schedule…) offered when the assistant hands off to sales.
-  assistantBookingUrl String?  @map("assistant_booking_url")
+  assistantBookingUrl      String?  @map("assistant_booking_url")
   // C2.2: instant follow-up email to new website leads, written by the brand. Off by default.
-  followUpEnabled     Boolean  @default(false) @map("follow_up_enabled")
-  followUpSubject     String?  @map("follow_up_subject")
-  followUpBody        String?  @map("follow_up_body")
-  followUpReplyTo     String?  @map("follow_up_reply_to")
+  followUpEnabled          Boolean  @default(false) @map("follow_up_enabled")
+  followUpSubject          String?  @map("follow_up_subject")
+  followUpBody             String?  @map("follow_up_body")
+  followUpReplyTo          String?  @map("follow_up_reply_to")
+  // C2.2 on WhatsApp: approved template (body variables: first name, brand) for opted-in leads.
+  followUpWhatsappTemplate String?  @map("follow_up_whatsapp_template")
+  followUpWhatsappLanguage String?  @map("follow_up_whatsapp_language")
   // C2.4: round-robin lead routing among these members (order kept); cursor counts assignments.
-  routingEnabled      Boolean  @default(false) @map("routing_enabled")
-  routingUserIds      String[] @default([]) @map("routing_user_ids") @db.Uuid
-  routingCursor       Int      @default(0) @map("routing_cursor")
-  createdById         String?  @map("created_by_id") @db.Uuid
-  createdAt           DateTime @default(now()) @map("created_at")
+  routingEnabled           Boolean  @default(false) @map("routing_enabled")
+  routingUserIds           String[] @default([]) @map("routing_user_ids") @db.Uuid
+  routingCursor            Int      @default(0) @map("routing_cursor")
+  createdById              String?  @map("created_by_id") @db.Uuid
+  createdAt                DateTime @default(now()) @map("created_at")
 
   organization  Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand         Brand                   @relation(fields: [brandId], references: [id], onDelete: Cascade)
   visitors      TrackedVisitor[]
   sessions      TrackedSession[]
+  orders        StoreOrder[]
   leads         Lead[]
   conversations AssistantConversation[]
 
@@ -82,6 +86,9 @@ model TrackedSession {
   rulesVersion   String   @map("rules_version")
   pageviews      Int      @default(0)
   conversions    Int      @default(0)
+  // C1.7: store events reported by the page in this visit.
+  cartAdds       Int      @default(0) @map("cart_adds")
+  checkouts      Int      @default(0)
 
   organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   site         TrackingSite   @relation(fields: [siteId], references: [id], onDelete: Cascade)

@@ -47,6 +47,9 @@ export default async function ResultsPage({
               placed them (Shopify&apos;s customer journey or WooCommerce order attribution, last visit). Ads shown
               inside an assistant are listed separately, e.g. ChatGPT Ads. Cancelled and test orders are excluded; only
               order number, date, total and source are stored.
+              {data.trackerOrders && !hasStore
+                ? " Orders here are reported by your website through agp.purchase (no store connected), so the page, not a store, vouches for them."
+                : ""}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -79,7 +82,7 @@ export default async function ResultsPage({
                   </div>
                 ))
               : null}
-            {hasStore || data.wooCandidates.length > 0 ? null : (
+            {hasStore || data.wooCandidates.length > 0 || data.trackerOrders ? null : (
               <p className="text-muted-foreground">The store was disconnected; reconnect it to keep orders current.</p>
             )}
           </CardContent>

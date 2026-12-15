@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { isUuid, notFound } from "@statwide/core";
+import { encryptSecret, secretsConfigured } from "@statwide/core/secrets";
 import { withReportToken, withTenant } from "@statwide/db";
 import { assertPermission, can, resolveTenantById, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
@@ -13,6 +14,8 @@ export const REPORT_DAYS = 30;
 const TOKEN = /^swr_[A-Za-z0-9_-]{43}$/;
 const TOUCH_EVERY_MS = 10 * 60_000;
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+/** A16: encryption context of a link token kept for scheduled emails. */
+export const reportTokenContext = (organizationId: string) => `report:${organizationId}`;
 
 export const reportBrandingSchema = z.object({
   name: z.string().trim().max(80).optional(),
@@ -82,6 +85,7 @@ export async function createReportLink(ctx: TenantContext, brandId: string, raw:
         brandId,
         name: input.name,
         tokenHash: hashToken(token),
+        tokenSealed: secretsConfigured() ? encryptSecret(token, reportTokenContext(ctx.organizationId)) : null,
         prefix: token.slice(0, 10),
         includeRevenue: input.includeRevenue,
         createdById: ctx.userId,
@@ -103,7 +107,7 @@ export async function createReportLink(ctx: TenantContext, brandId: string, raw:
 export async function listReportLinks(ctx: TenantContext, brandId: string) {
   assertPermission(ctx, "report:share");
   if (!isUuid(brandId)) throw notFound("Brand");
-  return withTenant(ctx.organizationId, (tx) =>
+  const rows = await withTenant(ctx.organizationId, (tx) =>
     tx.reportLink.findMany({
       where: { brandId },
       orderBy: { createdAt: "desc" },
@@ -116,9 +120,16 @@ export async function listReportLinks(ctx: TenantContext, brandId: string) {
         revokedAt: true,
         lastViewedAt: true,
         createdAt: true,
+        tokenSealed: true,
+        recipients: true,
+        frequency: true,
+        nextSendAt: true,
+        lastSentAt: true,
       },
     }),
   );
+  // The sealed token never leaves the server; the list only says whether emails are possible.
+  return rows.map(({ tokenSealed, ...row }) => ({ ...row, schedulable: tokenSealed !== null }));
 }
 
 export async function revokeReportLink(ctx: TenantContext, linkId: string): Promise<void> {
@@ -137,7 +148,8 @@ export async function revokeReportLink(ctx: TenantContext, linkId: string): Prom
  * creator lost access (all look the same to the visitor). Only summary figures leave the app:
  * no prompts' answers, no contacts, no settings.
  */
-export async function getSharedReport(token: string, now = new Date()) {
+/** `touch: false` (scheduled emails) leaves "last viewed" alone: nobody opened the link. */
+export async function getSharedReport(token: string, now = new Date(), options: { touch?: boolean } = {}) {
   if (!TOKEN.test(token)) return null;
   const tokenHash = hashToken(token);
   const link = await withReportToken(tokenHash, (tx) =>
@@ -167,7 +179,8 @@ export async function getSharedReport(token: string, now = new Date()) {
   const visibility = await getVisibilityOverview(ctx, link.brandId, REPORT_DAYS);
   const conversion = link.includeRevenue ? await getConversion(ctx, link.brandId, { days: REPORT_DAYS }) : null;
   const meta = await withTenant(link.organizationId, async (tx) => {
-    if (!link.lastViewedAt || now.getTime() - link.lastViewedAt.getTime() > TOUCH_EVERY_MS)
+    const due = !link.lastViewedAt || now.getTime() - link.lastViewedAt.getTime() > TOUCH_EVERY_MS;
+    if (options.touch !== false && due)
       await tx.reportLink.update({ where: { id: link.id }, data: { lastViewedAt: now } });
     const [org, brand] = await Promise.all([
       tx.organization.findUniqueOrThrow({

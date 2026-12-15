@@ -167,3 +167,48 @@ ${booking ? `<p><a href="${escapeHtml(booking.url)}" style="display:inline-block
     ...(input.replyTo ? { replyTo: input.replyTo } : {}),
   };
 }
+
+/**
+ * A16: a scheduled client report, white-label: sent under the agency's report name with the
+ * agency's address as reply-to, never naming the product. Only headline figures are in the email;
+ * the link opens the full branded report (printable as PDF).
+ */
+export function clientReportEmail(
+  to: string,
+  input: {
+    agencyName: string;
+    brandName: string;
+    days: number;
+    answers: number;
+    mentionRate: number | null;
+    shareOfVoice: number | null;
+    results: { visits: number; leads: number; orders: number; revenue: string } | null;
+    url: string;
+    replyTo: string | null;
+  },
+): EmailMessage {
+  const pct = (v: number | null) => `${Math.round((v ?? 0) * 100)}%`;
+  const lines = [
+    `${input.brandName}: AI visibility report for the last ${input.days} days, prepared by ${input.agencyName}.`,
+    input.answers > 0
+      ? `Mentioned in ${pct(input.mentionRate)} of ${input.answers} AI answers, with a ${pct(input.shareOfVoice)} share of voice.`
+      : "No AI answers were collected in this period.",
+    ...(input.results
+      ? [
+          `From AI assistants: ${input.results.visits} visits, ${input.results.leads} leads, ${input.results.orders} orders, revenue ${input.results.revenue}.`,
+        ]
+      : []),
+    "The full report shows each AI assistant, competitors and the sources AI cites. Use your browser's Print › Save as PDF to keep a copy.",
+  ];
+  return {
+    ...message(
+      to,
+      `${input.brandName}: AI visibility report (${input.agencyName})`.slice(0, 200),
+      lines,
+      { label: "Open the full report", url: input.url },
+      `You get this email because ${input.agencyName} added this address to the report's recipients. Reply to ask them to stop.`,
+    ),
+    fromName: input.agencyName,
+    ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+  };
+}

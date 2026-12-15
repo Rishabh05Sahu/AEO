@@ -69,6 +69,22 @@ export function FollowUpCard({
               placeholder="sales@yourbrand.com"
               maxLength={254}
             />
+            <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
+              <FormField
+                name="whatsappTemplate"
+                label="WhatsApp template (optional, needs WhatsApp in Settings › Alerts)"
+                defaultValue={settings.followUpWhatsappTemplate ?? ""}
+                placeholder="lead_follow_up"
+                hint="An approved template with two body variables: {{1}} first name, {{2}} brand. Sent only to leads who tick a checkbox named whatsapp_opt_in and give a number with country code."
+                maxLength={512}
+              />
+              <FormField
+                name="whatsappLanguage"
+                label="Language"
+                defaultValue={settings.followUpWhatsappLanguage ?? "en"}
+                maxLength={6}
+              />
+            </div>
           </ActionForm>
         ) : (
           <p>Follow-up email is {settings.followUpEnabled ? "on" : "off"}.</p>

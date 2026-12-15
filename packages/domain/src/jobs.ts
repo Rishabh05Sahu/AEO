@@ -7,6 +7,7 @@ import { battlecardRegistration } from "./competitors/battlecards/battlecard.job
 import { extractFactsRegistration } from "./competitors/facts/extract-facts.job";
 import { groupFeaturesRegistration } from "./competitors/features-matrix/group-features.job";
 import { extractPricingRegistration } from "./competitors/pricing/extract-pricing.job";
+import { clientReportDispatcher, clientReportEmailRegistration } from "./client-reports/delivery.job";
 import { drainFlushDispatcher } from "./crawler-analytics/drain-flush.job";
 import { processLogRegistration } from "./crawler-analytics/process-log.job";
 import { checkAnswersRegistration } from "./factcheck/check-answers.job";
@@ -26,6 +27,7 @@ import { generateCreativesRegistration } from "./ads/generate-creatives.job";
 import { adSyncDispatcher, syncCompetitorAdsRegistration } from "./ads/sync-competitor-ads.job";
 import { syncCatalogRegistration } from "./content/cms/shopify/catalog";
 import { followUpRegistration } from "./leads/follow-up";
+import { whatsappFollowUpRegistration } from "./whatsapp/follow-up.job";
 import { whatsappLeadAlertRegistration } from "./whatsapp/alert.job";
 import { notifySalesRegistration } from "./leads/notify-sales.job";
 import { metaAudienceRegistration } from "./meta/audience.job";
@@ -79,12 +81,14 @@ export const JOB_REGISTRATIONS: readonly JobRegistration[] = [
   ga4SyncRegistration,
   syncWooOrdersRegistration,
   weeklyReportRegistration,
+  clientReportEmailRegistration,
   attributeRegistration,
   crmSyncRegistration,
   rescanRegistration,
   deliverRegistration,
   notifySalesRegistration,
   followUpRegistration,
+  whatsappFollowUpRegistration,
   whatsappLeadAlertRegistration,
   pushCrmRegistration,
   metaSyncRegistration,
@@ -109,6 +113,7 @@ export function systemJobs(queue: JobQueue): SystemJobRegistration[] {
     drainFlushDispatcher(queue),
     ga4SyncDispatcher(queue),
     weeklyReportDispatcher(queue),
+    clientReportDispatcher(queue),
   ];
 }
 

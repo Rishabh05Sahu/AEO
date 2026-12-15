@@ -7,6 +7,8 @@ const row = (label: string, over: Partial<ResultRow> = {}): ResultRow => ({
   group: "ai",
   label,
   visits: 0,
+  cartVisits: 0,
+  checkoutVisits: 0,
   leads: 0,
   qualified: 0,
   won: 0,

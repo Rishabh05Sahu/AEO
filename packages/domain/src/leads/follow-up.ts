@@ -31,6 +31,9 @@ export const followUpSettingsSchema = z
     subject: z.string().trim().max(150).optional(),
     body: z.string().trim().max(3000).optional(),
     replyTo: z.union([z.literal(""), z.email().max(254)]).optional(),
+    // WhatsApp: an approved template with two body variables (first name, brand); "" turns it off.
+    whatsappTemplate: z.union([z.literal(""), z.string().trim().regex(/^[a-z0-9_]{1,512}$/, "Template names use a-z, 0-9 and _")]).optional(),
+    whatsappLanguage: z.union([z.literal(""), z.string().trim().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/, "Use a language code like en or en_US")]).optional(),
   })
   .refine((s) => !s.enabled || (s.subject && s.body), {
     message: "Write a subject and a message before turning the follow-up email on",
@@ -53,6 +56,12 @@ export async function updateFollowUpSettings(ctx: TenantContext, brandId: string
         followUpSubject: input.subject || null,
         followUpBody: input.body || null,
         followUpReplyTo: input.replyTo || null,
+        ...(input.whatsappTemplate !== undefined
+          ? {
+              followUpWhatsappTemplate: input.whatsappTemplate || null,
+              followUpWhatsappLanguage: input.whatsappTemplate ? input.whatsappLanguage || "en" : null,
+            }
+          : {}),
       },
     });
     await recordAudit(tx, ctx, {
@@ -76,6 +85,8 @@ export async function getFollowUpSettings(ctx: TenantContext, brandId: string) {
         followUpSubject: true,
         followUpBody: true,
         followUpReplyTo: true,
+        followUpWhatsappTemplate: true,
+        followUpWhatsappLanguage: true,
         assistantBookingUrl: true,
       },
     });

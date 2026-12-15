@@ -12,6 +12,9 @@ export interface VisitRow {
   aiEngine: string | null;
   utmSource: string | null;
   referrerHost: string | null;
+  /** C1.7: store steps the page reported in this visit (0 when it reports none). */
+  cartAdds?: number;
+  checkouts?: number;
 }
 export interface LeadRow {
   channel: string;
@@ -42,6 +45,9 @@ export interface ResultRow {
   group: "ai" | "paid" | "organic" | "other";
   label: string;
   visits: number;
+  /** C1.7: visits with an add-to-cart, and with a started checkout, reported by the page. */
+  cartVisits: number;
+  checkoutVisits: number;
   leads: number;
   /** Leads marked qualified or won. */
   qualified: number;
@@ -122,6 +128,8 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
       r = {
         ...k,
         visits: 0,
+        cartVisits: 0,
+        checkoutVisits: 0,
         leads: 0,
         qualified: 0,
         won: 0,
@@ -137,7 +145,12 @@ export function buildResults(input: { visits: VisitRow[]; leads: LeadRow[]; spen
     }
     return r;
   };
-  for (const v of input.visits) row(keyFor(v.channel, v.aiEngine, v.utmSource, v.referrerHost)).visits++;
+  for (const v of input.visits) {
+    const r = row(keyFor(v.channel, v.aiEngine, v.utmSource, v.referrerHost));
+    r.visits++;
+    if ((v.cartAdds ?? 0) > 0) r.cartVisits++;
+    if ((v.checkouts ?? 0) > 0) r.checkoutVisits++;
+  }
   for (const l of input.leads) {
     if (l.status === "spam") continue;
     const r = row(keyFor(l.channel, l.aiEngine, l.sessionUtmSource, l.sessionReferrerHost));

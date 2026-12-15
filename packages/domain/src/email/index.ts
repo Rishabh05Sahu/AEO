@@ -14,5 +14,6 @@ export {
   passwordResetEmail,
   verifyEmailMessage,
   weeklyReportEmail,
+  clientReportEmail,
   type WeeklyBrandSummary,
 } from "./templates";
