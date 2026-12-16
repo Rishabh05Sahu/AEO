@@ -33,7 +33,9 @@ test("a new user signs up, creates an organization and manages a brand", async (
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Brand saved")).toBeVisible();
 
-  await page.getByRole("link", { name: "Brands" }).click();
+  await page.getByRole("link", { name: "Workspace settings" }).click();
+  await page.getByRole("link", { name: "Brands", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Brands", level: 1 })).toBeVisible();
   await expect(page.getByRole("cell", { name: "hopper-analytics.com" })).toBeVisible();
 
   await page.getByRole("link", { name: "Audit log" }).click();

@@ -4,6 +4,7 @@ import { PlusIcon, TagIcon } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { BrandTable } from "@/modules/brands/components/brand-table";
+import { SettingsFrame } from "@/modules/organizations/components/settings-frame";
 import { requireTenant } from "@/server/tenant";
 import { EmptyState } from "@/shared/components/empty-state";
 import { PageHeader } from "@/shared/components/page-header";
@@ -25,7 +26,7 @@ export default async function BrandsPage({ params }: PageProps<"/o/[orgSlug]/bra
   ) : null;
 
   return (
-    <>
+    <SettingsFrame orgSlug={orgSlug}>
       <PageHeader
         title="Brands"
         description="The brands and products you want AI answer engines to recommend."
@@ -41,6 +42,6 @@ export default async function BrandsPage({ params }: PageProps<"/o/[orgSlug]/bra
       ) : (
         <BrandTable orgSlug={orgSlug} brands={brands} />
       )}
-    </>
+    </SettingsFrame>
   );
 }

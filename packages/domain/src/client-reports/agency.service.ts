@@ -14,6 +14,8 @@ export interface AgencyBrandRow {
   brandId: string;
   brandName: string;
   answers: number;
+  /** Active tracked prompts (0 means monitoring is not set up yet). */
+  prompts: number;
   /** Share of the period's answers that mention the brand; null without answers. */
   mentionRate: number | null;
   /** Null when this member may not see revenue data in that organization. */
@@ -27,9 +29,15 @@ export interface AgencyBrandRow {
  * read in its own tenant context with the person's own role there, so nothing beyond what they
  * could open one by one is shown.
  */
-export async function getAgencyOverview(userId: string, now = new Date()): Promise<AgencyBrandRow[]> {
+export async function getAgencyOverview(
+  userId: string,
+  now = new Date(),
+  options: { organizationId?: string } = {},
+): Promise<AgencyBrandRow[]> {
   const since = new Date(now.getTime() - AGENCY_DAYS * DAY_MS);
-  const organizations = (await listMyOrganizations(userId)).slice(0, MAX_ORGANIZATIONS);
+  const organizations = (await listMyOrganizations(userId))
+    .filter((o) => !options.organizationId || o.id === options.organizationId)
+    .slice(0, MAX_ORGANIZATIONS);
   const rows: AgencyBrandRow[] = [];
   for (const org of organizations) {
     const ctx = await resolveTenantById(userId, org.id).catch(() => null);
@@ -44,11 +52,12 @@ export async function getAgencyOverview(userId: string, now = new Date()): Promi
       });
       return Promise.all(
         brands.map(async (b) => {
-          const [answers, mentioned, aiVisits, aiLeads] = await Promise.all([
+          const [answers, mentioned, prompts, aiVisits, aiLeads] = await Promise.all([
             tx.answerSnapshot.count({ where: { brandId: b.id, collectedAt: { gte: since } } }),
             tx.answerSnapshot.count({
               where: { brandId: b.id, collectedAt: { gte: since }, mentions: { some: { competitorId: null } } },
             }),
+            tx.prompt.count({ where: { brandId: b.id, isActive: true } }),
             revenue && b.trackingSite
               ? tx.trackedSession.count({
                   where: { siteId: b.trackingSite.id, channel: "ai", startedAt: { gte: since } },
@@ -66,6 +75,7 @@ export async function getAgencyOverview(userId: string, now = new Date()): Promi
             brandId: b.id,
             brandName: b.name,
             answers,
+            prompts,
             mentionRate: answers ? Math.round((mentioned / answers) * 1000) / 1000 : null,
             aiVisits,
             aiLeads,

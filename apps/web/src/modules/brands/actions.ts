@@ -24,6 +24,8 @@ export async function createBrandAction(orgSlug: string, _prev: ActionState, for
   let brandId = "";
   const state = await runAction("brand.create", async () => {
     brandId = (await createBrand(ctx, brandInput(form))).id;
+    // The organization layout lists brands in the sidebar; refresh it with the new one.
+    revalidatePath(`/o/${orgSlug}`, "layout");
     return "Brand created";
   });
   if (state.status === "success") redirect(`/o/${orgSlug}/brands/${brandId}` as Route);
@@ -39,7 +41,7 @@ export async function updateBrandAction(
   const ctx = await requireTenant(orgSlug);
   return runAction("brand.update", async () => {
     await updateBrand(ctx, brandId, brandInput(form));
-    revalidatePath(`/o/${orgSlug}/brands`, "layout");
+    revalidatePath(`/o/${orgSlug}`, "layout");
     return "Brand saved";
   });
 }
@@ -48,6 +50,7 @@ export async function deleteBrandAction(orgSlug: string, brandId: string, _prev:
   const ctx = await requireTenant(orgSlug);
   const state = await runAction("brand.delete", async () => {
     await deleteBrand(ctx, brandId);
+    revalidatePath(`/o/${orgSlug}`, "layout");
     return "Brand deleted";
   });
   if (state.status === "success") redirect(`/o/${orgSlug}/brands` as Route);

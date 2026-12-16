@@ -573,6 +573,12 @@ This file lets a new session continue without repeating analysis. Read it first,
 - Product renamed to **Statwide** (ADR 0044). Single server in AWS ap-south-1 (Elastic IP 15.252.26.28; Docker Compose web, worker, Caddy) at `aeo.statwide.com`; database Neon `statwide-prod` (Singapore). Deploy with `infrastructure/single-server/deploy.sh 15.252.26.28`; see [deployment.md](operations/deployment.md).
 - Shopify app version with `read_orders` released; HubSpot app connected; uptime check in GitHub Actions every 10 minutes.
 
+### UI/UX redesign (2026-12-16)
+- Review of the public site and app found a placeholder landing page, thin pricing, and navigation as the main source of clutter (4 product links vs 9 settings links in the sidebar; 15 overflowing brand tabs). Plan and principles: [ux-redesign.md](product/ux-redesign.md).
+- Built: app shell with brand switcher and grouped brand sections, brand header, workspace settings frame, home dashboard from measured data, new landing, pricing and auth pages, logo and design tokens.
+- Verified: typecheck and lint clean; 285 domain and 11 web unit tests; agency integration test; full e2e suite against the local database (all pass; specs that need live AI keys skip as in CI).
+- Found: the repository `.env` points `DATABASE_URL` at the old Neon production database. The local preview and one e2e run used it before this was noticed (test accounts created there; 5 additive migrations applied before the connection dropped). Local runs now override it with `.env.example`'s Docker database.
+
 ### Phase 17, milestone 1: languages and store events (2026-12-11)
 - Plan: roadmap Phase 17 (gap closure vs Profound and the sales layer), 10 steps in order of outside dependencies.
 - **A7 multi-language:** `prompts.language` and `prompt_suggestions.language` (33 codes, `languages.ts`, client-safe export `@statwide/domain/languages`). Prompt text is sent unchanged; suggestions are written in the language; Visibility › By market (`computeMarketVisibility`). Mention matching fixed for scripts without spaces (Han, Kana, Thai, Lao, Khmer, Myanmar).

@@ -2,6 +2,16 @@
 
 All notable changes are recorded here. Format based on Keep a Changelog.
 
+## [Unreleased] — UI/UX redesign (2026-12-16)
+
+- **App shell:** sidebar with the Statwide logo, organization switcher and a **brand switcher**; one brand's sections grouped by job (Monitor, Improve, Automate, Grow) replace the 15 horizontal brand tabs; workspace links below; collapsible, and a slide-over drawer on phones.
+- **Brand header** with avatar, breadcrumb (group › section) and a link to the brand's site.
+- **Workspace settings** in one frame with its own section list (Organization, Brands, Team, Usage, Alert preferences, Billing, API keys, Webhooks, Audit log); the sidebar keeps one "Workspace settings" link.
+- **Home dashboard:** last 30 days per brand (answers, mention rate, AI visits, AI leads; revenue only for roles allowed to see it) and each brand's next step; a three-step start for new workspaces. `getAgencyOverview` gains an organization filter and active prompt counts.
+- **Landing page** rebuilt: dark hero with a labelled product illustration, supported engines, how it works, feature grid, revenue attribution, trust, FAQ, final call to action. **Pricing** with a recommended plan, "included on every plan", comparison table and FAQ (plans differ only in volume). **Sign-in and sign-up** in a split layout.
+- Design tokens: violet-indigo primary, brand gradient, motion utilities that respect reduced motion. Plan: [ux-redesign.md](docs/product/ux-redesign.md).
+- Brand create, rename and delete now refresh the organization layout so the sidebar lists the brand at once.
+
 ## [Unreleased] — Gap closure, phase 17 (2026-12-11)
 
 ### Added

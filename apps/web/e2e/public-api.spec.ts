@@ -11,7 +11,9 @@ test("creates a scoped API key and uses it for REST and MCP", async ({ page, req
   await expect(page.getByRole("heading", { name: "Acme" })).toBeVisible();
   const brandId = /brands\/([0-9a-f-]{36})/.exec(page.url())![1]!;
 
+  await page.getByRole("link", { name: "Workspace settings" }).click();
   await page.getByRole("link", { name: "API keys" }).click();
+  await expect(page.getByRole("heading", { name: "API keys", level: 1 })).toBeVisible();
   await page.getByLabel("Name").fill("E2E read key");
   await page.getByRole("button", { name: "Create key" }).click();
   const key = (await page.getByLabel("New API key").textContent())!.trim();
