@@ -19,7 +19,8 @@ type ContextKey =
   | "app.api_key_hash"
   | "app.meta_page"
   | "app.report_token_hash"
-  | "app.drain_token_hash";
+  | "app.drain_token_hash"
+  | "app.report_domain";
 
 function runWithSettings<T>(settings: [ContextKey, string][], fn: (tx: Tx) => Promise<T>) {
   return getDb().$transaction(
@@ -143,6 +144,16 @@ export async function withApiKeyHash<T>(keyHash: string, fn: (tx: Tx) => Promise
 export async function withReportToken<T>(tokenHash: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
   if (!SHA256_HEX.test(tokenHash)) throw validationFailed("Invalid report link");
   return runWithSettings([["app.report_token_hash", tokenHash]], fn);
+}
+
+/**
+ * Report-domain context (A17): unlocks reading the one agency report domain with this hostname,
+ * for the TLS issuance check and for report pages served on that hostname.
+ */
+export async function withReportDomain<T>(hostname: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  if (!/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(hostname))
+    throw validationFailed("Invalid hostname");
+  return runWithSettings([["app.report_domain", hostname]], fn);
 }
 
 /**

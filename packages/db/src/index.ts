@@ -2,6 +2,7 @@ export { createDatabase, getDb, type Database } from "./client";
 export {
   withApiKeyHash,
   withReportToken,
+  withReportDomain,
   withDrainToken,
   withInviteToken,
   withScheduler,

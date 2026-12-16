@@ -19,3 +19,13 @@ export {
   setReportSchedule,
   type ReportFrequency,
 } from "./schedule";
+export {
+  appHost,
+  getReportDomain,
+  removeReportDomain,
+  reportDomainOrganization,
+  setReportDomain,
+  verifyReportDomain,
+  type DnsResolver,
+} from "./domain.service";
+export { AGENCY_DAYS, getAgencyOverview, type AgencyBrandRow } from "./agency.service";

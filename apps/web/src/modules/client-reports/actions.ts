@@ -2,7 +2,10 @@
 
 import {
   createReportLink,
+  removeReportDomain,
   revokeReportLink,
+  setReportDomain,
+  verifyReportDomain,
   setReportSchedule,
   updateReportBranding,
 } from "@statwide/domain/client-reports";
@@ -79,5 +82,35 @@ export async function updateReportBrandingAction(orgSlug: string, _prev: ActionS
     });
     revalidatePath(`/o/${orgSlug}/settings/organization`);
     return "Report branding saved";
+  });
+}
+
+const orgSettingsPath = (orgSlug: string) => `/o/${orgSlug}/settings/organization`;
+
+/** A17: the agency's own hostname for report links (then CNAME it to the app and verify). */
+export async function setReportDomainAction(orgSlug: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("report.domain_set", async () => {
+    await setReportDomain(ctx, { domain: text(form, "domain") });
+    revalidatePath(orgSettingsPath(orgSlug));
+    return "Saved. Add the CNAME record, then verify.";
+  });
+}
+
+export async function verifyReportDomainAction(orgSlug: string, _prev: ActionState): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("report.domain_verify", async () => {
+    await verifyReportDomain(ctx);
+    revalidatePath(orgSettingsPath(orgSlug));
+    return "Domain verified: report links now work on it";
+  });
+}
+
+export async function removeReportDomainAction(orgSlug: string, _prev: ActionState): Promise<ActionState> {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("report.domain_remove", async () => {
+    await removeReportDomain(ctx);
+    revalidatePath(orgSettingsPath(orgSlug));
+    return "Domain removed";
   });
 }

@@ -71,7 +71,11 @@ export const clientReportEmailRegistration = registerJob(
       tx.user.findFirst({ where: { id: link.createdById }, select: { email: true } }),
     );
     const brand = report.entities.find((e) => e.isBrand);
-    const appUrl = (process.env.APP_URL ?? "").replace(/\/$/, "");
+    // A17: links go out on the agency's own verified domain when it has one.
+    const domain = await withTenant(organizationId, (tx) =>
+      tx.reportDomain.findFirst({ where: { organizationId, verifiedAt: { not: null } }, select: { domain: true } }),
+    );
+    const appUrl = domain ? `https://${domain.domain}` : (process.env.APP_URL ?? "").replace(/\/$/, "");
     let sent = 0;
     for (const to of link.recipients) {
       const result = await sendEmail(

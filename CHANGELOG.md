@@ -41,6 +41,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Google Ads and LinkedIn Ads live** (C3.1, C3.4). Connect on the Ads tab and link an ad account. The last 28 days of campaign spend, clicks and conversions sync at once, every morning (03:45 UTC) and on demand, replacing report uploads for that account in the Ads tab, recommendations and Results.
   - Google Ads hides manager accounts and needs a developer token (Basic access) on the server. LinkedIn needs the Advertising API product; without refresh tokens, reconnect after 60 days.
   - Not built yet: uploading offline conversions to Google Ads.
+- **Agency mode** (A17).
+  - "All clients" (header link when you belong to several organizations): every brand across your organizations, weakest AI visibility first, with AI visits and leads where your role may see revenue.
+  - **Report domain** (Settings › Organization): serve client report links on your own subdomain (CNAME to the app, then "Verify DNS"). The certificate is issued automatically. Only report pages are served there and only your links work; scheduled report emails use it (ADR 0048).
 
 ### Fixed
 

@@ -1,12 +1,23 @@
-import { getSharedReport, type SharedReport } from "@statwide/domain/client-reports";
+import { getSharedReport, reportDomainOrganization, type SharedReport } from "@statwide/domain/client-reports";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PrintButton } from "./print-button";
 
 export const dynamic = "force-dynamic";
 
-const load = cache((token: string) => getSharedReport(token));
+/**
+ * A17: on an agency's own domain the link must belong to that agency; an unverified or unknown
+ * domain shows nothing.
+ */
+const load = cache(async (token: string) => {
+  const host = ((await headers()).get("host") ?? "").toLowerCase();
+  const app = URL.parse(process.env.APP_URL ?? "")?.host;
+  if (!app || !host || host === app || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return getSharedReport(token);
+  const organizationId = await reportDomainOrganization(host);
+  return organizationId ? getSharedReport(token, new Date(), { organizationId }) : null;
+});
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 // A16: A4/Letter output keeps the brand colours and never splits a table row or section.
 const PRINT_CSS = `@page { margin: 14mm } @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact } section, tr, li { break-inside: avoid } }`;

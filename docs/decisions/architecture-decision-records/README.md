@@ -46,6 +46,7 @@ Status values: Proposed · Accepted · Superseded (link the replacement).
 | [0045](0045-store-orders-and-ai-ads.md) | Store orders attributed to AI assistants; AI ads kept apart from organic AI | Accepted |
 | [0046](0046-claude-and-perplexity-engines.md) | Claude and Perplexity as monitored answer engines | Accepted |
 | [0047](0047-postgres-on-the-server.md) | Production Postgres on the application server | Accepted |
+| [0048](0048-agency-report-domains.md) | Agency report domains with on-demand TLS | Accepted |
 | [0038](0038-competitor-ad-research-and-ai-ad-copy.md) | Competitor ad research (Meta Ad Library EU/UK + manual capture) and verified AI ad copy, draft-only | Accepted |
 | [0039](0039-lead-capture.md) | Lead capture from the brand's website through the tracking script, labelled by AI involvement | Accepted |
 | [0040](0040-channel-results.md) | Results by source: visits, leads and ad spend in one table, never blended across currencies | Accepted |

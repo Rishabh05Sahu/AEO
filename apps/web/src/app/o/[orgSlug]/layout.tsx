@@ -1,6 +1,7 @@
 import { countUnreadNotifications } from "@statwide/domain/notifications";
 import { listMyOrganizations } from "@statwide/domain/organizations";
 import { can } from "@statwide/tenancy";
+import Link from "next/link";
 import { UserMenu } from "@/modules/auth/components/user-menu";
 import { NotificationBell } from "@/modules/notifications/components/notification-bell";
 import { OrgSwitcher } from "@/modules/organizations/components/org-switcher";
@@ -33,6 +34,11 @@ export default async function OrganizationLayout({ children, params }: LayoutPro
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-end gap-2 border-b px-6">
+          {organizations.length > 1 ? (
+            <Link href={"/agency"} className="mr-auto text-sm text-muted-foreground hover:text-foreground">
+              All clients
+            </Link>
+          ) : null}
           <NotificationBell orgSlug={ctx.organizationSlug} unread={unread} />
           <UserMenu name={user.name} email={user.email} />
         </header>

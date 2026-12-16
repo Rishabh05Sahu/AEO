@@ -44,6 +44,8 @@ for attempt in 1 2 3 4; do
 done
 echo "== rolling out"
 compose up -d --remove-orphans web worker caddy
+# The Caddyfile is a bind mount: apply edits without restarting (keeps certificates and connections).
+docker exec agp-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile || echo "caddy reload failed; old config kept"
 for _ in $(seq 1 30); do
   if [ "$(docker inspect -f '{{.State.Health.Status}}' agp-web-1)" = healthy ]; then break; fi
   sleep 4

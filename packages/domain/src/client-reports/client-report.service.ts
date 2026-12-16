@@ -148,8 +148,15 @@ export async function revokeReportLink(ctx: TenantContext, linkId: string): Prom
  * creator lost access (all look the same to the visitor). Only summary figures leave the app:
  * no prompts' answers, no contacts, no settings.
  */
-/** `touch: false` (scheduled emails) leaves "last viewed" alone: nobody opened the link. */
-export async function getSharedReport(token: string, now = new Date(), options: { touch?: boolean } = {}) {
+/**
+ * `touch: false` (scheduled emails) leaves "last viewed" alone: nobody opened the link.
+ * `organizationId` (A17, page served on an agency's own domain): only that organization's links.
+ */
+export async function getSharedReport(
+  token: string,
+  now = new Date(),
+  options: { touch?: boolean; organizationId?: string } = {},
+) {
   if (!TOKEN.test(token)) return null;
   const tokenHash = hashToken(token);
   const link = await withReportToken(tokenHash, (tx) =>
@@ -168,6 +175,7 @@ export async function getSharedReport(token: string, now = new Date(), options: 
     }),
   );
   if (!link || link.revokedAt || (link.expiresAt && link.expiresAt <= now)) return null;
+  if (options.organizationId && link.organizationId !== options.organizationId) return null;
   let ctx: TenantContext;
   try {
     ctx = await resolveTenantById(link.createdById, link.organizationId);

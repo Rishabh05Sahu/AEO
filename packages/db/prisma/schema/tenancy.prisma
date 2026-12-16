@@ -118,6 +118,7 @@ model Organization {
   idempotencyRecords      IdempotencyRecord[]
   billingAccount          BillingAccount?
   billingEvents           BillingEvent[]
+  reportDomain            ReportDomain?
 
   @@map("organizations")
 }
@@ -197,4 +198,18 @@ model ReportLink {
   @@index([organizationId, brandId])
   @@index([nextSendAt])
   @@map("report_links")
+}
+
+// A17: an agency's own hostname for client report links (CNAME to the app, verified by DNS).
+model ReportDomain {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  organizationId String    @unique @map("organization_id") @db.Uuid
+  domain         String    @unique
+  verifiedAt     DateTime? @map("verified_at")
+  createdById    String?   @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("report_domains")
 }
