@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { getOwnerDb, resetDatabase } from "@statwide/db/testing";
 import { createBrand } from "@statwide/domain/brands";
 import { setCmsHttpOverride, type CmsRequest } from "@statwide/domain/content";
@@ -94,10 +95,12 @@ async function connectAnalytics() {
 }
 
 beforeAll(() => {
+  process.env.SECRETS_ENCRYPTION_KEY = randomBytes(32).toString("base64");
   process.env.GOOGLE_OAUTH_CLIENT_ID = "google-client";
   process.env.GOOGLE_OAUTH_CLIENT_SECRET = "google-secret";
 });
 afterAll(() => {
+  delete process.env.SECRETS_ENCRYPTION_KEY;
   delete process.env.GOOGLE_OAUTH_CLIENT_ID;
   delete process.env.GOOGLE_OAUTH_CLIENT_SECRET;
 });

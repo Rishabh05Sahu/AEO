@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { getOwnerDb, resetDatabase } from "@statwide/db/testing";
 import { createBrand } from "@statwide/domain/brands";
 import { createConnection, setCmsHttpOverride, type CmsHttp } from "@statwide/domain/content";
@@ -6,7 +7,7 @@ import { JOB_REGISTRATIONS } from "@statwide/domain/jobs";
 import { enableWooOrders, requestOrderSync, type WooOrder } from "@statwide/domain/orders";
 import { getChannelResults } from "@statwide/domain/results";
 import { executeDelivery } from "@statwide/jobs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue } from "../setup/recording-queue";
 
@@ -59,6 +60,12 @@ async function run(request: (q: ReturnType<typeof recordingQueue>) => Promise<un
   return runs;
 }
 
+beforeAll(() => {
+  process.env.SECRETS_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+});
+afterAll(() => {
+  delete process.env.SECRETS_ENCRYPTION_KEY;
+});
 beforeEach(async () => {
   await resetDatabase();
   setCmsHttpOverride(http);

@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { getOwnerDb, resetDatabase, seedMembership, seedUser } from "@statwide/db/testing";
 import { createBrand } from "@statwide/domain/brands";
 import { setCmsHttpOverride, type CmsRequest } from "@statwide/domain/content";
@@ -9,7 +10,7 @@ import { createTrackingSite } from "@statwide/domain/revenue";
 import { connectWhatsApp, getWhatsApp, setMyWhatsAppNumber } from "@statwide/domain/whatsapp";
 import { executeDelivery } from "@statwide/jobs";
 import { resolveTenantById, type TenantContext } from "@statwide/tenancy";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTenant, type TenantFixture } from "../setup/fixtures";
 import { recordingQueue, type RecordingQueue } from "../setup/recording-queue";
 
@@ -40,6 +41,12 @@ async function drain() {
   return runs;
 }
 
+beforeAll(() => {
+  process.env.SECRETS_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+});
+afterAll(() => {
+  delete process.env.SECRETS_ENCRYPTION_KEY;
+});
 beforeEach(async () => {
   await resetDatabase();
   sent = [];
