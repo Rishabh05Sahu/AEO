@@ -52,7 +52,13 @@ describe("store events from the tracking script (C1.7)", () => {
 
     const results = await getChannelResults(org.ctx, brandId, { days: 30 });
     const chatgpt = results.rows.find((r) => r.key === "ai:ChatGPT")!;
-    expect(chatgpt).toMatchObject({ visits: 2, cartVisits: 2, checkoutVisits: 1, orders: 1, revenue: { USD: 49_500_000n } });
+    expect(chatgpt).toMatchObject({
+      visits: 2,
+      cartVisits: 2,
+      checkoutVisits: 1,
+      orders: 1,
+      revenue: { USD: 49_500_000n },
+    });
     expect(results.trackerOrders).toBe(true);
   });
 

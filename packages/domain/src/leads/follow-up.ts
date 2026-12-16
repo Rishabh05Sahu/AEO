@@ -32,8 +32,24 @@ export const followUpSettingsSchema = z
     body: z.string().trim().max(3000).optional(),
     replyTo: z.union([z.literal(""), z.email().max(254)]).optional(),
     // WhatsApp: an approved template with two body variables (first name, brand); "" turns it off.
-    whatsappTemplate: z.union([z.literal(""), z.string().trim().regex(/^[a-z0-9_]{1,512}$/, "Template names use a-z, 0-9 and _")]).optional(),
-    whatsappLanguage: z.union([z.literal(""), z.string().trim().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/, "Use a language code like en or en_US")]).optional(),
+    whatsappTemplate: z
+      .union([
+        z.literal(""),
+        z
+          .string()
+          .trim()
+          .regex(/^[a-z0-9_]{1,512}$/, "Template names use a-z, 0-9 and _"),
+      ])
+      .optional(),
+    whatsappLanguage: z
+      .union([
+        z.literal(""),
+        z
+          .string()
+          .trim()
+          .regex(/^[a-z]{2,3}(_[A-Z]{2})?$/, "Use a language code like en or en_US"),
+      ])
+      .optional(),
   })
   .refine((s) => !s.enabled || (s.subject && s.body), {
     message: "Write a subject and a message before turning the follow-up email on",

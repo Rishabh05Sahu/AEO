@@ -10,7 +10,12 @@ import { hubspotRecords } from "./hubspot/records";
 import { hubspotClientFor } from "./hubspot/token-store";
 import { attributeJob, crmSyncJob } from "./revenue.schema";
 
-async function recordsFor(provider: string, organizationId: string, connectionId: string, salt: string): Promise<CrmRecords> {
+async function recordsFor(
+  provider: string,
+  organizationId: string,
+  connectionId: string,
+  salt: string,
+): Promise<CrmRecords> {
   try {
     if (provider === "hubspot") return await hubspotRecords(await hubspotClientFor(organizationId, connectionId), salt);
     if (provider === "salesforce" || provider === "zoho") {
@@ -45,7 +50,9 @@ export const crmSyncRegistration = registerJob(crmSyncJob, async ({ organization
   const filename = `${label} sync (account ${connection.externalAccountId})`;
   await withTenant(organizationId, async (tx) => {
     const scope = { organizationId, brandId: connection.brandId };
-    const contactImport = await tx.crmImport.create({ data: { ...scope, kind: "contacts", filename, rows: contacts.length } });
+    const contactImport = await tx.crmImport.create({
+      data: { ...scope, kind: "contacts", filename, rows: contacts.length },
+    });
     await upsertContacts(tx, { ...scope, importId: contactImport.id }, contacts);
     const dealImport = await tx.crmImport.create({ data: { ...scope, kind: "deals", filename, rows: deals.length } });
     await upsertDeals(tx, { ...scope, importId: dealImport.id }, deals);
@@ -69,13 +76,25 @@ export const crmSyncRegistration = registerJob(crmSyncJob, async ({ organization
 
 /** Daily 04:00 UTC: one sync per connected CRM (deduplicated per connection and day). */
 export function crmSyncDispatcher(queue: JobQueue) {
-  return registerSystemJob({ name: "revenue.dispatch-crm-sync", cron: "0 4 * * *", timeoutSeconds: 300 }, async (log) => {
-    const connections = await withScheduler((tx) =>
-      tx.crmConnection.findMany({ where: { secret: { not: null } }, select: { id: true, organizationId: true }, take: 10_000 }),
-    );
-    const day = new Date().toISOString().slice(0, 10);
-    for (const c of connections)
-      await enqueueJob(queue, crmSyncJob, { connectionId: c.id }, { organizationId: c.organizationId, idempotencyKey: `${c.id}:daily:${day}` });
-    if (connections.length) log.info({ connections: connections.length }, "crm syncs queued");
-  });
+  return registerSystemJob(
+    { name: "revenue.dispatch-crm-sync", cron: "0 4 * * *", timeoutSeconds: 300 },
+    async (log) => {
+      const connections = await withScheduler((tx) =>
+        tx.crmConnection.findMany({
+          where: { secret: { not: null } },
+          select: { id: true, organizationId: true },
+          take: 10_000,
+        }),
+      );
+      const day = new Date().toISOString().slice(0, 10);
+      for (const c of connections)
+        await enqueueJob(
+          queue,
+          crmSyncJob,
+          { connectionId: c.id },
+          { organizationId: c.organizationId, idempotencyKey: `${c.id}:daily:${day}` },
+        );
+      if (connections.length) log.info({ connections: connections.length }, "crm syncs queued");
+    },
+  );
 }

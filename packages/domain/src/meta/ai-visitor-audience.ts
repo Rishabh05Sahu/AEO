@@ -68,7 +68,8 @@ export async function createAiVisitorAudience(ctx: TenantContext, brandId: strin
     );
     audienceId = created.id;
   } catch (error) {
-    if (error instanceof MetaError && !error.retryable) throw validationFailed(`Meta refused the audience: ${error.message}`);
+    if (error instanceof MetaError && !error.retryable)
+      throw validationFailed(`Meta refused the audience: ${error.message}`);
     throw error;
   }
   await withTenant(ctx.organizationId, async (tx) => {

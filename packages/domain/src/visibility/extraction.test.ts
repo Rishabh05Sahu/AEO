@@ -40,7 +40,10 @@ describe("extractMentions", () => {
   });
 
   it("finds names inside text without spaces (Japanese, Chinese, Thai) and in other scripts (A7)", () => {
-    expect(extractMentions("おすすめはAcmeとRivalです。", entities).map((m) => m.entityName)).toEqual(["Acme", "Rival"]);
+    expect(extractMentions("おすすめはAcmeとRivalです。", entities).map((m) => m.entityName)).toEqual([
+      "Acme",
+      "Rival",
+    ]);
     expect(extractMentions("我推荐使用Acme的工具", entities).map((m) => m.entityName)).toEqual(["Acme"]);
     expect(extractMentions("แนะนำAcmeครับ", entities).map((m) => m.entityName)).toEqual(["Acme"]);
     const hindi: TrackedEntity[] = [{ competitorId: null, name: "एक्मे", aliases: [], domain: null }];

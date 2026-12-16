@@ -6,7 +6,13 @@ import { setReportScheduleAction } from "./actions";
 export function ReportScheduleForm(props: {
   orgSlug: string;
   brandId: string;
-  link: { id: string; frequency: string | null; recipients: string[]; nextSendAt: Date | null; lastSentAt: Date | null };
+  link: {
+    id: string;
+    frequency: string | null;
+    recipients: string[];
+    nextSendAt: Date | null;
+    lastSentAt: Date | null;
+  };
 }) {
   const { link } = props;
   return (

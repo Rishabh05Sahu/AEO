@@ -50,9 +50,15 @@ export async function getAgencyOverview(userId: string, now = new Date()): Promi
               where: { brandId: b.id, collectedAt: { gte: since }, mentions: { some: { competitorId: null } } },
             }),
             revenue && b.trackingSite
-              ? tx.trackedSession.count({ where: { siteId: b.trackingSite.id, channel: "ai", startedAt: { gte: since } } })
+              ? tx.trackedSession.count({
+                  where: { siteId: b.trackingSite.id, channel: "ai", startedAt: { gte: since } },
+                })
               : null,
-            revenue ? tx.lead.count({ where: { brandId: b.id, channel: "ai", status: { not: "spam" }, createdAt: { gte: since } } }) : null,
+            revenue
+              ? tx.lead.count({
+                  where: { brandId: b.id, channel: "ai", status: { not: "spam" }, createdAt: { gte: since } },
+                })
+              : null,
           ]);
           return {
             organizationSlug: org.slug,

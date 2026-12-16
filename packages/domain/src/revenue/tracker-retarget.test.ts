@@ -37,7 +37,9 @@ function run(opts: { referrer?: string; search?: string; retarget?: boolean; dnt
 
 describe("AI-visitor retargeting event (C2.6)", () => {
   it("fires AIAssistantVisit for AI referrers and AI utm sources", () => {
-    expect(run({ referrer: "https://chatgpt.com/" })).toEqual([["trackCustom", "AIAssistantVisit", { assistant: "ChatGPT" }]]);
+    expect(run({ referrer: "https://chatgpt.com/" })).toEqual([
+      ["trackCustom", "AIAssistantVisit", { assistant: "ChatGPT" }],
+    ]);
     expect(run({ referrer: "https://www.perplexity.ai/search" })[0]?.[2]).toEqual({ assistant: "Perplexity" });
     expect(run({ search: "?utm_source=chatgpt.com" })[0]?.[2]).toEqual({ assistant: "ChatGPT" });
     expect(run({ search: "?utm_source=claude" })[0]?.[2]).toEqual({ assistant: "Claude" });

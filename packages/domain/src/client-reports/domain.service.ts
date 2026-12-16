@@ -18,7 +18,12 @@ const systemDns: DnsResolver = { cname: (h) => dns.resolveCname(h), a: (h) => dn
 
 const domainSchema = z.object({
   domain: z.string().transform((value, ctx) => {
-    const host = value.trim().toLowerCase().replace(/^https?:\/\//, "").split(/[/:?#]/)[0]!.replace(/\.$/, "");
+    const host = value
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .split(/[/:?#]/)[0]!
+      .replace(/\.$/, "");
     if (!HOST.test(host) || host.split(".").length < 3) {
       ctx.addIssue({ code: "custom", message: "Use a subdomain you control, e.g. reports.youragency.com" });
       return z.NEVER;
@@ -47,7 +52,12 @@ export async function setReportDomain(ctx: TenantContext, raw: unknown) {
         update: { domain, verifiedAt: null },
         select: { domain: true, verifiedAt: true },
       });
-      await recordAudit(tx, ctx, { action: "report.domain_set", targetType: "organization", targetId: ctx.organizationId, metadata: { domain } });
+      await recordAudit(tx, ctx, {
+        action: "report.domain_set",
+        targetType: "organization",
+        targetId: ctx.organizationId,
+        metadata: { domain },
+      });
       return saved;
     });
   } catch (error) {
@@ -59,7 +69,9 @@ export async function setReportDomain(ctx: TenantContext, raw: unknown) {
 /** Verified when the hostname is a CNAME of the app host, or resolves to the same IPv4 addresses. */
 export async function verifyReportDomain(ctx: TenantContext, resolver: DnsResolver = systemDns) {
   assertPermission(ctx, "report:share");
-  const row = await withTenant(ctx.organizationId, (tx) => tx.reportDomain.findFirst({ where: { organizationId: ctx.organizationId } }));
+  const row = await withTenant(ctx.organizationId, (tx) =>
+    tx.reportDomain.findFirst({ where: { organizationId: ctx.organizationId } }),
+  );
   if (!row) throw notFound("Report domain");
   const app = appHost();
   if (!app) throw validationFailed("APP_URL is not set on this server");
@@ -67,13 +79,28 @@ export async function verifyReportDomain(ctx: TenantContext, resolver: DnsResolv
   let ok = cnames.some((c) => c.toLowerCase().replace(/\.$/, "") === app);
   if (!ok) {
     const none: string[] = [];
-    const [mine, theirs] = await Promise.all([resolver.a(app).catch(() => none), resolver.a(row.domain).catch(() => none)]);
+    const [mine, theirs] = await Promise.all([
+      resolver.a(app).catch(() => none),
+      resolver.a(row.domain).catch(() => none),
+    ]);
     ok = theirs.length > 0 && theirs.every((ip) => mine.includes(ip));
   }
-  if (!ok) throw validationFailed(`${row.domain} does not point at ${app} yet: add a CNAME record and try again (DNS can take a while)`);
+  if (!ok)
+    throw validationFailed(
+      `${row.domain} does not point at ${app} yet: add a CNAME record and try again (DNS can take a while)`,
+    );
   return withTenant(ctx.organizationId, async (tx) => {
-    const saved = await tx.reportDomain.update({ where: { id: row.id }, data: { verifiedAt: new Date() }, select: { domain: true, verifiedAt: true } });
-    await recordAudit(tx, ctx, { action: "report.domain_verified", targetType: "organization", targetId: ctx.organizationId, metadata: { domain: row.domain } });
+    const saved = await tx.reportDomain.update({
+      where: { id: row.id },
+      data: { verifiedAt: new Date() },
+      select: { domain: true, verifiedAt: true },
+    });
+    await recordAudit(tx, ctx, {
+      action: "report.domain_verified",
+      targetType: "organization",
+      targetId: ctx.organizationId,
+      metadata: { domain: row.domain },
+    });
     return saved;
   });
 }
@@ -82,14 +109,21 @@ export async function removeReportDomain(ctx: TenantContext) {
   assertPermission(ctx, "report:share");
   await withTenant(ctx.organizationId, async (tx) => {
     await tx.reportDomain.deleteMany({ where: { organizationId: ctx.organizationId } });
-    await recordAudit(tx, ctx, { action: "report.domain_removed", targetType: "organization", targetId: ctx.organizationId });
+    await recordAudit(tx, ctx, {
+      action: "report.domain_removed",
+      targetType: "organization",
+      targetId: ctx.organizationId,
+    });
   });
 }
 
 export async function getReportDomain(ctx: TenantContext) {
   assertPermission(ctx, "report:share");
   return withTenant(ctx.organizationId, (tx) =>
-    tx.reportDomain.findFirst({ where: { organizationId: ctx.organizationId }, select: { domain: true, verifiedAt: true } }),
+    tx.reportDomain.findFirst({
+      where: { organizationId: ctx.organizationId },
+      select: { domain: true, verifiedAt: true },
+    }),
   );
 }
 

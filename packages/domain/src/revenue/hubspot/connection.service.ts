@@ -135,7 +135,12 @@ async function requireConnection(ctx: TenantContext, brandId: string, provider: 
 }
 
 /** "Sync now": queues a full sync (deduplicated per minute). */
-export async function requestCrmSync(ctx: TenantContext, queue: JobQueue, brandId: string, provider: Provider = "hubspot") {
+export async function requestCrmSync(
+  ctx: TenantContext,
+  queue: JobQueue,
+  brandId: string,
+  provider: Provider = "hubspot",
+) {
   assertPermission(ctx, "revenue:manage");
   const connection = await requireConnection(ctx, brandId, provider);
   if (!connection.secret) throw conflict(`${CRM_LABEL[provider]} was disconnected; connect it again`);

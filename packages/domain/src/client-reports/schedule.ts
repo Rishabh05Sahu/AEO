@@ -27,7 +27,14 @@ export function nextDelivery(from: Date, frequency: ReportFrequency): Date {
 }
 
 const recipientsSchema = z.string().transform((value, ctx) => {
-  const emails = [...new Set(value.split(/[\s,;]+/).filter(Boolean).map((e) => e.toLowerCase()))];
+  const emails = [
+    ...new Set(
+      value
+        .split(/[\s,;]+/)
+        .filter(Boolean)
+        .map((e) => e.toLowerCase()),
+    ),
+  ];
   const bad = emails.find((e) => !z.email().safeParse(e).success);
   if (bad) {
     ctx.addIssue({ code: "custom", message: `“${bad}” is not an email address` });

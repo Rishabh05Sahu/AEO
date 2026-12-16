@@ -132,10 +132,17 @@ export async function askAssistant(raw: unknown, meta: { origin: string | null; 
     });
     const products = suggestProducts(
       input.q,
-      catalog.map((c) => ({ ...c, priceMin: c.priceMin?.toFixed(2) ?? null, priceMax: c.priceMax?.toFixed(2) ?? null })),
+      catalog.map((c) => ({
+        ...c,
+        priceMin: c.priceMin?.toFixed(2) ?? null,
+        priceMax: c.priceMax?.toFixed(2) ?? null,
+      })),
     );
     products.forEach((p, i) => {
-      const about = catalog.find((c) => c.id === p.id)?.description.slice(0, 200).trim();
+      const about = catalog
+        .find((c) => c.id === p.id)
+        ?.description.slice(0, 200)
+        .trim();
       evidence.push({
         id: `P${i + 1}`,
         text: `${site.brand.name} sells "${p.title}"${p.price ? ` for ${p.price}` : ""}${p.cartUrl ? "" : " (currently not available to buy online)"}.${about ? ` ${about}` : ""}`,

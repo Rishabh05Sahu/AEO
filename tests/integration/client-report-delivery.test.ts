@@ -86,19 +86,27 @@ describe("scheduled client reports (A16)", () => {
 
   it("stops for revoked links, refuses bad input, and is admin-only", async () => {
     const link = await createReportLink(org.ctx, brandId, { name: "Client" });
-    await expect(setReportSchedule(org.ctx, link.id, { frequency: "weekly", recipients: "not-an-email" })).rejects.toMatchObject({
+    await expect(
+      setReportSchedule(org.ctx, link.id, { frequency: "weekly", recipients: "not-an-email" }),
+    ).rejects.toMatchObject({
       code: "VALIDATION_FAILED",
     });
     const eleven = Array.from({ length: 11 }, (_, i) => `p${i}@x.test`).join(",");
-    await expect(setReportSchedule(org.ctx, link.id, { frequency: "monthly", recipients: eleven })).rejects.toMatchObject({
+    await expect(
+      setReportSchedule(org.ctx, link.id, { frequency: "monthly", recipients: eleven }),
+    ).rejects.toMatchObject({
       code: "VALIDATION_FAILED",
     });
     const member = await seedUser("Member");
     await seedMembership(org.organizationId, member.id, "member");
     const memberCtx = await resolveTenantById(member.id, org.organizationId);
-    await expect(setReportSchedule(memberCtx, link.id, { frequency: "off" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(setReportSchedule(memberCtx, link.id, { frequency: "off" })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
     const other = await createTenant("Other Org");
-    await expect(setReportSchedule(other.ctx, link.id, { frequency: "off" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(setReportSchedule(other.ctx, link.id, { frequency: "off" })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
 
     await setReportSchedule(org.ctx, link.id, { frequency: "monthly", recipients: "a@x.test" });
     await revokeReportLink(org.ctx, link.id);
@@ -110,7 +118,9 @@ describe("scheduled client reports (A16)", () => {
     // Links made before sealed tokens existed cannot be scheduled.
     const old = await createReportLink(org.ctx, brandId, { name: "Old" });
     await getOwnerDb().reportLink.update({ where: { id: old.id }, data: { tokenSealed: null } });
-    await expect(setReportSchedule(org.ctx, old.id, { frequency: "weekly", recipients: "a@x.test" })).rejects.toMatchObject({
+    await expect(
+      setReportSchedule(org.ctx, old.id, { frequency: "weekly", recipients: "a@x.test" }),
+    ).rejects.toMatchObject({
       code: "CONFLICT",
     });
   });

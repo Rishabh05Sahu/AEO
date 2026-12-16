@@ -35,7 +35,10 @@ export function CrmOAuthCards({ orgSlug, brandId, rows }: { orgSlug: string; bra
               ) : null}
             </CardTitle>
             <CardDescription>
-              Reads leads, contacts (email, created date, lead source) and {provider === "salesforce" ? "opportunities with their contact roles" : "deals with their contact"}; emails are hashed with the site key and never stored. Open leads count as leads, contacts as qualified; won {provider === "salesforce" ? "opportunities" : "deals"} make customers. Synced daily or on demand.
+              Reads leads, contacts (email, created date, lead source) and{" "}
+              {provider === "salesforce" ? "opportunities with their contact roles" : "deals with their contact"};
+              emails are hashed with the site key and never stored. Open leads count as leads, contacts as qualified;
+              won {provider === "salesforce" ? "opportunities" : "deals"} make customers. Synced daily or on demand.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
@@ -52,12 +55,17 @@ export function CrmOAuthCards({ orgSlug, brandId, rows }: { orgSlug: string; bra
                   <ActionButton action={syncOAuthCrmAction.bind(null, orgSlug, brandId, provider)} variant="outline">
                     Sync now
                   </ActionButton>
-                  <ActionButton action={disconnectOAuthCrmAction.bind(null, orgSlug, brandId, provider)} variant="outline">
+                  <ActionButton
+                    action={disconnectOAuthCrmAction.bind(null, orgSlug, brandId, provider)}
+                    variant="outline"
+                  >
                     Disconnect
                   </ActionButton>
                 </>
               ) : available ? (
-                <ActionButton action={connectCrmAction.bind(null, orgSlug, brandId, provider)}>Connect {label}</ActionButton>
+                <ActionButton action={connectCrmAction.bind(null, orgSlug, brandId, provider)}>
+                  Connect {label}
+                </ActionButton>
               ) : null}
             </div>
           </CardContent>

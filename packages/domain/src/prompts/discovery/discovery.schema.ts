@@ -14,7 +14,10 @@ export const discoverPromptsSchema = z.object({
 
 export const discoverPromptsJob = defineJob({
   name: "prompts.discover",
-  input: z.object({ brandId: z.uuid(), category: z.string().max(300), country: z.string().length(2),
+  input: z.object({
+    brandId: z.uuid(),
+    category: z.string().max(300),
+    country: z.string().length(2),
     // Older queued jobs have no language: English, as before A7.
     language: z.string().max(10).default("en"),
   }),

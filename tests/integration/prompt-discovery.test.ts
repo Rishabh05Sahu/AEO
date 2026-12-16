@@ -172,7 +172,11 @@ describe("prompt discovery", () => {
 
 describe("prompt languages (A7)", () => {
   it("tracks prompts per language, suggests in that language and keeps it on accept", async () => {
-    const hindi = await createPrompt(org.ctx, brandId, { text: "सबसे अच्छा एनालिटिक्स टूल कौन सा है?", country: "in", language: "HI" });
+    const hindi = await createPrompt(org.ctx, brandId, {
+      text: "सबसे अच्छा एनालिटिक्स टूल कौन सा है?",
+      country: "in",
+      language: "HI",
+    });
     expect(hindi).toMatchObject({ country: "IN", language: "hi" });
     // Same text in another market is a separate prompt; unknown languages are refused.
     await expect(
@@ -181,7 +185,11 @@ describe("prompt languages (A7)", () => {
     expect((await listPrompts(org.ctx, brandId)).find((p) => p.text === "Best analytics tools?")?.language).toBe("en");
 
     queue.sent.length = 0;
-    await requestPromptSuggestions(org.ctx, queue, brandId, { category: "analytics", country: "IN", language: "pt-br" });
+    await requestPromptSuggestions(org.ctx, queue, brandId, {
+      category: "analytics",
+      country: "IN",
+      language: "pt-br",
+    });
     for (const envelope of queue.sent) await executeDelivery(registration, envelope, { retryCount: 0, retryLimit: 2 });
     expect(languages).toEqual(["Portuguese (Brazil)"]);
     const [first] = (await getPromptDiscovery(org.ctx, brandId)).pending;

@@ -16,17 +16,27 @@ export async function ReportDomainCard({ ctx, orgSlug }: { ctx: TenantContext; o
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           Report domain
-          {current ? <Badge variant={current.verifiedAt ? "outline" : "destructive"}>{current.verifiedAt ? "verified" : "not verified"}</Badge> : null}
+          {current ? (
+            <Badge variant={current.verifiedAt ? "outline" : "destructive"}>
+              {current.verifiedAt ? "verified" : "not verified"}
+            </Badge>
+          ) : null}
         </CardTitle>
         <CardDescription>
-          Serve client report links on your own subdomain. Add a CNAME record from it to <code>{target}</code>, then verify.
-          Only report pages are served there, only your organization&apos;s links work, and the certificate is issued automatically
-          once verified. Scheduled report emails then use it too.
+          Serve client report links on your own subdomain. Add a CNAME record from it to <code>{target}</code>, then
+          verify. Only report pages are served there, only your organization&apos;s links work, and the certificate is
+          issued automatically once verified. Scheduled report emails then use it too.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <ActionForm action={setReportDomainAction.bind(null, orgSlug)} submitLabel="Save" className="max-w-md">
-          <FormField name="domain" label="Subdomain" defaultValue={current?.domain ?? ""} placeholder="reports.youragency.com" required />
+          <FormField
+            name="domain"
+            label="Subdomain"
+            defaultValue={current?.domain ?? ""}
+            placeholder="reports.youragency.com"
+            required
+          />
         </ActionForm>
         {current ? (
           <div className="flex flex-wrap gap-2">

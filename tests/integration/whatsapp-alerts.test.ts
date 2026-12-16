@@ -154,7 +154,11 @@ describe("WhatsApp follow-up to new leads (C2.2)", () => {
 
   it("sends the approved template only to opted-in leads with an international number, once per number", async () => {
     await connect();
-    await updateFollowUpSettings(org.ctx, brandId, { enabled: false, whatsappTemplate: "lead_follow_up", whatsappLanguage: "en_US" });
+    await updateFollowUpSettings(org.ctx, brandId, {
+      enabled: false,
+      whatsappTemplate: "lead_follow_up",
+      whatsappLanguage: "en_US",
+    });
     await lead("priya@buyer.test", { wa: true });
     await lead("nooptin@buyer.test");
     await lead("local@buyer.test", { wa: true, phone: "98765 43210" });

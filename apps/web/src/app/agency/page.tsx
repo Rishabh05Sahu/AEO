@@ -21,8 +21,8 @@ export default async function AgencyPage() {
       <div>
         <h1 className="text-xl font-semibold">All clients</h1>
         <p className="text-sm text-muted-foreground">
-          Last {AGENCY_DAYS} days for every brand in your organizations, weakest AI visibility first. Visits and leads show
-          only where your role may see revenue data.
+          Last {AGENCY_DAYS} days for every brand in your organizations, weakest AI visibility first. Visits and leads
+          show only where your role may see revenue data.
         </p>
       </div>
       {rows.length === 0 ? (
@@ -46,7 +46,10 @@ export default async function AgencyPage() {
                 <TableRow key={r.brandId}>
                   <TableCell>{r.organizationName}</TableCell>
                   <TableCell>
-                    <Link className="font-medium hover:underline" href={`/o/${r.organizationSlug}/brands/${r.brandId}` as Route}>
+                    <Link
+                      className="font-medium hover:underline"
+                      href={`/o/${r.organizationSlug}/brands/${r.brandId}` as Route}
+                    >
                       {r.brandName}
                     </Link>
                   </TableCell>

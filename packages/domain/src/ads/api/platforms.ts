@@ -1,7 +1,15 @@
 import { z } from "zod";
 import type { CmsHttp } from "../../content/cms/cms-http";
 import { decimalToMicros } from "../../meta/mapping";
-import { AdsApiError, GOOGLE_ADS_API, LINKEDIN_API, LINKEDIN_VERSION, SPEND_LABEL, type SpendApp, type SpendPlatform } from "./providers";
+import {
+  AdsApiError,
+  GOOGLE_ADS_API,
+  LINKEDIN_API,
+  LINKEDIN_VERSION,
+  SPEND_LABEL,
+  type SpendApp,
+  type SpendPlatform,
+} from "./providers";
 
 export interface SpendAccount {
   externalId: string;
@@ -29,7 +37,10 @@ async function call<T>(
   const response = await http(request);
   if (response.status < 200 || response.status >= 300) {
     const detail = response.body.slice(0, 200).replace(/\s+/g, " ");
-    throw new AdsApiError(`${SPEND_LABEL[platform]} API error (HTTP ${response.status}): ${detail}`, response.status === 429 || response.status >= 500);
+    throw new AdsApiError(
+      `${SPEND_LABEL[platform]} API error (HTTP ${response.status}): ${detail}`,
+      response.status === 429 || response.status >= 500,
+    );
   }
   const parsed = schema.safeParse(JSON.parse(response.body));
   if (!parsed.success) throw new AdsApiError(`${SPEND_LABEL[platform]} returned an unexpected response`, false);
@@ -46,9 +57,17 @@ function googleHeaders(token: string, app: SpendApp) {
   };
 }
 
-const gaqlPage = <T extends z.ZodType>(row: T) => z.object({ results: z.array(row).default([]), nextPageToken: z.string().optional() });
+const gaqlPage = <T extends z.ZodType>(row: T) =>
+  z.object({ results: z.array(row).default([]), nextPageToken: z.string().optional() });
 
-async function gaql<T>(http: CmsHttp, token: string, app: SpendApp, customerId: string, query: string, row: z.ZodType<T>) {
+async function gaql<T>(
+  http: CmsHttp,
+  token: string,
+  app: SpendApp,
+  customerId: string,
+  query: string,
+  row: z.ZodType<T>,
+) {
   const rows: T[] = [];
   let pageToken: string | undefined;
   for (let i = 0; i < MAX_PAGES; i++) {
@@ -70,7 +89,13 @@ async function gaql<T>(http: CmsHttp, token: string, app: SpendApp, customerId: 
   return rows;
 }
 
-const googleCustomer = z.object({ customer: z.object({ descriptiveName: z.string().optional(), currencyCode: z.string(), manager: z.boolean().optional() }) });
+const googleCustomer = z.object({
+  customer: z.object({
+    descriptiveName: z.string().optional(),
+    currencyCode: z.string(),
+    manager: z.boolean().optional(),
+  }),
+});
 const googleDay = z.object({
   campaign: z.object({ name: z.string().optional() }),
   segments: z.object({ date: z.string() }),
@@ -107,7 +132,12 @@ const liAnalytics = z.object({
 });
 
 /** Ad accounts the connected user can read, for linking. Google manager accounts are left out. */
-export async function listSpendAccounts(platform: SpendPlatform, http: CmsHttp, token: string, app: SpendApp): Promise<SpendAccount[]> {
+export async function listSpendAccounts(
+  platform: SpendPlatform,
+  http: CmsHttp,
+  token: string,
+  app: SpendApp,
+): Promise<SpendAccount[]> {
   if (platform === "google_ads") {
     const { resourceNames } = await call(
       platform,
@@ -118,15 +148,31 @@ export async function listSpendAccounts(platform: SpendPlatform, http: CmsHttp, 
     const accounts: SpendAccount[] = [];
     for (const name of resourceNames.slice(0, 50)) {
       const id = name.replace("customers/", "");
-      const [row] = await gaql(http, token, app, id, "SELECT customer.descriptive_name, customer.currency_code, customer.manager FROM customer", googleCustomer);
-      if (row && !row.customer.manager) accounts.push({ externalId: id, name: row.customer.descriptiveName || id, currency: row.customer.currencyCode });
+      const [row] = await gaql(
+        http,
+        token,
+        app,
+        id,
+        "SELECT customer.descriptive_name, customer.currency_code, customer.manager FROM customer",
+        googleCustomer,
+      );
+      if (row && !row.customer.manager)
+        accounts.push({
+          externalId: id,
+          name: row.customer.descriptiveName || id,
+          currency: row.customer.currencyCode,
+        });
     }
     return accounts;
   }
   const page = await call(
     platform,
     http,
-    { url: `${LINKEDIN_API}/adAccounts?q=search&search=(status:(values:List(ACTIVE)))&count=100`, method: "GET", headers: linkedinHeaders(token) },
+    {
+      url: `${LINKEDIN_API}/adAccounts?q=search&search=(status:(values:List(ACTIVE)))&count=100`,
+      method: "GET",
+      headers: linkedinHeaders(token),
+    },
     z.object({ elements: z.array(z.object({ id: z.number(), name: z.string(), currency: z.string() })) }),
   );
   return page.elements.map((a) => ({ externalId: String(a.id), name: a.name, currency: a.currency }));
@@ -175,7 +221,11 @@ export async function fetchSpendDays(
   const campaigns = await call(
     platform,
     http,
-    { url: `${LINKEDIN_API}/adAccounts/${externalId}/adCampaigns?q=search&count=1000`, method: "GET", headers: linkedinHeaders(token) },
+    {
+      url: `${LINKEDIN_API}/adAccounts/${externalId}/adCampaigns?q=search&count=1000`,
+      method: "GET",
+      headers: linkedinHeaders(token),
+    },
     z.object({ elements: z.array(z.object({ id: z.number(), name: z.string() })) }),
   ).catch(() => ({ elements: [] as { id: number; name: string }[] }));
   const names = new Map(campaigns.elements.map((c) => [`urn:li:sponsoredCampaign:${c.id}`, c.name]));

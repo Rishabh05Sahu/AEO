@@ -1,5 +1,12 @@
 import { withScheduler, withTenant } from "@statwide/db";
-import { defineJob, enqueueJob, NonRetryableJobError, registerJob, registerSystemJob, type JobQueue } from "@statwide/jobs";
+import {
+  defineJob,
+  enqueueJob,
+  NonRetryableJobError,
+  registerJob,
+  registerSystemJob,
+  type JobQueue,
+} from "@statwide/jobs";
 import { z } from "zod";
 import { cmsHttp } from "../../content/cms/default-http";
 import { fetchSpendDays, type SpendDay } from "./platforms";
@@ -65,7 +72,9 @@ export const spendSyncRegistration = registerJob(spendSyncJob, async ({ organiza
     days = merge(await fetchSpendDays(platform, http, token, app, account.externalId, since, until));
   } catch (error) {
     if (error instanceof AdsApiError && !error.retryable) {
-      await withTenant(organizationId, (tx) => tx.adAccount.update({ where: { id: account.id }, data: { syncError: error.message } }));
+      await withTenant(organizationId, (tx) =>
+        tx.adAccount.update({ where: { id: account.id }, data: { syncError: error.message } }),
+      );
       throw new NonRetryableJobError(error.message);
     }
     throw error;
@@ -105,17 +114,25 @@ export const spendSyncRegistration = registerJob(spendSyncJob, async ({ organiza
 
 /** Daily 03:45 UTC: every linked Google Ads and LinkedIn account. */
 export function spendSyncDispatcher(queue: JobQueue) {
-  return registerSystemJob({ name: "ads.dispatch-spend-syncs", cron: "45 3 * * *", timeoutSeconds: 300 }, async (log) => {
-    const accounts = await withScheduler((tx) =>
-      tx.adAccount.findMany({
-        where: { platform: { in: [...SPEND_PLATFORMS] }, source: "api", connection: { secret: { not: null } } },
-        select: { id: true, organizationId: true },
-        take: 5000,
-      }),
-    );
-    const day = isoDay(new Date());
-    for (const a of accounts)
-      await enqueueJob(queue, spendSyncJob, { accountId: a.id }, { organizationId: a.organizationId, idempotencyKey: `${a.id}:daily:${day}` });
-    if (accounts.length) log.info({ accounts: accounts.length }, "ad spend syncs dispatched");
-  });
+  return registerSystemJob(
+    { name: "ads.dispatch-spend-syncs", cron: "45 3 * * *", timeoutSeconds: 300 },
+    async (log) => {
+      const accounts = await withScheduler((tx) =>
+        tx.adAccount.findMany({
+          where: { platform: { in: [...SPEND_PLATFORMS] }, source: "api", connection: { secret: { not: null } } },
+          select: { id: true, organizationId: true },
+          take: 5000,
+        }),
+      );
+      const day = isoDay(new Date());
+      for (const a of accounts)
+        await enqueueJob(
+          queue,
+          spendSyncJob,
+          { accountId: a.id },
+          { organizationId: a.organizationId, idempotencyKey: `${a.id}:daily:${day}` },
+        );
+      if (accounts.length) log.info({ accounts: accounts.length }, "ad spend syncs dispatched");
+    },
+  );
 }

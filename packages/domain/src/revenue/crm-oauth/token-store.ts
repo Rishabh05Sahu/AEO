@@ -65,7 +65,10 @@ export async function crmApiFor(
         { refreshToken: tokens.refreshToken, previous: tokens },
         now(),
       );
-      await tx.crmConnection.update({ where: { id: connectionId }, data: { secret: sealCrmTokens(organizationId, fresh) } });
+      await tx.crmConnection.update({
+        where: { id: connectionId },
+        data: { secret: sealCrmTokens(organizationId, fresh) },
+      });
       return { ok: true as const, tokens: fresh };
     } catch (error) {
       if (!(error instanceof CrmError) || error.retryable) throw error;
@@ -89,7 +92,10 @@ export async function crmApiFor(
       if (response.status === 204) return null;
       if (response.status === 401) throw new CrmError(reconnect, false);
       if (response.status < 200 || response.status >= 300)
-        throw new CrmError(`${CRM_LABEL[provider]} API error (HTTP ${response.status})`, response.status === 429 || response.status >= 500);
+        throw new CrmError(
+          `${CRM_LABEL[provider]} API error (HTTP ${response.status})`,
+          response.status === 429 || response.status >= 500,
+        );
       const parsed = schema.safeParse(JSON.parse(response.body));
       if (!parsed.success) throw new CrmError(`${CRM_LABEL[provider]} returned an unexpected response`, false);
       return parsed.data;

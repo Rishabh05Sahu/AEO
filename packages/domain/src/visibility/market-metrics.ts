@@ -56,5 +56,7 @@ export function computeMarketVisibility(
         leadingCompetitor: leader?.name ?? null,
       };
     })
-    .sort((a, b) => b.answers - a.answers || a.country.localeCompare(b.country) || a.language.localeCompare(b.language));
+    .sort(
+      (a, b) => b.answers - a.answers || a.country.localeCompare(b.country) || a.language.localeCompare(b.language),
+    );
 }

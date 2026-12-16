@@ -46,7 +46,11 @@ export function spendAppConfig(platform: SpendPlatform, env = process.env): Spen
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
-export function spendAuthorizeUrl(platform: SpendPlatform, app: SpendApp, input: { redirectUri: string; state: string }) {
+export function spendAuthorizeUrl(
+  platform: SpendPlatform,
+  app: SpendApp,
+  input: { redirectUri: string; state: string },
+) {
   const params = new URLSearchParams({
     response_type: "code",
     client_id: app.clientId,
@@ -85,9 +89,11 @@ export async function spendGrant(
   now = Date.now(),
 ): Promise<SpendTokens> {
   const fields: Record<string, string> = { client_id: app.clientId, client_secret: app.clientSecret };
-  if ("code" in grant) Object.assign(fields, { grant_type: "authorization_code", code: grant.code, redirect_uri: grant.redirectUri });
+  if ("code" in grant)
+    Object.assign(fields, { grant_type: "authorization_code", code: grant.code, redirect_uri: grant.redirectUri });
   else Object.assign(fields, { grant_type: "refresh_token", refresh_token: grant.refreshToken });
-  const url = platform === "google_ads" ? "https://oauth2.googleapis.com/token" : "https://www.linkedin.com/oauth/v2/accessToken";
+  const url =
+    platform === "google_ads" ? "https://oauth2.googleapis.com/token" : "https://www.linkedin.com/oauth/v2/accessToken";
   const response = await http({
     url,
     method: "POST",

@@ -85,7 +85,8 @@ export async function completeCrmInstall(
 ) {
   assertPermission(ctx, "revenue:manage");
   const provider = state?.provider;
-  if (!provider || !isOAuthCrm(provider)) throw validationFailed("The CRM connection could not be verified; start again");
+  if (!provider || !isOAuthCrm(provider))
+    throw validationFailed("The CRM connection could not be verified; start again");
   const label = CRM_LABEL[provider];
   const app = crmAppConfig(provider);
   if (!app) throw validationFailed(`${label} is not configured on this server`);
@@ -95,7 +96,8 @@ export async function completeCrmInstall(
     state.userId === ctx.userId &&
     Date.now() - state.issuedAt < STATE_TTL_MS &&
     Boolean(query.get("code"));
-  if (!valid) throw validationFailed(`The ${label} connection could not be verified; start again from the Revenue page`);
+  if (!valid)
+    throw validationFailed(`The ${label} connection could not be verified; start again from the Revenue page`);
 
   const authBase = provider === "zoho" ? zohoAccountsServer(query.get("accounts-server"), app.authBase) : app.authBase;
   const tokens = await crmGrant(provider, http, app, authBase, {
@@ -114,7 +116,13 @@ export async function completeCrmInstall(
     };
     return tx.crmConnection.upsert({
       where: { brandId_provider: { brandId: state.brandId, provider } },
-      create: { ...data, organizationId: ctx.organizationId, brandId: state.brandId, provider, createdById: ctx.userId },
+      create: {
+        ...data,
+        organizationId: ctx.organizationId,
+        brandId: state.brandId,
+        provider,
+        createdById: ctx.userId,
+      },
       update: data,
       select: { id: true },
     });
@@ -125,7 +133,10 @@ export async function completeCrmInstall(
       ? salesforceOrgId(tokens.identity)
       : (await zohoOrg(await crmApiFor(provider, ctx.organizationId, connection.id, http))).id;
   await withTenant(ctx.organizationId, async (tx) => {
-    await tx.crmConnection.update({ where: { id: connection.id }, data: { externalAccountId: accountId ?? "unknown" } });
+    await tx.crmConnection.update({
+      where: { id: connection.id },
+      data: { externalAccountId: accountId ?? "unknown" },
+    });
     await recordAudit(tx, ctx, {
       action: "revenue.crm_connected",
       targetType: "crm_connection",
@@ -141,7 +152,11 @@ export async function completeCrmInstall(
     queue,
     crmSyncJob,
     { connectionId: connection.id },
-    { organizationId: ctx.organizationId, createdById: ctx.userId, idempotencyKey: `${connection.id}:connect:${state.nonce}` },
+    {
+      organizationId: ctx.organizationId,
+      createdById: ctx.userId,
+      idempotencyKey: `${connection.id}:connect:${state.nonce}`,
+    },
   );
   return { id: connection.id, externalAccountId: accountId };
 }

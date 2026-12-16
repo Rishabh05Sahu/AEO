@@ -31,7 +31,13 @@ function collector(salt: string, label: string) {
   return {
     contacts,
     emails,
-    add(id: string, rawEmail: string | null | undefined, created: string | null | undefined, stage: "lead" | "qualified", source: string | null | undefined) {
+    add(
+      id: string,
+      rawEmail: string | null | undefined,
+      created: string | null | undefined,
+      stage: "lead" | "qualified",
+      source: string | null | undefined,
+    ) {
       const email = rawEmail ? normalizeEmail(rawEmail) : null;
       const createdAt = when(created);
       if (!email || !createdAt) return;
@@ -63,7 +69,12 @@ async function* soql<T>(api: CrmApi, query: string, record: z.ZodType<T>): Async
   }
 }
 
-const sfPerson = z.object({ Id: z.string(), Email: z.string().nullable(), CreatedDate: z.string(), LeadSource: z.string().nullable() });
+const sfPerson = z.object({
+  Id: z.string(),
+  Email: z.string().nullable(),
+  CreatedDate: z.string(),
+  LeadSource: z.string().nullable(),
+});
 const sfOpportunity = z.object({
   Id: z.string(),
   Name: z.string().nullable(),
@@ -84,9 +95,17 @@ export async function salesforceRecords(api: CrmApi, salt: string): Promise<CrmR
   );
   const currency = org?.records[0]?.DefaultCurrencyIsoCode ?? "USD";
   const c = collector(salt, "Salesforce");
-  for await (const batch of soql(api, "SELECT Id, Email, CreatedDate, LeadSource FROM Lead WHERE Email != null AND IsConverted = false", sfPerson))
+  for await (const batch of soql(
+    api,
+    "SELECT Id, Email, CreatedDate, LeadSource FROM Lead WHERE Email != null AND IsConverted = false",
+    sfPerson,
+  ))
     for (const l of batch) c.add(l.Id, l.Email, l.CreatedDate, "lead", l.LeadSource);
-  for await (const batch of soql(api, "SELECT Id, Email, CreatedDate, LeadSource FROM Contact WHERE Email != null", sfPerson))
+  for await (const batch of soql(
+    api,
+    "SELECT Id, Email, CreatedDate, LeadSource FROM Contact WHERE Email != null",
+    sfPerson,
+  ))
     for (const p of batch) c.add(p.Id, p.Email, p.CreatedDate, "qualified", p.LeadSource);
   const deals: DealWrite[] = [];
   let unlinked = 0;
@@ -94,7 +113,9 @@ export async function salesforceRecords(api: CrmApi, salt: string): Promise<CrmR
     "SELECT Id, Name, Amount, CreatedDate, CloseDate, IsClosed, IsWon, (SELECT ContactId, IsPrimary FROM OpportunityContactRoles) FROM Opportunity";
   for await (const batch of soql(api, query, sfOpportunity)) {
     for (const o of batch) {
-      const roles = [...(o.OpportunityContactRoles?.records ?? [])].sort((a, b) => Number(b.IsPrimary) - Number(a.IsPrimary));
+      const roles = [...(o.OpportunityContactRoles?.records ?? [])].sort(
+        (a, b) => Number(b.IsPrimary) - Number(a.IsPrimary),
+      );
       const email = roles.map((r) => (r.ContactId ? c.emails.get(r.ContactId) : undefined)).find(Boolean);
       const createdAt = when(o.CreatedDate);
       if (!email || !createdAt) {
@@ -117,7 +138,8 @@ export async function salesforceRecords(api: CrmApi, salt: string): Promise<CrmR
 }
 
 /** The Salesforce org id, from the identity URL (…/id/<orgId>/<userId>). */
-export const salesforceOrgId = (identity: string | undefined) => identity?.match(/\/id\/([A-Za-z0-9]{15,18})\//)?.[1] ?? null;
+export const salesforceOrgId = (identity: string | undefined) =>
+  identity?.match(/\/id\/([A-Za-z0-9]{15,18})\//)?.[1] ?? null;
 
 // ---------------------------------------------------------------- Zoho CRM (REST v8)
 const zohoPage = <T extends z.ZodType>(record: T) =>
@@ -141,7 +163,12 @@ async function* zoho<T>(api: CrmApi, module: string, fields: string, record: z.Z
   } while (token && fetched < MAX_CRM_ROWS);
 }
 
-const zPerson = z.object({ id: z.string(), Email: z.string().nullish(), Created_Time: z.string(), Lead_Source: z.string().nullish() });
+const zPerson = z.object({
+  id: z.string(),
+  Email: z.string().nullish(),
+  Created_Time: z.string(),
+  Lead_Source: z.string().nullish(),
+});
 const zDeal = z.object({
   id: z.string(),
   Deal_Name: z.string().nullish(),
@@ -153,7 +180,13 @@ const zDeal = z.object({
   Contact_Name: z.object({ id: z.string() }).nullish(),
 });
 const zOrg = z.object({
-  org: z.array(z.object({ id: z.union([z.string(), z.number()]).transform(String), iso_code: z.string().nullish(), currency: z.string().nullish() })),
+  org: z.array(
+    z.object({
+      id: z.union([z.string(), z.number()]).transform(String),
+      iso_code: z.string().nullish(),
+      currency: z.string().nullish(),
+    }),
+  ),
 });
 
 export async function zohoOrg(api: CrmApi) {
@@ -171,7 +204,12 @@ export async function zohoRecords(api: CrmApi, salt: string): Promise<CrmRecords
     for (const p of batch) c.add(p.id, p.Email, p.Created_Time, "qualified", p.Lead_Source);
   const deals: DealWrite[] = [];
   let unlinked = 0;
-  for await (const batch of zoho(api, "Deals", "Deal_Name,Amount,Stage,Created_Time,Closing_Date,Currency,Contact_Name", zDeal)) {
+  for await (const batch of zoho(
+    api,
+    "Deals",
+    "Deal_Name,Amount,Stage,Created_Time,Closing_Date,Currency,Contact_Name",
+    zDeal,
+  )) {
     for (const d of batch) {
       const email = d.Contact_Name ? c.emails.get(d.Contact_Name.id) : undefined;
       const createdAt = when(d.Created_Time);

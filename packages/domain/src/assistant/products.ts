@@ -73,7 +73,18 @@ export function suggestProducts(question: string, catalog: CatalogItem[]): Sugge
     .filter((item) => item.status === "active" && item.url?.startsWith("https://"))
     .map((item) => ({ item, score: score(q, question, item) }))
     .filter((s) => s.score >= MIN_SCORE)
-    .sort((a, b) => b.score - a.score || Number(b.item.available) - Number(a.item.available) || a.item.title.localeCompare(b.item.title))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        Number(b.item.available) - Number(a.item.available) ||
+        a.item.title.localeCompare(b.item.title),
+    )
     .slice(0, MAX_SUGGESTED)
-    .map(({ item }) => ({ id: item.id, title: item.title, url: item.url!, price: price(item), cartUrl: cartUrl(item) }));
+    .map(({ item }) => ({
+      id: item.id,
+      title: item.title,
+      url: item.url!,
+      price: price(item),
+      cartUrl: cartUrl(item),
+    }));
 }

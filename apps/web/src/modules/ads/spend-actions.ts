@@ -49,11 +49,26 @@ export async function connectSpendAction(orgSlug: string, brandId: string, platf
   return state;
 }
 
-export async function linkSpendAccountAction(orgSlug: string, brandId: string, platform: string, _prev: ActionState, form: FormData) {
+export async function linkSpendAccountAction(
+  orgSlug: string,
+  brandId: string,
+  platform: string,
+  _prev: ActionState,
+  form: FormData,
+) {
   const ctx = await requireTenant(orgSlug);
   const p = platformOf(platform);
   return runAction("ads.account_link", async () => {
-    await linkSpendAccount(ctx, brandId, p, (() => { const v = form.get("account"); return typeof v === "string" ? v : ""; })(), getJobQueue());
+    await linkSpendAccount(
+      ctx,
+      brandId,
+      p,
+      (() => {
+        const v = form.get("account");
+        return typeof v === "string" ? v : "";
+      })(),
+      getJobQueue(),
+    );
     revalidatePath(adsPath(orgSlug, brandId));
     return "Account linked; the last 28 days are syncing";
   });

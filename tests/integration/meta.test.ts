@@ -334,7 +334,9 @@ describe("Meta integration (META-01..06)", () => {
 
   it("creates the AI-visitor website audience once, from the pixel rule (C2.6)", async () => {
     await connect();
-    await expect(createAiVisitorAudience(org.ctx, brandId, meta.http)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(createAiVisitorAudience(org.ctx, brandId, meta.http)).rejects.toMatchObject({
+      code: "VALIDATION_FAILED",
+    });
     await setConversionsApi(org.ctx, brandId, { enabled: true, pixelId: "123456789" });
     await expect(createAiVisitorAudience(org.ctx, brandId, meta.http)).rejects.toMatchObject({ code: "CONFLICT" });
     await linkMetaAdAccount(org.ctx, brandId, "act_111", queue);

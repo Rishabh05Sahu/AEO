@@ -156,7 +156,13 @@ describe("e-commerce chat (C2.5)", () => {
   async function seedCatalog() {
     const db = getOwnerDb();
     const connection = await db.cmsConnection.create({
-      data: { organizationId: org.organizationId, brandId, kind: "shopify", siteUrl: "https://acme.myshopify.com", username: "acme" },
+      data: {
+        organizationId: org.organizationId,
+        brandId,
+        kind: "shopify",
+        siteUrl: "https://acme.myshopify.com",
+        username: "acme",
+      },
     });
     const base = {
       organizationId: org.organizationId,
@@ -168,9 +174,37 @@ describe("e-commerce chat (C2.5)", () => {
     };
     await db.catalogProduct.createMany({
       data: [
-        { ...base, externalId: "p1", title: "Linen Shirt", handle: "linen", url: "https://www.acme.com/products/linen", priceMin: "39.00", priceMax: "39.00", cartVariantId: "111", description: "White summer linen." },
-        { ...base, externalId: "p2", title: "Wool Shirt", handle: "wool", url: "https://www.acme.com/products/wool", priceMin: "59.00", priceMax: "59.00", cartVariantId: "222", available: false },
-        { ...base, externalId: "p3", title: "Secret Shirt", handle: "secret", url: "https://www.acme.com/products/secret", status: "draft", cartVariantId: "333" },
+        {
+          ...base,
+          externalId: "p1",
+          title: "Linen Shirt",
+          handle: "linen",
+          url: "https://www.acme.com/products/linen",
+          priceMin: "39.00",
+          priceMax: "39.00",
+          cartVariantId: "111",
+          description: "White summer linen.",
+        },
+        {
+          ...base,
+          externalId: "p2",
+          title: "Wool Shirt",
+          handle: "wool",
+          url: "https://www.acme.com/products/wool",
+          priceMin: "59.00",
+          priceMax: "59.00",
+          cartVariantId: "222",
+          available: false,
+        },
+        {
+          ...base,
+          externalId: "p3",
+          title: "Secret Shirt",
+          handle: "secret",
+          url: "https://www.acme.com/products/secret",
+          status: "draft",
+          cartVariantId: "333",
+        },
       ],
     });
   }
