@@ -34,3 +34,4 @@ export {
 } from "./ad-creatives.service";
 export { LIMITS as CREATIVE_LIMITS, type AdFlag, type CreativeFields } from "./verify-ad-creative";
 export { AD_LIBRARY_CALL, dispatchDueAdSyncs } from "./sync-competitor-ads.job";
+export * from "./api";

@@ -38,6 +38,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
   - Open leads count as leads and contacts as qualified; won deals make customers. Emails are hashed with the site key and never stored. A lead source naming an AI assistant is kept as self-reported.
   - Needs app credentials on the server (`SALESFORCE_*`, `ZOHO_*`); the cards appear once they are set.
   - HubSpot connections now also sync daily.
+- **Google Ads and LinkedIn Ads live** (C3.1, C3.4). Connect on the Ads tab and link an ad account. The last 28 days of campaign spend, clicks and conversions sync at once, every morning (03:45 UTC) and on demand, replacing report uploads for that account in the Ads tab, recommendations and Results.
+  - Google Ads hides manager accounts and needs a developer token (Basic access) on the server. LinkedIn needs the Advertising API product; without refresh tokens, reconnect after 60 days.
+  - Not built yet: uploading offline conversions to Google Ads.
 
 ### Fixed
 

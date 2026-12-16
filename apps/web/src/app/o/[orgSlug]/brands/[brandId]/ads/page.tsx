@@ -6,6 +6,7 @@ import { loadBrand } from "@/modules/brands/load-brand";
 import { createAccountAction, importReportAction, requestChangeAction } from "@/modules/ads/actions";
 import { CampaignTable } from "@/modules/ads/components/campaign-table";
 import { ChangesList } from "@/modules/ads/components/changes-list";
+import { SpendApiCard } from "@/modules/ads/components/spend-api-card";
 import { ActionForm } from "@/shared/components/action-form";
 import { AutoRefresh } from "@/shared/components/auto-refresh";
 import { Badge } from "@/shared/components/ui/badge";
@@ -30,6 +31,11 @@ export default async function AdsPage({ params, searchParams }: PageProps<"/o/[o
   return (
     <div className="space-y-6">
       {applying ? <AutoRefresh /> : null}
+      {canWrite
+        ? (["google_ads", "linkedin"] as const).map((p) => (
+            <SpendApiCard key={p} ctx={ctx} orgSlug={orgSlug} brandId={brand.id} platform={p} />
+          ))
+        : null}
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Ad accounts</CardTitle>

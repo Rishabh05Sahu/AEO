@@ -7,6 +7,7 @@ import { battlecardRegistration } from "./competitors/battlecards/battlecard.job
 import { extractFactsRegistration } from "./competitors/facts/extract-facts.job";
 import { groupFeaturesRegistration } from "./competitors/features-matrix/group-features.job";
 import { extractPricingRegistration } from "./competitors/pricing/extract-pricing.job";
+import { spendSyncDispatcher, spendSyncRegistration } from "./ads/api/sync.job";
 import { clientReportDispatcher, clientReportEmailRegistration } from "./client-reports/delivery.job";
 import { drainFlushDispatcher } from "./crawler-analytics/drain-flush.job";
 import { processLogRegistration } from "./crawler-analytics/process-log.job";
@@ -82,6 +83,7 @@ export const JOB_REGISTRATIONS: readonly JobRegistration[] = [
   syncWooOrdersRegistration,
   weeklyReportRegistration,
   clientReportEmailRegistration,
+  spendSyncRegistration,
   attributeRegistration,
   crmSyncRegistration,
   rescanRegistration,
@@ -115,6 +117,7 @@ export function systemJobs(queue: JobQueue): SystemJobRegistration[] {
     weeklyReportDispatcher(queue),
     clientReportDispatcher(queue),
     crmSyncDispatcher(queue),
+    spendSyncDispatcher(queue),
   ];
 }
 
