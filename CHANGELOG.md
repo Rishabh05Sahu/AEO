@@ -24,6 +24,11 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Instant follow-up on WhatsApp** (C2.2). Next to the follow-up email, the brand can name an approved WhatsApp template (variables: first name, brand).
   - It goes only to leads who tick a checkbox named `whatsapp_opt_in` (or `agp.lead({ whatsappOptIn: true })`) and give a number with country code, as WhatsApp's rules require. No country is guessed.
   - Same limits as the email: one per number in 30 days, 200 per site a day, never to spam.
+- **E-commerce chat** (C2.5). With a Shopify catalog synced, the website assistant shows up to three products matching the visitor's question, each with View and Add to cart (Shopify cart link to the first variant).
+  - Products are chosen by code from the words of the question (title first, then description), so each one is explainable. Draft and unpublished products are never shown; out-of-stock ones get no cart link.
+  - The matched products are evidence for the reply, so it may quote their prices; other numbers are still blocked.
+  - Without an AI model or budget, the products are still shown.
+  - Re-sync the catalog once so variant ids are stored.
 
 ### Fixed
 

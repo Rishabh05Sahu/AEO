@@ -16,6 +16,9 @@ model CatalogProduct {
   priceMax          Decimal?  @map("price_max") @db.Decimal(14, 2)
   currency          String?
   description       String    @default("")
+  // C2.5: numeric id of the first variant (Shopify cart permalink) and whether it can be bought.
+  cartVariantId     String?   @map("cart_variant_id")
+  available         Boolean   @default(true)
   platformUpdatedAt DateTime? @map("platform_updated_at")
   syncedAt          DateTime  @map("synced_at")
 

@@ -151,3 +151,48 @@ describe("website assistant (LEAD-05)", () => {
     await expect(getAssistantOverview(other.ctx, brandId)).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
+
+describe("e-commerce chat (C2.5)", () => {
+  async function seedCatalog() {
+    const db = getOwnerDb();
+    const connection = await db.cmsConnection.create({
+      data: { organizationId: org.organizationId, brandId, kind: "shopify", siteUrl: "https://acme.myshopify.com", username: "acme" },
+    });
+    const base = {
+      organizationId: org.organizationId,
+      brandId,
+      connectionId: connection.id,
+      status: "active",
+      currency: "USD",
+      syncedAt: new Date(),
+    };
+    await db.catalogProduct.createMany({
+      data: [
+        { ...base, externalId: "p1", title: "Linen Shirt", handle: "linen", url: "https://www.acme.com/products/linen", priceMin: "39.00", priceMax: "39.00", cartVariantId: "111", description: "White summer linen." },
+        { ...base, externalId: "p2", title: "Wool Shirt", handle: "wool", url: "https://www.acme.com/products/wool", priceMin: "59.00", priceMax: "59.00", cartVariantId: "222", available: false },
+        { ...base, externalId: "p3", title: "Secret Shirt", handle: "secret", url: "https://www.acme.com/products/secret", status: "draft", cartVariantId: "333" },
+      ],
+    });
+  }
+
+  it("suggests matching products with cart links and lets the reply quote their prices", async () => {
+    await updateAssistantSettings(org.ctx, brandId, { enabled: true });
+    await seedCatalog();
+    next = { reply: "The Linen Shirt costs USD 39.00.", cites: ["P1"], offerContact: false };
+    const answer = await ask("Do you sell a linen shirt?");
+    expect(answer.reply).toBe("The Linen Shirt costs USD 39.00.");
+    expect(answer.products).toEqual([
+      expect.objectContaining({ title: "Linen Shirt", price: "USD 39.00", cartUrl: "https://www.acme.com/cart/111:1" }),
+      expect.objectContaining({ title: "Wool Shirt", cartUrl: null }),
+    ]);
+    expect(requests.at(-1)!.evidence.map((e) => e.id)).toEqual(expect.arrayContaining(["P1", "P2"]));
+
+    // Without a model the products are still shown, instead of the hand-off message.
+    setSalesAssistantOverride(null);
+    const fallback = await ask("any wool shirt?", answer.conversationId);
+    expect(fallback.offerContact).toBe(false);
+    // "wool" and "shirt" both match the Wool Shirt's title; the Linen Shirt only on "shirt".
+    expect(fallback.products.map((p) => p.title)).toEqual(["Wool Shirt", "Linen Shirt"]);
+    expect((await ask("Do you deliver to Mars?", answer.conversationId)).products).toEqual([]);
+  });
+});

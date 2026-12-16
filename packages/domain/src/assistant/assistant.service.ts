@@ -1,12 +1,11 @@
-import { conflict, createLogger, forbidden, isUuid, notFound } from "@statwide/core";
+import { conflict, createLogger, forbidden, notFound } from "@statwide/core";
 import { getSalesAssistant, type AssistantTurn } from "@statwide/answer-engines";
 import { withTenant, withTrackingKey, type Prisma } from "@statwide/db";
-import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { z } from "zod";
-import { recordAudit } from "../audit";
 import { buildContentEvidence } from "../content/evidence";
 import { parseInput } from "../shared/parse-input";
 import { ANSWER_ENGINE_CALL, recordUsage, remainingAnswerEngineCalls } from "../usage/usage.service";
+import { suggestProducts, type SuggestedProduct } from "./products";
 import { FALLBACK_REPLY, verifyReply } from "./verify-reply";
 
 const log = createLogger("assistant");
@@ -28,11 +27,16 @@ const askSchema = z.object({
   q: z.string().trim().min(1).max(MAX_QUESTION),
 });
 
-interface StoredMessage extends AssistantTurn {
+export interface StoredMessage extends AssistantTurn {
   at: string;
   cites?: string[];
   offerContact?: boolean;
+  /** C2.5: catalog products shown with this reply. */
+  products?: string[];
 }
+/** Catalog rows read per question; larger catalogs are matched on their most recent part. */
+const MAX_CATALOG = 2000;
+const PRODUCTS_REPLY = "These products match what you asked about:";
 
 const allowed = (host: string, hosts: string[]) => {
   const h = host.toLowerCase().replace(/^www\./, "");
@@ -107,16 +111,48 @@ export async function askAssistant(raw: unknown, meta: { origin: string | null; 
     const evidence = claims.map((c) => ({ id: c.id, text: c.text }));
     if (brand.description?.trim())
       evidence.push({ id: "B1", text: `${site.brand.name} describes itself as: ${brand.description.trim()}` });
+    // C2.5: products matching the question become evidence (so the reply may name them and
+    // their prices) and are shown under the reply with view and add-to-cart links.
+    const catalog = await tx.catalogProduct.findMany({
+      where: { brandId: site.brandId, status: "active", url: { not: null } },
+      orderBy: { syncedAt: "desc" },
+      take: MAX_CATALOG,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        url: true,
+        status: true,
+        priceMin: true,
+        priceMax: true,
+        currency: true,
+        cartVariantId: true,
+        available: true,
+      },
+    });
+    const products = suggestProducts(
+      input.q,
+      catalog.map((c) => ({ ...c, priceMin: c.priceMin?.toFixed(2) ?? null, priceMax: c.priceMax?.toFixed(2) ?? null })),
+    );
+    products.forEach((p, i) => {
+      const about = catalog.find((c) => c.id === p.id)?.description.slice(0, 200).trim();
+      evidence.push({
+        id: `P${i + 1}`,
+        text: `${site.brand.name} sells "${p.title}"${p.price ? ` for ${p.price}` : ""}${p.cartUrl ? "" : " (currently not available to buy online)"}.${about ? ` ${about}` : ""}`,
+      });
+    });
     const remaining = await remainingAnswerEngineCalls(tx, site.organizationId);
-    return { existing, evidence, remaining };
+    return { existing, evidence, remaining, products };
   });
 
   const history = ((loaded.existing?.messages ?? []) as unknown as StoredMessage[]).slice(-HISTORY_TURNS);
   const assistant = getSalesAssistant();
   let answer: { reply: string; cites: string[]; offerContact: boolean; replaced: boolean };
   let usage: { engine: string; model: string; inputTokens: number | null; outputTokens: number | null } | null = null;
+  const withProducts = (fallback: typeof answer) =>
+    loaded.products.length ? { reply: PRODUCTS_REPLY, cites: [], offerContact: false, replaced: true } : fallback;
   if (!assistant || loaded.remaining <= 0 || loaded.evidence.length === 0) {
-    answer = { reply: FALLBACK_REPLY, cites: [], offerContact: true, replaced: true };
+    answer = withProducts({ reply: FALLBACK_REPLY, cites: [], offerContact: true, replaced: true });
   } else {
     try {
       const rawAnswer = await assistant.answer({
@@ -130,14 +166,22 @@ export async function askAssistant(raw: unknown, meta: { origin: string | null; 
       answer = verifyReply(parsed, loaded.evidence);
     } catch (error) {
       log.warn({ err: error, siteId: site.id }, "assistant model call failed");
-      answer = { reply: FALLBACK_REPLY, cites: [], offerContact: true, replaced: true };
+      answer = withProducts({ reply: FALLBACK_REPLY, cites: [], offerContact: true, replaced: true });
     }
+    if (answer.replaced && answer.reply === FALLBACK_REPLY) answer = withProducts(answer);
   }
 
   const at = now.toISOString();
   const added: StoredMessage[] = [
     { role: "visitor", text: input.q, at },
-    { role: "assistant", text: answer.reply, at, cites: answer.cites, offerContact: answer.offerContact },
+    {
+      role: "assistant",
+      text: answer.reply,
+      at,
+      cites: answer.cites,
+      offerContact: answer.offerContact,
+      ...(loaded.products.length ? { products: loaded.products.map((p) => p.id) } : {}),
+    },
   ];
   const conversationId = await withTenant(site.organizationId, async (tx) => {
     if (usage)
@@ -175,82 +219,6 @@ export async function askAssistant(raw: unknown, meta: { origin: string | null; 
     reply: answer.reply,
     offerContact: answer.offerContact,
     bookingUrl: answer.offerContact ? site.assistantBookingUrl : null,
+    products: loaded.products satisfies SuggestedProduct[],
   };
-}
-
-export const assistantSettingsSchema = z.object({
-  enabled: z.boolean(),
-  greeting: z.string().trim().max(200).optional(),
-  /** CNV-02: https only; empty clears it. */
-  bookingUrl: z
-    .union([
-      z.literal(""),
-      z
-        .url()
-        .max(500)
-        .refine((u) => u.startsWith("https://"), "Use an https:// link"),
-    ])
-    .optional(),
-});
-
-export async function updateAssistantSettings(ctx: TenantContext, brandId: string, raw: unknown) {
-  assertPermission(ctx, "revenue:manage");
-  const input = parseInput(assistantSettingsSchema, raw);
-  if (!isUuid(brandId)) throw notFound("Brand");
-  await withTenant(ctx.organizationId, async (tx) => {
-    const site = await tx.trackingSite.findFirst({ where: { organizationId: ctx.organizationId, brandId } });
-    if (!site) throw notFound("Tracking site");
-    await tx.trackingSite.update({
-      where: { id: site.id },
-      data: {
-        assistantEnabled: input.enabled,
-        assistantGreeting: input.greeting || null,
-        assistantBookingUrl: input.bookingUrl || null,
-      },
-    });
-    await recordAudit(tx, ctx, {
-      action: "revenue.assistant_settings",
-      targetType: "tracking_site",
-      targetId: site.id,
-      metadata: { enabled: input.enabled, booking: Boolean(input.bookingUrl) },
-    });
-  });
-}
-
-/** The brand's assistant settings, what it may state, and its recent conversations. */
-export async function getAssistantOverview(ctx: TenantContext, brandId: string) {
-  assertPermission(ctx, "revenue:read");
-  if (!isUuid(brandId)) throw notFound("Brand");
-  return withTenant(ctx.organizationId, async (tx) => {
-    const brand = await tx.brand.findFirst({
-      where: { id: brandId, organizationId: ctx.organizationId },
-      select: { description: true },
-    });
-    if (!brand) throw notFound("Brand");
-    const site = await tx.trackingSite.findFirst({
-      where: { organizationId: ctx.organizationId, brandId },
-      select: { assistantEnabled: true, assistantGreeting: true, assistantBookingUrl: true, publicKey: true },
-    });
-    const [claims, conversations] = await Promise.all([
-      tx.brandClaim.count({ where: { brandId, isActive: true } }),
-      tx.assistantConversation.findMany({
-        where: { brandId },
-        orderBy: { updatedAt: "desc" },
-        take: 50,
-        select: {
-          id: true,
-          messages: true,
-          messageCount: true,
-          pageUrl: true,
-          createdAt: true,
-          lead: { select: { email: true } },
-        },
-      }),
-    ]);
-    return {
-      site,
-      evidenceCount: claims + (brand.description?.trim() ? 1 : 0),
-      conversations: conversations.map((c) => ({ ...c, messages: c.messages as unknown as StoredMessage[] })),
-    };
-  });
 }

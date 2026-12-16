@@ -14,6 +14,8 @@
  * - C1.7: agp.cart(value, currency), agp.checkout(value, currency) and
  *   agp.purchase({ orderId, value, currency }) report store steps for sites without a connected
  *   store; a purchase becomes an order attributed to this visit (one per order id).
+ * - C2.5: the assistant shows up to three matching catalog products with View and Add to cart
+ *   (Shopify cart permalink) links; a cart click is reported as add_to_cart.
  * - CNV-02: when the assistant offers a hand-off and the brand set an https booking link, a
  *   "Book a meeting" link opens it in a new tab; the click is recorded as conversion
  *   "meeting_booking".
@@ -160,6 +162,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       ".m div{margin:0 0 10px;padding:8px 10px;border-radius:8px;white-space:pre-wrap}.v{background:#f1f1f1;margin-left:30px!important}.a{background:#eef4ff;margin-right:30px!important}" +
       "form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}input{flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;font:inherit}" +
       "form button{border:0;border-radius:6px;padding:8px 12px;background:#111;color:#fff;font:inherit;cursor:pointer}.n{font-size:11px;color:#666;padding:0 14px 8px}" +
+      ".m .c{background:#fff;border:1px solid #e5e5e5;margin-right:30px!important;white-space:normal}.c b{display:block}.c span{color:#555;font-size:13px}.c a{display:inline-block;margin:6px 8px 0 0;color:#1f4fb8;font-weight:600;text-decoration:none}" +
       "</style>" +
       "<button class='b' type='button'>Chat</button>" +
       "<div class='p' role='dialog' hidden><div class='h'></div><div class='m' aria-live='polite'></div>" +
@@ -185,6 +188,28 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       log.scrollTop = log.scrollHeight;
     }
     add("a", cfg.greeting);
+    // C2.5: a suggested product, as text plus https links (never HTML from the server).
+    function product(p) {
+      if (!p || typeof p.title !== "string" || typeof p.url !== "string" || p.url.indexOf("https://") !== 0) return;
+      var card = document.createElement("div");
+      card.className = "c";
+      var title = document.createElement("b");
+      title.textContent = p.title;
+      card.appendChild(title);
+      if (typeof p.price === "string") { var price = document.createElement("span"); price.textContent = p.price; card.appendChild(price); }
+      var view = document.createElement("a");
+      view.href = p.url; view.textContent = "View"; view.target = "_top";
+      view.addEventListener("click", function () { send("conversion", { n: "assistant_product_view" }); });
+      card.appendChild(view);
+      if (typeof p.cartUrl === "string" && p.cartUrl.indexOf("https://") === 0) {
+        var cart = document.createElement("a");
+        cart.href = p.cartUrl; cart.textContent = "Add to cart"; cart.target = "_top";
+        cart.addEventListener("click", function () { commerce("add_to_cart"); });
+        card.appendChild(cart);
+      }
+      log.appendChild(card);
+      log.scrollTop = log.scrollHeight;
+    }
     q(".b").addEventListener("click", function () { panel.hidden = !panel.hidden; if (!panel.hidden) ask.querySelector("input").focus(); });
     ask.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -200,6 +225,7 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
           if (!res.ok) { add("a", "Sorry, I can't answer right now. Leave your email and the team will reply."); leave.hidden = false; return; }
           conversation = res.j.conversationId;
           add("a", res.j.reply);
+          if (Array.isArray(res.j.products)) res.j.products.slice(0, 3).forEach(product);
           if (res.j.offerContact) { leave.hidden = false; offerBooking(res.j.bookingUrl); }
         })
         .catch(function () { add("a", "Sorry, something went wrong."); });

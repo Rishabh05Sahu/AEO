@@ -75,6 +75,8 @@ export const syncCatalogRegistration = registerJob(syncCatalogJob, async (job) =
           priceMax: p.priceRangeV2.maxVariantPrice.amount,
           currency: p.priceRangeV2.minVariantPrice.currencyCode,
           description: p.description.slice(0, DESCRIPTION_CHARS),
+          cartVariantId: p.variants.nodes[0]?.id.match(/\/ProductVariant\/(\d+)$/)?.[1] ?? null,
+          available: p.variants.nodes[0]?.availableForSale ?? false,
           platformUpdatedAt: new Date(p.updatedAt),
           syncedAt,
         };

@@ -103,6 +103,10 @@ const productPage = z.object({
           minVariantPrice: z.object({ amount: z.string(), currencyCode: z.string() }),
           maxVariantPrice: z.object({ amount: z.string() }),
         }),
+        // C2.5: the first variant, for add-to-cart links (older fixtures may omit it).
+        variants: z
+          .object({ nodes: z.array(z.object({ id: z.string(), availableForSale: z.boolean() })) })
+          .default({ nodes: [] }),
       }),
     ),
     pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() }),
@@ -112,7 +116,7 @@ export type ShopifyProduct = z.output<typeof productPage>["products"]["nodes"][n
 
 export function productsPage(client: ShopifyClient, after: string | null) {
   return client.query(
-    `query Products($after: String) { products(first: 100, after: $after, sortKey: ID) { nodes { id title handle status onlineStoreUrl description updatedAt priceRangeV2 { minVariantPrice { amount currencyCode } maxVariantPrice { amount } } } pageInfo { hasNextPage endCursor } } }`,
+    `query Products($after: String) { products(first: 100, after: $after, sortKey: ID) { nodes { id title handle status onlineStoreUrl description updatedAt priceRangeV2 { minVariantPrice { amount currencyCode } maxVariantPrice { amount } } variants(first: 1) { nodes { id availableForSale } } } pageInfo { hasNextPage endCursor } } }`,
     { after },
     productPage,
   );
