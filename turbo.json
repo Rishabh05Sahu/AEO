@@ -11,7 +11,11 @@
     "typecheck": { "dependsOn": ["@statwide/db#generate"] },
     "lint": { "dependsOn": ["@statwide/db#generate"] },
     "test": { "dependsOn": ["@statwide/db#generate"] },
-    "test:integration": { "dependsOn": ["@statwide/db#generate"], "cache": false },
+    "test:integration": {
+      "dependsOn": ["@statwide/db#generate"],
+      "cache": false,
+      "passThroughEnv": ["TEST_DATABASE_URL", "TEST_DATABASE_APP_URL"]
+    },
     "dev": { "cache": false, "persistent": true, "dependsOn": ["@statwide/db#generate"] }
   }
 }
