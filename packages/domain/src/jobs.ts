@@ -41,7 +41,7 @@ import { syncWooOrdersRegistration } from "./orders/woo-sync.job";
 import { weeklyReportDispatcher, weeklyReportRegistration } from "./reports/weekly-report.job";
 import { pushCrmRegistration } from "./leads/push-crm.job";
 import { attributeRegistration } from "./revenue/attribute.job";
-import { crmSyncRegistration } from "./revenue/hubspot/sync.job";
+import { crmSyncDispatcher, crmSyncRegistration } from "./revenue/crm-sync.job";
 import { rescanRegistration } from "./shopping/scan";
 import { deliverRegistration, webhookDispatcher } from "./webhooks/deliver.job";
 import { workflowDispatcher } from "./workflows/dispatch";
@@ -114,6 +114,7 @@ export function systemJobs(queue: JobQueue): SystemJobRegistration[] {
     ga4SyncDispatcher(queue),
     weeklyReportDispatcher(queue),
     clientReportDispatcher(queue),
+    crmSyncDispatcher(queue),
   ];
 }
 

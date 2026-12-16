@@ -4,6 +4,8 @@ import { requireBrand } from "../brands/brand.service";
 import { ATTRIBUTION_MODEL } from "./attribution";
 import { CHANNEL_RULES_VERSION } from "./channel";
 import { addMoney, buildFunnel, type Money } from "./funnel";
+import { crmAvailable } from "./crm-oauth/connection.service";
+import { OAUTH_CRMS } from "./crm-oauth/providers";
 import { hubspotAvailable } from "./hubspot/connection.service";
 import { CONTACTS_WRITE_SCOPE } from "./hubspot/oauth";
 import { MAX_ATTRIBUTED_CONTACTS, PERIODS } from "./revenue.schema";
@@ -47,6 +49,28 @@ export async function getRevenue(ctx: TenantContext, brandId: string, options: {
             pushLeads: hubspot.pushLeads,
           }
         : null,
+      // C3.2: Salesforce and Zoho CRM, when the server has their app credentials or a connection exists.
+      oauth: await Promise.all(
+        OAUTH_CRMS.map(async (provider) => {
+          const c = await tx.crmConnection.findFirst({
+            where: { brandId, provider },
+            select: { status: true, statusMessage: true, lastSyncedAt: true, externalAccountId: true, secret: true },
+          });
+          return {
+            provider,
+            available: crmAvailable(provider),
+            connection: c
+              ? {
+                  connected: c.secret !== null,
+                  status: c.status,
+                  statusMessage: c.statusMessage,
+                  lastSyncedAt: c.lastSyncedAt,
+                  accountId: c.externalAccountId,
+                }
+              : null,
+          };
+        }),
+      ),
     };
     const meta = { days, model: ATTRIBUTION_MODEL, rulesVersion: CHANNEL_RULES_VERSION, imports, crm };
     if (!site) return { ...meta, site: null, tracking: null, funnel: null, contribution: null, deals: [] };

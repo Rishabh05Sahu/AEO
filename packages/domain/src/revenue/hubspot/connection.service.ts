@@ -6,6 +6,7 @@ import { assertPermission, type TenantContext } from "@statwide/tenancy";
 import { recordAudit } from "../../audit";
 import { requireBrand } from "../../brands/brand.service";
 import type { CmsHttp } from "../../content/cms/cms-http";
+import { CRM_LABEL, type OAuthCrm } from "../crm-oauth/providers";
 import { crmSyncJob } from "../revenue.schema";
 import { exchangeCode, hubspotAppConfig, installUrl, introspect } from "./oauth";
 import { sealTokens } from "./token-store";
@@ -122,20 +123,22 @@ export async function completeHubSpotInstall(
   return connection;
 }
 
-async function requireConnection(ctx: TenantContext, brandId: string) {
+type Provider = OAuthCrm | "hubspot";
+
+async function requireConnection(ctx: TenantContext, brandId: string, provider: Provider) {
   return withTenant(ctx.organizationId, async (tx) => {
     await requireBrand(tx, ctx, brandId);
-    const connection = await tx.crmConnection.findFirst({ where: { brandId, provider: "hubspot" } });
-    if (!connection) throw notFound("HubSpot connection");
+    const connection = await tx.crmConnection.findFirst({ where: { brandId, provider } });
+    if (!connection) throw notFound(`${CRM_LABEL[provider]} connection`);
     return connection;
   });
 }
 
 /** "Sync now": queues a full sync (deduplicated per minute). */
-export async function requestCrmSync(ctx: TenantContext, queue: JobQueue, brandId: string) {
+export async function requestCrmSync(ctx: TenantContext, queue: JobQueue, brandId: string, provider: Provider = "hubspot") {
   assertPermission(ctx, "revenue:manage");
-  const connection = await requireConnection(ctx, brandId);
-  if (!connection.secret) throw conflict("HubSpot was disconnected; connect it again");
+  const connection = await requireConnection(ctx, brandId, provider);
+  if (!connection.secret) throw conflict(`${CRM_LABEL[provider]} was disconnected; connect it again`);
   const bucket = Math.floor(Date.now() / 60_000);
   await enqueueJob(
     queue,
@@ -150,9 +153,9 @@ export async function requestCrmSync(ctx: TenantContext, queue: JobQueue, brandI
 }
 
 /** Forgets the token; synced contacts and deals stay until deleted with the brand. */
-export async function disconnectCrm(ctx: TenantContext, brandId: string) {
+export async function disconnectCrm(ctx: TenantContext, brandId: string, provider: Provider = "hubspot") {
   assertPermission(ctx, "revenue:manage");
-  const connection = await requireConnection(ctx, brandId);
+  const connection = await requireConnection(ctx, brandId, provider);
   await withTenant(ctx.organizationId, async (tx) => {
     await tx.crmConnection.update({
       where: { id: connection.id },
@@ -162,7 +165,7 @@ export async function disconnectCrm(ctx: TenantContext, brandId: string) {
       action: "revenue.crm_disconnected",
       targetType: "crm_connection",
       targetId: connection.id,
-      metadata: { provider: "hubspot" },
+      metadata: { provider },
     });
   });
 }

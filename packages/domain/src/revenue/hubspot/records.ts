@@ -1,13 +1,10 @@
-import { withTenant } from "@statwide/db";
-import { enqueueJob, NonRetryableJobError, registerJob } from "@statwide/jobs";
 import { z } from "zod";
-import { getWorkerQueue } from "../../shared/worker-queue";
 import { contactStage } from "../crm-parser";
-import { upsertContacts, upsertDeals, type ContactWrite, type DealWrite } from "../crm-writer";
+import type { ContactWrite, DealWrite } from "../crm-writer";
 import { identityHash, normalizeEmail } from "../identity";
-import { attributeJob, crmSyncJob, MAX_CRM_ROWS } from "../revenue.schema";
-import { HubSpotError, type HubSpotClient } from "./client";
-import { hubspotClientFor } from "./token-store";
+import type { CrmRecords } from "../crm-oauth/records";
+import { MAX_CRM_ROWS } from "../revenue.schema";
+import type { HubSpotClient } from "./client";
 
 const page = <T extends z.ZodType>(properties: T) =>
   z.object({
@@ -57,25 +54,10 @@ const when = (value: string | null | undefined) => {
 };
 
 /**
- * REV-05/06 live sync from HubSpot: every contact (email, created, lifecycle stage, original
- * source) and every deal with its associated contact, up to 20,000 each. Emails are hashed in
- * memory and never stored. Attribution is recomputed afterwards.
+ * REV-05/06 records from HubSpot: every contact (email, created, lifecycle stage, original source)
+ * and every deal with its associated contact, up to 20,000 each.
  */
-export const crmSyncRegistration = registerJob(crmSyncJob, async ({ organizationId, input }) => {
-  const connection = await withTenant(organizationId, (tx) =>
-    tx.crmConnection.findFirst({
-      where: { id: input.connectionId },
-      include: { brand: { select: { trackingSite: { select: { identitySalt: true } } } } },
-    }),
-  );
-  if (!connection?.secret) throw new NonRetryableJobError("HubSpot connection missing or disconnected");
-  const salt = connection.brand.trackingSite?.identitySalt;
-  if (!salt) throw new NonRetryableJobError("Tracking is not set up for this brand");
-  const client = await hubspotClientFor(organizationId, connection.id).catch((error: unknown) => {
-    if (error instanceof HubSpotError && !error.retryable) throw new NonRetryableJobError(error.message);
-    throw error;
-  });
-
+export async function hubspotRecords(client: HubSpotClient, salt: string): Promise<CrmRecords> {
   const currency = await client
     .get("/account-info/v3/details", z.object({ companyCurrency: z.string().regex(/^[A-Z]{3}$/) }))
     .then((d) => d.companyCurrency)
@@ -129,34 +111,5 @@ export const crmSyncRegistration = registerJob(crmSyncJob, async ({ organization
     }
   }
 
-  const label = `HubSpot sync (account ${connection.externalAccountId})`;
-  await withTenant(organizationId, async (tx) => {
-    const scope = { organizationId, brandId: connection.brandId };
-    const contactImport = await tx.crmImport.create({
-      data: { ...scope, kind: "contacts", filename: label, rows: contacts.length },
-    });
-    await upsertContacts(tx, { ...scope, importId: contactImport.id }, contacts);
-    const dealImport = await tx.crmImport.create({
-      data: { ...scope, kind: "deals", filename: label, rows: deals.length },
-    });
-    await upsertDeals(tx, { ...scope, importId: dealImport.id }, deals);
-    await tx.crmConnection.update({
-      where: { id: connection.id },
-      data: {
-        status: "ok",
-        lastSyncedAt: new Date(),
-        statusMessage: `Synced ${contacts.length} contacts and ${deals.length} deals${unlinked ? `; ${unlinked} deals without a contact email skipped` : ""}`,
-      },
-    });
-  });
-  await enqueueJob(
-    getWorkerQueue(),
-    attributeJob,
-    { brandId: connection.brandId },
-    {
-      organizationId,
-      idempotencyKey: `${connection.brandId}:crm-sync:${Date.now()}`,
-    },
-  );
-  return { contacts: contacts.length, deals: deals.length, unlinked };
-});
+  return { contacts, deals, unlinked };
+}

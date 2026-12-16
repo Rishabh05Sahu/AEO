@@ -7,6 +7,7 @@ import { loadBrand } from "@/modules/brands/load-brand";
 import { recalculateAction } from "@/modules/revenue/actions";
 import { DealJourneys } from "@/modules/revenue/components/deal-journeys";
 import { FunnelTable } from "@/modules/revenue/components/funnel-table";
+import { CrmOAuthCards } from "@/modules/revenue/components/crm-oauth-card";
 import { HubSpotCard } from "@/modules/revenue/components/hubspot-card";
 import { RevenueNav } from "@/modules/revenue/components/revenue-nav";
 import { CreateSiteCard, CrmImportCard, TrackingCard } from "@/modules/revenue/components/setup-cards";
@@ -138,6 +139,7 @@ export default async function RevenuePage({
         canManage={canManage}
       />
       {canManage ? <HubSpotCard orgSlug={orgSlug} brandId={brand.id} crm={data.crm} /> : null}
+      {canManage ? <CrmOAuthCards orgSlug={orgSlug} brandId={brand.id} rows={data.crm.oauth} /> : null}
       {canManage ? <CrmImportCard orgSlug={orgSlug} brandId={brand.id} imports={data.imports} /> : null}
     </div>
   );

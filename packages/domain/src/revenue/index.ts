@@ -15,3 +15,12 @@ export {
   requestCrmSync,
   type HubSpotInstallState,
 } from "./hubspot/connection.service";
+export {
+  beginCrmInstall,
+  completeCrmInstall,
+  crmAvailable,
+  isOAuthCrm,
+  type CrmInstallState,
+} from "./crm-oauth/connection.service";
+export { CRM_LABEL, OAUTH_CRMS, type OAuthCrm } from "./crm-oauth/providers";
+export { salesforceOrgId } from "./crm-oauth/records";

@@ -32,6 +32,12 @@ All notable changes are recorded here. Format based on Keep a Changelog.
 - **Retarget AI-assistant visitors** (C2.6). Ads › Meta › "Create audience in Meta" builds a website custom audience: people who arrived from an AI assistant in the last 30 days, minus buyers.
   - Add `data-meta-retarget` to the tracking script tag. On visits from an AI assistant (same referrer and utm_source lists as Results) it fires `AIAssistantVisit` on the site's own Meta pixel. Never under Do Not Track or Global Privacy Control.
   - Buyers are excluded through the pixel's Purchase event. Needs the pixel id (Conversions API settings) and a linked ad account.
+- **Salesforce and Zoho CRM** (C3.2), next to HubSpot on the Revenue page: read-only, synced on connect, daily at 04:00 UTC and on demand.
+  - Salesforce: open leads, contacts and opportunities (through contact roles, primary first), in the org's default currency. OAuth with PKCE.
+  - Zoho CRM: leads, contacts and deals with their contact, on the account's own data centre (only Zoho's accounts servers are trusted).
+  - Open leads count as leads and contacts as qualified; won deals make customers. Emails are hashed with the site key and never stored. A lead source naming an AI assistant is kept as self-reported.
+  - Needs app credentials on the server (`SALESFORCE_*`, `ZOHO_*`); the cards appear once they are set.
+  - HubSpot connections now also sync daily.
 
 ### Fixed
 
