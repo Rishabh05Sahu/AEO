@@ -139,6 +139,7 @@ export async function getMetaOverview(ctx: TenantContext, brandId: string, http?
         leadPageId: true,
         leadPageName: true,
         audienceId: true,
+        aiVisitorAudienceId: true,
         audienceSyncedAt: true,
         audienceSize: true,
       },

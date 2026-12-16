@@ -31,7 +31,7 @@ export function fakeMeta(options: { appId: string; appSecret: string; scopes?: s
     events: [] as { pixel: string; body: Record<string, unknown> }[],
     subscriptions: [] as string[],
     leads: new Map<string, Record<string, unknown>>(),
-    audiences: [] as { id: string; name: string }[],
+    audiences: [] as { id: string; name: string; rule?: unknown }[],
     replaced: [] as { audience: string; rows: number; session: Record<string, unknown> }[],
     urls: [] as string[],
   };
@@ -101,7 +101,11 @@ export function fakeMeta(options: { appId: string; appSecret: string; scopes?: s
       return reply(200, { events_received: (body.data as unknown[]).length, fbtrace_id: "x" });
     }
     if (/^\/act_\d+\/customaudiences$/.test(path)) {
-      const audience = { id: `aud${state.audiences.length + 1}`, name: String(body.name) };
+      const audience = {
+        id: `aud${state.audiences.length + 1}`,
+        name: String(body.name),
+        ...(typeof body.rule === "string" ? { rule: JSON.parse(body.rule) as unknown } : {}),
+      };
       state.audiences.push(audience);
       return reply(200, { id: audience.id });
     }

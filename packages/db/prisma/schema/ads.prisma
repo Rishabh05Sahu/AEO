@@ -105,35 +105,37 @@ model AdChangeRequest {
 
 // META-01..06 (ADR 0043): one ad-platform login per brand. Tokens are encrypted (secret, pageSecret).
 model AdPlatformConnection {
-  id               String    @id @default(uuid(7)) @db.Uuid
-  organizationId   String    @map("organization_id") @db.Uuid
-  brandId          String    @map("brand_id") @db.Uuid
+  id                  String    @id @default(uuid(7)) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  brandId             String    @map("brand_id") @db.Uuid
   // meta
-  platform         String
-  externalUserId   String    @map("external_user_id")
-  externalUserName String?   @map("external_user_name")
+  platform            String
+  externalUserId      String    @map("external_user_id")
+  externalUserName    String?   @map("external_user_name")
   // Encrypted JSON { accessToken, expiresAt }; null once disconnected.
-  secret           String?
-  scopes           String[]  @default([])
+  secret              String?
+  scopes              String[]  @default([])
   // ok | failed | disconnected
-  status           String    @default("ok")
-  statusMessage    String?   @map("status_message")
+  status              String    @default("ok")
+  statusMessage       String?   @map("status_message")
   // Conversions API (META-04)
-  pixelId          String?   @map("pixel_id")
-  capiEnabled      Boolean   @default(false) @map("capi_enabled")
-  capiTestCode     String?   @map("capi_test_code")
+  pixelId             String?   @map("pixel_id")
+  capiEnabled         Boolean   @default(false) @map("capi_enabled")
+  capiTestCode        String?   @map("capi_test_code")
   // Lead Ads (META-05): the Facebook page whose lead forms arrive as leads.
-  leadPageId       String?   @map("lead_page_id")
-  leadPageName     String?   @map("lead_page_name")
+  leadPageId          String?   @map("lead_page_id")
+  leadPageName        String?   @map("lead_page_name")
   // Encrypted page access token.
-  pageSecret       String?   @map("page_secret")
+  pageSecret          String?   @map("page_secret")
   // Custom audience of AI-sourced leads (META-06)
-  audienceId       String?   @map("audience_id")
-  audienceSyncedAt DateTime? @map("audience_synced_at")
-  audienceSize     Int?      @map("audience_size")
-  createdById      String?   @map("created_by_id") @db.Uuid
-  createdAt        DateTime  @default(now()) @map("created_at")
-  updatedAt        DateTime  @updatedAt @map("updated_at")
+  audienceId          String?   @map("audience_id")
+  audienceSyncedAt    DateTime? @map("audience_synced_at")
+  audienceSize        Int?      @map("audience_size")
+  // C2.6: website audience (pixel rule) of AI-assistant visitors without a purchase.
+  aiVisitorAudienceId String?   @map("ai_visitor_audience_id")
+  createdById         String?   @map("created_by_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)

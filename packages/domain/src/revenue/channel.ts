@@ -25,7 +25,7 @@ export interface Classified {
 }
 
 /** utm_source values assistants (or people) use without a hostname. */
-const AI_UTM_NAMES: Record<string, string> = {
+export const AI_UTM_NAMES: Record<string, string> = {
   chatgpt: "ChatGPT",
   openai: "ChatGPT",
   perplexity: "Perplexity",

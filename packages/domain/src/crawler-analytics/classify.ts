@@ -1,7 +1,7 @@
 import { AI_CRAWLERS, type AiCrawler } from "../crawler-access/ai-crawlers";
 
 /** AI assistants whose referrer identifies a visit they sent. Reviewed 2026-12-01. */
-const AI_REFERRERS: readonly { source: string; hosts: string[] }[] = [
+export const AI_REFERRERS: readonly { source: string; hosts: string[] }[] = [
   { source: "ChatGPT", hosts: ["chatgpt.com", "chat.openai.com"] },
   { source: "Perplexity", hosts: ["perplexity.ai"] },
   { source: "Gemini", hosts: ["gemini.google.com", "bard.google.com"] },

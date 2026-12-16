@@ -6,6 +6,7 @@ import { forbidden } from "next/navigation";
 import {
   connectLeadPageAction,
   connectMetaAction,
+  createAiVisitorAudienceAction,
   disconnectMetaAction,
   linkMetaAccountAction,
   setCapiAction,
@@ -224,6 +225,28 @@ export default async function MetaPage({ params, searchParams }: PageProps<"/o/[
                   Sync audience now
                 </ActionButton>
               ) : null}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Retarget AI-assistant visitors</CardTitle>
+              <CardDescription>
+                A website audience of people who came from ChatGPT, Perplexity, Gemini or another AI assistant in the
+                last 30 days and did not buy. Add <code>data-meta-retarget</code> to the tracking script tag: on those
+                visits it fires the pixel event <code>AIAssistantVisit</code> on your own Meta pixel (not under Do Not
+                Track). Purchases are excluded through your pixel&apos;s Purchase event. Uses the pixel id set above.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              {c.aiVisitorAudienceId ? (
+                <p>Audience {c.aiVisitorAudienceId} exists in Meta; use it in your ad sets.</p>
+              ) : dataAdmin ? (
+                <ActionButton action={createAiVisitorAudienceAction.bind(null, orgSlug, brand.id)} variant="outline">
+                  Create audience in Meta
+                </ActionButton>
+              ) : (
+                <p className="text-muted-foreground">Not created yet.</p>
+              )}
             </CardContent>
           </Card>
         </>

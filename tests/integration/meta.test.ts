@@ -10,6 +10,7 @@ import {
   beginMetaInstall,
   completeMetaInstall,
   connectLeadPage,
+  createAiVisitorAudience,
   getMetaOverview,
   handleMetaWebhook,
   linkMetaAdAccount,
@@ -329,6 +330,29 @@ describe("Meta integration (META-01..06)", () => {
       audienceId: "aud1",
       audienceSize: 1,
     });
+  });
+
+  it("creates the AI-visitor website audience once, from the pixel rule (C2.6)", async () => {
+    await connect();
+    await expect(createAiVisitorAudience(org.ctx, brandId, meta.http)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await setConversionsApi(org.ctx, brandId, { enabled: true, pixelId: "123456789" });
+    await expect(createAiVisitorAudience(org.ctx, brandId, meta.http)).rejects.toMatchObject({ code: "CONFLICT" });
+    await linkMetaAdAccount(org.ctx, brandId, "act_111", queue);
+    await drain();
+    const member = await seedUser("Member");
+    await seedMembership(org.organizationId, member.id, "member");
+    await expect(
+      createAiVisitorAudience(await resolveTenantById(member.id, org.organizationId), brandId, meta.http),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    expect(await createAiVisitorAudience(org.ctx, brandId, meta.http)).toEqual({ audienceId: "aud1", created: true });
+    expect(await createAiVisitorAudience(org.ctx, brandId, meta.http)).toEqual({ audienceId: "aud1", created: false });
+    expect(meta.state.audiences).toHaveLength(1);
+    const rule = (meta.state.audiences[0] as { rule: { inclusions: unknown; exclusions: unknown } }).rule;
+    expect(JSON.stringify(rule.inclusions)).toContain('"value":"AIAssistantVisit"');
+    expect(JSON.stringify(rule.exclusions)).toContain('"value":"Purchase"');
+    expect(JSON.stringify(rule)).toContain('"id":"123456789"');
+    expect((await getMetaOverview(org.ctx, brandId)).connection).toMatchObject({ aiVisitorAudienceId: "aud1" });
   });
 
   it("marks the connection for reconnection when Meta revokes the token", async () => {

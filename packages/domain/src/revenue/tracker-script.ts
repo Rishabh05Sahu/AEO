@@ -1,3 +1,6 @@
+import { AI_REFERRERS } from "../crawler-analytics/classify";
+import { AI_UTM_NAMES } from "./channel";
+
 /**
  * REV-01 first-party tracking script, served by the app at /t.js. Installed with:
  *   <script async src="https://APP/t.js" data-key="agp_pk_…"></script>
@@ -16,10 +19,16 @@
  *   store; a purchase becomes an order attributed to this visit (one per order id).
  * - C2.5: the assistant shows up to three matching catalog products with View and Add to cart
  *   (Shopify cart permalink) links; a cart click is reported as add_to_cart.
+ * - C2.6: with data-meta-retarget on the script tag, a visit arriving from an AI assistant (same
+ *   referrer and utm_source lists as the channel rules) fires the site's own Meta pixel event
+ *   "AIAssistantVisit" (fbq trackCustom) once per page load, for a retargeting audience. Not
+ *   under Do Not Track / Global Privacy Control; nothing is sent when the site has no pixel.
  * - CNV-02: when the assistant offers a hand-off and the brand set an https booking link, a
  *   "Book a meeting" link opens it in a new tab; the click is recorded as conversion
  *   "meeting_booking".
  */
+const AI_HOSTS = Object.fromEntries(AI_REFERRERS.flatMap((r) => r.hosts.map((h) => [h, r.source])));
+
 export function trackerScript(endpoint: string, leadEndpoint?: string): string {
   const leads = leadEndpoint ?? endpoint.replace(/\/api\/t$/, "/api/leads");
   const assistant = endpoint.replace(/\/api\/t$/, "/api/assistant");
@@ -246,6 +255,25 @@ export function trackerScript(endpoint: string, leadEndpoint?: string): string {
       .catch(function () {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", assistantWidget); else assistantWidget();
+
+  function aiAssistant() {
+    var hosts = ${JSON.stringify(AI_HOSTS)}, names = ${JSON.stringify(AI_UTM_NAMES)};
+    try {
+      var host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : "";
+      for (var h in hosts) if (host === h || host.slice(-h.length - 1) === "." + h) return hosts[h];
+      var utm = (new URLSearchParams(location.search).get("utm_source") || "").toLowerCase();
+      if (hosts[utm]) return hosts[utm];
+      return names[utm.replace(/\\.(com|ai)$/, "")] || null;
+    } catch (e) { return null; }
+  }
+  if (tracking && script.hasAttribute("data-meta-retarget")) {
+    var assistantName = aiAssistant(), tries = 0;
+    var firePixel = function () {
+      if (typeof window.fbq === "function") { window.fbq("trackCustom", "AIAssistantVisit", { assistant: assistantName }); return; }
+      if (++tries < 10) setTimeout(firePixel, 500);
+    };
+    if (assistantName) firePixel();
+  }
 
   window.agp = {
     identify: function (email) { if (typeof email === "string" && email.indexOf("@") > 0) send("identify", { e: email }); },

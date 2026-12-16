@@ -8,6 +8,7 @@ export {
   requestMetaSync,
   type MetaInstallState,
 } from "./connection.service";
+export { AI_VISIT_EVENT, aiVisitorRule, createAiVisitorAudience } from "./ai-visitor-audience";
 export { connectLeadPage, requestAudienceSync, setConversionsApi } from "./features.service";
 export { handleMetaWebhook } from "./fetch-lead.job";
 export { MetaError, redact } from "./graph";

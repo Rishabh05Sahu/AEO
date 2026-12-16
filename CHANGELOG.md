@@ -29,6 +29,9 @@ All notable changes are recorded here. Format based on Keep a Changelog.
   - The matched products are evidence for the reply, so it may quote their prices; other numbers are still blocked.
   - Without an AI model or budget, the products are still shown.
   - Re-sync the catalog once so variant ids are stored.
+- **Retarget AI-assistant visitors** (C2.6). Ads › Meta › "Create audience in Meta" builds a website custom audience: people who arrived from an AI assistant in the last 30 days, minus buyers.
+  - Add `data-meta-retarget` to the tracking script tag. On visits from an AI assistant (same referrer and utm_source lists as Results) it fires `AIAssistantVisit` on the site's own Meta pixel. Never under Do Not Track or Global Privacy Control.
+  - Buyers are excluded through the pixel's Purchase event. Needs the pixel id (Conversions API settings) and a linked ad account.
 
 ### Fixed
 

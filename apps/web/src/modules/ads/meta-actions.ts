@@ -5,6 +5,7 @@ import {
   connectLeadPage,
   disconnectMeta,
   linkMetaAdAccount,
+  createAiVisitorAudience,
   requestAudienceSync,
   requestMetaSync,
   setConversionsApi,
@@ -93,6 +94,16 @@ export async function syncAudienceAction(orgSlug: string, brandId: string, _prev
   return runAction("ads.meta_audience", async () => {
     await requestAudienceSync(ctx, brandId, getJobQueue());
     return "Audience sync queued";
+  });
+}
+
+/** C2.6: the website audience of AI-assistant visitors who did not buy. */
+export async function createAiVisitorAudienceAction(orgSlug: string, brandId: string, _prev: ActionState) {
+  const ctx = await requireTenant(orgSlug);
+  return runAction("ads.meta_ai_visitor_audience", async () => {
+    const result = await createAiVisitorAudience(ctx, brandId);
+    revalidatePath(metaPath(orgSlug, brandId));
+    return result.created ? "Audience created in Meta" : "The audience already exists";
   });
 }
 
